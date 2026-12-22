@@ -1,0 +1,2000 @@
+{
+  "roles": {
+    "forensic": {
+      "id": "forensic",
+      "nameTh": "นักนิติเวช",
+      "nameEn": "Forensic Scientist",
+      "image": "/assets/roles/forensic.jpg"
+    },
+    "murderer": {
+      "id": "murderer",
+      "nameTh": "ฆาตกร",
+      "nameEn": "Murderer",
+      "image": "/assets/roles/murderer.jpg"
+    },
+    "investigator": {
+      "id": "investigator",
+      "nameTh": "นักสืบ",
+      "nameEn": "Investigator",
+      "image": "/assets/roles/investigator.jpg"
+    },
+    "accomplice": {
+      "id": "accomplice",
+      "nameTh": "ผู้สมรู้ร่วมคิด",
+      "nameEn": "Accomplice",
+      "image": "/assets/roles/accomplice.jpg"
+    },
+    "witness": {
+      "id": "witness",
+      "nameTh": "พยาน",
+      "nameEn": "Witness",
+      "image": "/assets/roles/witness.jpg"
+    }
+  },
+  "backs": {
+    "role_back": "/assets/backs/role_back.jpg",
+    "means_back": "/assets/backs/means_back.jpg",
+    "clue_back": "/assets/backs/clue_back.jpg",
+    "tile_back": "/assets/backs/tile_back.jpg"
+  },
+  "tokens": {
+    "badge_ready": "/assets/tokens/badge_ready.png",
+    "badge_used": "/assets/tokens/badge_used.png",
+    "bullet": "/assets/tokens/bullet.png"
+  },
+  "tiles": {
+    "cause": {
+      "id": "cause_of_death",
+      "type": "cause",
+      "nameTh": "สาเหตุการตาย",
+      "nameEn": "CAUSE OF DEATH",
+      "image": "/assets/tiles/cause/cause_of_death.jpg",
+      "options": [
+        "ขาดอากาศหายใจ · Suffocation",
+        "บาดเจ็บสาหัส · Severe Injury",
+        "เสียเลือดมาก · Loss of Blood",
+        "เจ็บป่วย / โรคภัย · Illness / Disease",
+        "ถูกวางยาพิษ · Poisoning",
+        "อุบัติเหตุ · Accident"
+      ],
+      "slotLayout": {
+        "startY": 34.4,
+        "stepY": 10.65,
+        "bulletX": 17.5
+      }
+    },
+    "locations": [
+      {
+        "id": "location_1",
+        "type": "location",
+        "nameTh": "สถานที่เกิดเหตุ 1",
+        "nameEn": "LOCATION OF CRIME 1",
+        "image": "/assets/tiles/location/location_1.jpg",
+        "options": [
+          "ผับ / บาร์ · Pub / Bar",
+          "ร้านหนังสือ · Bookstore",
+          "ร้านอาหาร · Restaurant",
+          "โรงแรม · Hotel",
+          "โรงพยาบาล · Hospital",
+          "เขตก่อสร้าง · Building Site"
+        ],
+        "slotLayout": {
+          "startY": 33.8,
+          "stepY": 10.65,
+          "bulletX": 23.5
+        }
+      },
+      {
+        "id": "location_2",
+        "type": "location",
+        "nameTh": "สถานที่เกิดเหตุ 2",
+        "nameEn": "LOCATION OF CRIME 2",
+        "image": "/assets/tiles/location/location_2.jpg",
+        "options": [
+          "สนามเด็กเล่น · Playground",
+          "ห้องเรียน · Classroom",
+          "หอพัก · Dormitory",
+          "โรงอาหาร · Cafeteria",
+          "ลิฟต์ · Elevator",
+          "ห้องน้ำสาธารณะ · Toilet"
+        ],
+        "slotLayout": {
+          "startY": 33.8,
+          "stepY": 10.65,
+          "bulletX": 23.5
+        }
+      },
+      {
+        "id": "location_3",
+        "type": "location",
+        "nameTh": "สถานที่เกิดเหตุ 3",
+        "nameEn": "LOCATION OF CRIME 3",
+        "image": "/assets/tiles/location/location_3.jpg",
+        "options": [
+          "ห้องนั่งเล่น · Living Room",
+          "ห้องนอน · Bedroom",
+          "ห้องเก็บของ · Storeroom",
+          "ห้องน้ำ · Bathroom",
+          "ห้องครัว · Kitchen",
+          "ระเบียง · Balcony"
+        ],
+        "slotLayout": {
+          "startY": 33.8,
+          "stepY": 10.65,
+          "bulletX": 23.5
+        }
+      },
+      {
+        "id": "location_4",
+        "type": "location",
+        "nameTh": "สถานที่เกิดเหตุ 4",
+        "nameEn": "LOCATION OF CRIME 4",
+        "image": "/assets/tiles/location/location_4.jpg",
+        "options": [
+          "บ้านพักตากอากาศ · Vacation Home",
+          "สวนสาธารณะ · Park",
+          "ซูเปอร์มาร์เก็ต · Supermarket",
+          "โรงเรียน · School",
+          "ป่า · Woods",
+          "ธนาคาร · Bank"
+        ],
+        "slotLayout": {
+          "startY": 33.8,
+          "stepY": 10.65,
+          "bulletX": 23.5
+        }
+      }
+    ],
+    "scenes": [
+      {
+        "id": "scene_01",
+        "type": "scene",
+        "nameTh": "ร่องรอยบนศพ",
+        "nameEn": "HINT ON CORPSE",
+        "image": "/assets/tiles/scene/scene_01.jpg",
+        "options": [
+          "ศีรษะ · Head",
+          "หน้าอก · Chest",
+          "มือ · Hand",
+          "ขา · Leg",
+          "บางส่วน · Partial",
+          "ทั่วทั้งร่าง · All-Over"
+        ],
+        "slotLayout": {
+          "startY": 41.2,
+          "stepY": 9.8,
+          "bulletX": 18.0
+        }
+      },
+      {
+        "id": "scene_02",
+        "type": "scene",
+        "nameTh": "สภาพศพ",
+        "nameEn": "CORPSE CONDITION",
+        "image": "/assets/tiles/scene/scene_02.jpg",
+        "options": [
+          "ยังอุ่น · Still Warm",
+          "แข็งทื่อ · Stiff",
+          "เน่าเปื่อย · Decayed",
+          "ไม่ครบส่วน · Incomplete",
+          "สมบูรณ์ · Intact",
+          "บิดเบี้ยว · Twisted"
+        ],
+        "slotLayout": {
+          "startY": 41.2,
+          "stepY": 9.8,
+          "bulletX": 18.0
+        }
+      },
+      {
+        "id": "scene_03",
+        "type": "scene",
+        "nameTh": "สถานะเหยื่อ",
+        "nameEn": "VICTIM'S IDENTITY",
+        "image": "/assets/tiles/scene/scene_03.jpg",
+        "options": [
+          "เด็ก · Child",
+          "วัยรุ่น/หนุ่มสาว · Young Adult",
+          "วัยกลางคน · Middle-Aged",
+          "ผู้สูงอายุ · Senior",
+          "ชาย · Male",
+          "หญิง · Female"
+        ],
+        "slotLayout": {
+          "startY": 41.2,
+          "stepY": 9.8,
+          "bulletX": 18.0
+        }
+      },
+      {
+        "id": "scene_04",
+        "type": "scene",
+        "nameTh": "รูปร่างเหยื่อ",
+        "nameEn": "VICTIM'S BUILD",
+        "image": "/assets/tiles/scene/scene_04.jpg",
+        "options": [
+          "ร่างใหญ่ · Large",
+          "ผอม · Thin",
+          "สูง · Tall",
+          "เตี้ย · Short",
+          "ผิดรูป · Disfigured",
+          "สมส่วน · Fit"
+        ],
+        "slotLayout": {
+          "startY": 41.2,
+          "stepY": 9.8,
+          "bulletX": 18.0
+        }
+      },
+      {
+        "id": "scene_05",
+        "type": "scene",
+        "nameTh": "การแต่งกาย",
+        "nameEn": "VICTIM'S CLOTHES",
+        "image": "/assets/tiles/scene/scene_05.jpg",
+        "options": [
+          "เรียบร้อย · Neat",
+          "รกรุงรัง · Untidy",
+          "หรูหรา · Elegant",
+          "ซอมซ่อ · Shabby",
+          "ประหลาด · Bizarre",
+          "เปลือยเปล่า · Naked"
+        ],
+        "slotLayout": {
+          "startY": 41.2,
+          "stepY": 9.8,
+          "bulletX": 18.0
+        }
+      },
+      {
+        "id": "scene_06",
+        "type": "scene",
+        "nameTh": "สีหน้าเหยื่อ",
+        "nameEn": "VICTIM'S EXPRESSION",
+        "image": "/assets/tiles/scene/scene_06.jpg",
+        "options": [
+          "สงบ · Peaceful",
+          "ดิ้นรนต่อสู้ · Struggling",
+          "หวาดกลัว · Frightened",
+          "เจ็บปวด · In Pain",
+          "ว่างเปล่า · Blank",
+          "โกรธแค้น · Angry"
+        ],
+        "slotLayout": {
+          "startY": 41.2,
+          "stepY": 9.8,
+          "bulletX": 18.0
+        }
+      },
+      {
+        "id": "scene_07",
+        "type": "scene",
+        "nameTh": "สิ่งที่คนรอบข้างสังเกต",
+        "nameEn": "NOTICED BY BYSTANDER",
+        "image": "/assets/tiles/scene/scene_07.jpg",
+        "options": [
+          "เสียงกะทันหัน · Sudden Sound",
+          "เสียงต่อเนื่อง · Prolonged Sound",
+          "กลิ่น · Smell",
+          "ภาพที่เห็น · Visual",
+          "การกระทำ · Action",
+          "ไม่มี · Nothing"
+        ],
+        "slotLayout": {
+          "startY": 42.6,
+          "stepY": 9.6,
+          "bulletX": 15.0
+        }
+      },
+      {
+        "id": "scene_08",
+        "type": "scene",
+        "nameTh": "เหตุการณ์ฉับพลัน",
+        "nameEn": "SUDDEN INCIDENT",
+        "image": "/assets/tiles/scene/scene_08.jpg",
+        "options": [
+          "ไฟดับ · Power Failure",
+          "ไฟไหม้ · Fire",
+          "ทะเลาะวิวาท · Conflict",
+          "ของมีค่าหาย · Loss of Valuables",
+          "เสียงกรีดร้อง · Scream",
+          "ไม่มี · Nothing"
+        ],
+        "slotLayout": {
+          "startY": 42.6,
+          "stepY": 9.6,
+          "bulletX": 15.0
+        }
+      },
+      {
+        "id": "scene_09",
+        "type": "scene",
+        "nameTh": "สิ่งที่กำลังทำอยู่",
+        "nameEn": "IN PROGRESS",
+        "image": "/assets/tiles/scene/scene_09.jpg",
+        "options": [
+          "ความบันเทิง · Entertainment",
+          "พักผ่อน · Relaxation",
+          "การรวมตัว/ประชุม · Assembly",
+          "ซื้อขาย/ธุรกิจ · Trading",
+          "การเยี่ยมเยียน · Visit",
+          "ทานอาหาร · Dining"
+        ],
+        "slotLayout": {
+          "startY": 42.6,
+          "stepY": 9.6,
+          "bulletX": 15.0
+        }
+      },
+      {
+        "id": "scene_10",
+        "type": "scene",
+        "nameTh": "ภาพรวมคดี",
+        "nameEn": "GENERAL IMPRESSION",
+        "image": "/assets/tiles/scene/scene_10.jpg",
+        "options": [
+          "ธรรมดา · Common",
+          "สร้างสรรค์ · Creative",
+          "น่าสงสัย · Fishy",
+          "โหดเหี้ยม · Cruel",
+          "สยดสยอง · Horrible",
+          "ลึกลับน่าติดตาม · Suspenseful"
+        ],
+        "slotLayout": {
+          "startY": 42.6,
+          "stepY": 9.6,
+          "bulletX": 15.0
+        }
+      },
+      {
+        "id": "scene_11",
+        "type": "scene",
+        "nameTh": "ลักษณะหลักฐาน",
+        "nameEn": "EVIDENCE LEFT BEHIND",
+        "image": "/assets/tiles/scene/scene_11.jpg",
+        "options": [
+          "ธรรมชาติ · Natural",
+          "ศิลปะ · Artistic",
+          "ลายลักษณ์อักษร · Written",
+          "สังเคราะห์ · Synthetic",
+          "ของใช้ส่วนตัว · Personal",
+          "ไม่เกี่ยวข้อง · Unrelated"
+        ],
+        "slotLayout": {
+          "startY": 42.6,
+          "stepY": 9.6,
+          "bulletX": 15.0
+        }
+      },
+      {
+        "id": "scene_12",
+        "type": "scene",
+        "nameTh": "ช่วงเวลาเสียชีวิต",
+        "nameEn": "TIME OF DEATH",
+        "image": "/assets/tiles/scene/scene_12.jpg",
+        "options": [
+          "รุ่งสาง · Dawn",
+          "เช้า · Morning",
+          "เที่ยง · Noon",
+          "บ่าย · Afternoon",
+          "เย็น/พลบค่ำ · Evening",
+          "กลางคืน · Night"
+        ],
+        "slotLayout": {
+          "startY": 42.2,
+          "stepY": 9.6,
+          "bulletX": 18.5
+        }
+      },
+      {
+        "id": "scene_13",
+        "type": "scene",
+        "nameTh": "ระยะเวลาก่อเหตุ",
+        "nameEn": "DURATION OF CRIME",
+        "image": "/assets/tiles/scene/scene_13.jpg",
+        "options": [
+          "ฉับพลัน · Instantaneous",
+          "สั้นๆ · Brief",
+          "ค่อยเป็นค่อยไป · Gradual",
+          "ยาวนาน · Prolonged",
+          "หลายวัน · Few Days",
+          "ไม่ชัดเจน · Unclear"
+        ],
+        "slotLayout": {
+          "startY": 42.2,
+          "stepY": 9.6,
+          "bulletX": 18.5
+        }
+      },
+      {
+        "id": "scene_14",
+        "type": "scene",
+        "nameTh": "สภาพอากาศ",
+        "nameEn": "WEATHER",
+        "image": "/assets/tiles/scene/scene_14.jpg",
+        "options": [
+          "แดดจัด · Sunny",
+          "พายุ · Stormy",
+          "แห้ง · Dry",
+          "ชื้น · Humid",
+          "หนาว · Cold",
+          "ร้อน · Hot"
+        ],
+        "slotLayout": {
+          "startY": 42.2,
+          "stepY": 9.6,
+          "bulletX": 18.5
+        }
+      },
+      {
+        "id": "scene_15",
+        "type": "scene",
+        "nameTh": "สภาพพื้นที่",
+        "nameEn": "STATE OF THE SCENE",
+        "image": "/assets/tiles/scene/scene_15.jpg",
+        "options": [
+          "แตกเป็นชิ้นๆ · Bits and Pieces",
+          "ขี้เถ้า · Ashes",
+          "คราบน้ำ · Water Stain",
+          "แตกร้าว · Cracked",
+          "กระจัดกระจาย · Disorderly",
+          "เรียบร้อย · Tidy"
+        ],
+        "slotLayout": {
+          "startY": 42.2,
+          "stepY": 9.6,
+          "bulletX": 18.5
+        }
+      },
+      {
+        "id": "scene_16",
+        "type": "scene",
+        "nameTh": "ร่องรอยในฉาก",
+        "nameEn": "TRACE AT THE SCENE",
+        "image": "/assets/tiles/scene/scene_16.jpg",
+        "options": [
+          "ลายนิ้วมือ · Fingerprint",
+          "รอยเท้า · Footprint",
+          "รอยช้ำ · Bruise",
+          "คราบเลือด · Blood Stain",
+          "สารคัดหลั่ง · Bodily Fluid",
+          "รอยแผลเป็น · Scar"
+        ],
+        "slotLayout": {
+          "startY": 42.2,
+          "stepY": 9.6,
+          "bulletX": 18.5
+        }
+      },
+      {
+        "id": "scene_17",
+        "type": "scene",
+        "nameTh": "อาชีพเหยื่อ",
+        "nameEn": "VICTIM'S OCCUPATION",
+        "image": "/assets/tiles/scene/scene_17.jpg",
+        "options": [
+          "เจ้านาย · Boss",
+          "สายวิชาชีพ · Professional",
+          "พนักงาน/แรงงาน · Worker",
+          "นักเรียน · Student",
+          "ว่างงาน · Unemployed",
+          "เกษียณ · Retired"
+        ],
+        "slotLayout": {
+          "startY": 42.8,
+          "stepY": 9.5,
+          "bulletX": 23.5
+        }
+      },
+      {
+        "id": "scene_18",
+        "type": "scene",
+        "nameTh": "บุคลิกฆาตกร",
+        "nameEn": "MURDERER'S PERSONALITY",
+        "image": "/assets/tiles/scene/scene_18.jpg",
+        "options": [
+          "หยิ่งยโส · Arrogant",
+          "ชั่วช้า · Despicable",
+          "เดือดดาล · Furious",
+          "โลภมาก · Greedy",
+          "ดุดันรุนแรง · Forceful",
+          "วิปริต · Perverted"
+        ],
+        "slotLayout": {
+          "startY": 42.8,
+          "stepY": 9.5,
+          "bulletX": 23.5
+        }
+      },
+      {
+        "id": "scene_19",
+        "type": "scene",
+        "nameTh": "ความสัมพันธ์",
+        "nameEn": "SOCIAL RELATIONSHIP",
+        "image": "/assets/tiles/scene/scene_19.jpg",
+        "options": [
+          "ญาติ · Relatives",
+          "เพื่อน · Friends",
+          "เพื่อนร่วมงาน · Colleagues",
+          "นายจ้าง/ลูกจ้าง · Employer/Employee",
+          "คนรัก · Lovers",
+          "คนแปลกหน้า · Strangers"
+        ],
+        "slotLayout": {
+          "startY": 42.8,
+          "stepY": 9.5,
+          "bulletX": 23.5
+        }
+      },
+      {
+        "id": "scene_20",
+        "type": "scene",
+        "nameTh": "แรงจูงใจ",
+        "nameEn": "MOTIVE OF CRIME",
+        "image": "/assets/tiles/scene/scene_20.jpg",
+        "options": [
+          "ความเกลียดชัง · Hatred",
+          "อำนาจ · Power",
+          "เงินทอง · Money",
+          "ความรัก · Love",
+          "ความหึงหวง · Jealousy",
+          "ความยุติธรรม · Justice"
+        ],
+        "slotLayout": {
+          "startY": 42.8,
+          "stepY": 9.5,
+          "bulletX": 23.5
+        }
+      },
+      {
+        "id": "scene_21",
+        "type": "scene",
+        "nameTh": "วัน / ฤดูกาล",
+        "nameEn": "DAY OF CRIME",
+        "image": "/assets/tiles/scene/scene_21.jpg",
+        "options": [
+          "วันธรรมดา · Weekday",
+          "สุดสัปดาห์ · Weekend",
+          "ฤดูใบไม้ผลิ · Spring",
+          "ฤดูร้อน · Summer",
+          "ฤดูใบไม้ร่วง · Autumn",
+          "ฤดูหนาว · Winter"
+        ],
+        "slotLayout": {
+          "startY": 42.8,
+          "stepY": 9.5,
+          "bulletX": 23.5
+        }
+      }
+    ],
+    "events": [
+      {
+        "id": "useful_clue",
+        "type": "event",
+        "nameTh": "คำใบ้ที่เป็นประโยชน์",
+        "nameEn": "USEFUL CLUE",
+        "descriptionTh": "นิติเวชจั่วไทล์จุดเกิดเหตุ 5 แผ่น แล้วเลือก 1 แผ่นมาวางแทนที่แผ่นสีส้มบนโต๊ะ (ห้ามแทนแผ่นเหตุการณ์)",
+        "image": "/assets/tiles/event/useful_clue.jpg"
+      },
+      {
+        "id": "a_good_twist",
+        "type": "event",
+        "nameTh": "จุดพลิกผัน",
+        "nameEn": "A GOOD TWIST",
+        "descriptionTh": "ผู้ที่ไขคดีถูกในเกมก่อนหน้า (หรือสุ่มนักสืบ 1 คนหากเป็นเกมแรก) ได้รับสิทธิ์ทายคดีเพิ่มฟรี 1 ครั้งโดยไม่เสียตราตำรวจ!",
+        "image": "/assets/tiles/event/a_good_twist.jpg"
+      },
+      {
+        "id": "countdown",
+        "type": "event",
+        "nameTh": "นับถอยหลัง",
+        "nameEn": "COUNTDOWN",
+        "descriptionTh": "นิติเวชจั่วไทล์ใหม่ 2 แผ่นมาเปลี่ยนแทนแผ่นสีส้มเดิม 2 แผ่นทันที และเกมจะจบลงทันทีเมื่อจบรอบนี้!",
+        "image": "/assets/tiles/event/countdown.jpg"
+      },
+      {
+        "id": "secret_investigation",
+        "type": "event",
+        "nameTh": "การสืบสวนลับ",
+        "nameEn": "SECRET INVESTIGATION",
+        "descriptionTh": "นิติเวชสุ่มรับไทล์ใหม่ 1 แผ่นมาเปลี่ยนแทนแผ่นสีส้มบนโต๊ะทันทีแบบเงียบๆ โดยไม่นับเป็นการเปลี่ยนไทล์ปกติของรอบนี้",
+        "image": "/assets/tiles/event/secret_investigation.jpg"
+      },
+      {
+        "id": "erase_evidence",
+        "type": "event",
+        "nameTh": "ทำลายหลักฐาน",
+        "nameEn": "ERASE EVIDENCE",
+        "descriptionTh": "นำแผ่นไทล์สีส้มบนโต๊ะออกถาวร 1 แผ่นทันที ทำให้เบาะแสบนโต๊ะลดลง 1 แผ่น",
+        "image": "/assets/tiles/event/erase_evidence.jpg"
+      },
+      {
+        "id": "unexpected_witness",
+        "type": "event",
+        "nameTh": "พยานปากเอก",
+        "nameEn": "UNEXPECTED WITNESS",
+        "descriptionTh": "ผู้เล่นทุกคน (ยกเว้นนิติเวช) ต้องเลือกส่งการ์ดหลักฐานสีแดง 1 ใบให้ผู้เล่นทางซ้ายมือ (ฆาตกรห้ามส่งการ์ดหลักฐานเฉลยของตัวเอง!)",
+        "image": "/assets/tiles/event/unexpected_witness.jpg"
+      }
+    ]
+  },
+  "means": [
+    {
+      "id": "means_001",
+      "nameTh": "ขวาน",
+      "image": "/assets/means/means_001.jpg"
+    },
+    {
+      "id": "means_002",
+      "nameTh": "ปืนพก",
+      "image": "/assets/means/means_002.jpg"
+    },
+    {
+      "id": "means_003",
+      "nameTh": "ปืนไรเฟิล",
+      "image": "/assets/means/means_003.jpg"
+    },
+    {
+      "id": "means_004",
+      "nameTh": "มีดปังตอ",
+      "image": "/assets/means/means_004.jpg"
+    },
+    {
+      "id": "means_005",
+      "nameTh": "มีดพก",
+      "image": "/assets/means/means_005.jpg"
+    },
+    {
+      "id": "means_006",
+      "nameTh": "คัตเตอร์",
+      "image": "/assets/means/means_006.jpg"
+    },
+    {
+      "id": "means_007",
+      "nameTh": "มีดโกน",
+      "image": "/assets/means/means_007.jpg"
+    },
+    {
+      "id": "means_008",
+      "nameTh": "สว่านไฟฟ้า",
+      "image": "/assets/means/means_008.jpg"
+    },
+    {
+      "id": "means_009",
+      "nameTh": "ค้อน",
+      "image": "/assets/means/means_009.jpg"
+    },
+    {
+      "id": "means_010",
+      "nameTh": "ประแจ",
+      "image": "/assets/means/means_010.jpg"
+    },
+    {
+      "id": "means_011",
+      "nameTh": "ท่อเหล็ก",
+      "image": "/assets/means/means_011.jpg"
+    },
+    {
+      "id": "means_012",
+      "nameTh": "ไม้เบสบอล",
+      "image": "/assets/means/means_012.jpg"
+    },
+    {
+      "id": "means_013",
+      "nameTh": "ดัมเบล",
+      "image": "/assets/means/means_013.jpg"
+    },
+    {
+      "id": "means_014",
+      "nameTh": "ถ้วยรางวัล",
+      "image": "/assets/means/means_014.jpg"
+    },
+    {
+      "id": "means_015",
+      "nameTh": "เชิงเทียน",
+      "image": "/assets/means/means_015.jpg"
+    },
+    {
+      "id": "means_016",
+      "nameTh": "อิฐบล็อก",
+      "image": "/assets/means/means_016.jpg"
+    },
+    {
+      "id": "means_017",
+      "nameTh": "ยาพิษ",
+      "image": "/assets/means/means_017.jpg"
+    },
+    {
+      "id": "means_018",
+      "nameTh": "สารหนู",
+      "image": "/assets/means/means_018.jpg"
+    },
+    {
+      "id": "means_019",
+      "nameTh": "ยานอนหลับ",
+      "image": "/assets/means/means_019.jpg"
+    },
+    {
+      "id": "means_020",
+      "nameTh": "ยาฆ่าแมลง",
+      "image": "/assets/means/means_020.jpg"
+    },
+    {
+      "id": "means_021",
+      "nameTh": "กรด",
+      "image": "/assets/means/means_021.jpg"
+    },
+    {
+      "id": "means_022",
+      "nameTh": "แก๊สพิษ",
+      "image": "/assets/means/means_022.jpg"
+    },
+    {
+      "id": "means_023",
+      "nameTh": "เข็มพิษ",
+      "image": "/assets/means/means_023.jpg"
+    },
+    {
+      "id": "means_024",
+      "nameTh": "สารเคมี",
+      "image": "/assets/means/means_024.jpg"
+    },
+    {
+      "id": "means_025",
+      "nameTh": "ไวรัส",
+      "image": "/assets/means/means_025.jpg"
+    },
+    {
+      "id": "means_026",
+      "nameTh": "โรคระบาด",
+      "image": "/assets/means/means_026.jpg"
+    },
+    {
+      "id": "means_027",
+      "nameTh": "อาหารเป็นพิษ",
+      "image": "/assets/means/means_027.jpg"
+    },
+    {
+      "id": "means_028",
+      "nameTh": "น้ำสกปรก",
+      "image": "/assets/means/means_028.jpg"
+    },
+    {
+      "id": "means_029",
+      "nameTh": "ยาเกินขนาด",
+      "image": "/assets/means/means_029.jpg"
+    },
+    {
+      "id": "means_030",
+      "nameTh": "แอลกอฮอล์",
+      "image": "/assets/means/means_030.jpg"
+    },
+    {
+      "id": "means_031",
+      "nameTh": "แมงป่องพิษ",
+      "image": "/assets/means/means_031.jpg"
+    },
+    {
+      "id": "means_032",
+      "nameTh": "งูพิษ",
+      "image": "/assets/means/means_032.jpg"
+    },
+    {
+      "id": "means_033",
+      "nameTh": "การวางเพลิง",
+      "image": "/assets/means/means_033.jpg"
+    },
+    {
+      "id": "means_034",
+      "nameTh": "น้ำมันก๊าด",
+      "image": "/assets/means/means_034.jpg"
+    },
+    {
+      "id": "means_035",
+      "nameTh": "ไฟแช็ก",
+      "image": "/assets/means/means_035.jpg"
+    },
+    {
+      "id": "means_036",
+      "nameTh": "วัตถุระเบิด",
+      "image": "/assets/means/means_036.jpg"
+    },
+    {
+      "id": "means_037",
+      "nameTh": "กระแสไฟฟ้า",
+      "image": "/assets/means/means_037.jpg"
+    },
+    {
+      "id": "means_038",
+      "nameTh": "เครื่องช็อตไฟฟ้า",
+      "image": "/assets/means/means_038.jpg"
+    },
+    {
+      "id": "means_039",
+      "nameTh": "ควันไฟ",
+      "image": "/assets/means/means_039.jpg"
+    },
+    {
+      "id": "means_040",
+      "nameTh": "น้ำร้อนลวก",
+      "image": "/assets/means/means_040.jpg"
+    },
+    {
+      "id": "means_041",
+      "nameTh": "ปืนสไนเปอร์",
+      "image": "/assets/means/means_041.jpg"
+    },
+    {
+      "id": "means_042",
+      "nameTh": "ปืนลูกซอง",
+      "image": "/assets/means/means_042.jpg"
+    },
+    {
+      "id": "means_043",
+      "nameTh": "หน้าไม้",
+      "image": "/assets/means/means_043.jpg"
+    },
+    {
+      "id": "means_044",
+      "nameTh": "ลูกธนู",
+      "image": "/assets/means/means_044.jpg"
+    },
+    {
+      "id": "means_045",
+      "nameTh": "หอก",
+      "image": "/assets/means/means_045.jpg"
+    },
+    {
+      "id": "means_046",
+      "nameTh": "ดาบ",
+      "image": "/assets/means/means_046.jpg"
+    },
+    {
+      "id": "means_047",
+      "nameTh": "กระบองเหล็ก",
+      "image": "/assets/means/means_047.jpg"
+    },
+    {
+      "id": "means_048",
+      "nameTh": "เก้าอี้พับ",
+      "image": "/assets/means/means_048.jpg"
+    },
+    {
+      "id": "means_049",
+      "nameTh": "เชือก",
+      "image": "/assets/means/means_049.jpg"
+    },
+    {
+      "id": "means_050",
+      "nameTh": "ลวดเหล็ก",
+      "image": "/assets/means/means_050.jpg"
+    },
+    {
+      "id": "means_051",
+      "nameTh": "เข็มขัด",
+      "image": "/assets/means/means_051.jpg"
+    },
+    {
+      "id": "means_052",
+      "nameTh": "โซ่เหล็ก",
+      "image": "/assets/means/means_052.jpg"
+    },
+    {
+      "id": "means_053",
+      "nameTh": "ผ้าพันคอ",
+      "image": "/assets/means/means_053.jpg"
+    },
+    {
+      "id": "means_054",
+      "nameTh": "ถุงพลาสติก",
+      "image": "/assets/means/means_054.jpg"
+    },
+    {
+      "id": "means_055",
+      "nameTh": "หมอน",
+      "image": "/assets/means/means_055.jpg"
+    },
+    {
+      "id": "means_056",
+      "nameTh": "การกดน้ำ",
+      "image": "/assets/means/means_056.jpg"
+    },
+    {
+      "id": "means_057",
+      "nameTh": "การปาดคอ",
+      "image": "/assets/means/means_057.jpg"
+    },
+    {
+      "id": "means_058",
+      "nameTh": "การบีบคอ",
+      "image": "/assets/means/means_058.jpg"
+    },
+    {
+      "id": "means_059",
+      "nameTh": "การผลักตกตึก",
+      "image": "/assets/means/means_059.jpg"
+    },
+    {
+      "id": "means_060",
+      "nameTh": "การหั่นศพ",
+      "image": "/assets/means/means_060.jpg"
+    },
+    {
+      "id": "means_061",
+      "nameTh": "ปล่อยอดอาหาร",
+      "image": "/assets/means/means_061.jpg"
+    },
+    {
+      "id": "means_062",
+      "nameTh": "มือเปล่า",
+      "image": "/assets/means/means_062.jpg"
+    },
+    {
+      "id": "means_063",
+      "nameTh": "ตะปู",
+      "image": "/assets/means/means_063.jpg"
+    },
+    {
+      "id": "means_064",
+      "nameTh": "กรรไกร",
+      "image": "/assets/means/means_064.jpg"
+    },
+    {
+      "id": "means_065",
+      "nameTh": "รถยนต์",
+      "image": "/assets/means/means_065.jpg"
+    },
+    {
+      "id": "means_066",
+      "nameTh": "มอเตอร์ไซค์",
+      "image": "/assets/means/means_066.jpg"
+    },
+    {
+      "id": "means_067",
+      "nameTh": "สุนัขดุร้าย",
+      "image": "/assets/means/means_067.jpg"
+    },
+    {
+      "id": "means_068",
+      "nameTh": "แมงมุมพิษ",
+      "image": "/assets/means/means_068.jpg"
+    },
+    {
+      "id": "means_069",
+      "nameTh": "เศษกระจก",
+      "image": "/assets/means/means_069.jpg"
+    },
+    {
+      "id": "means_070",
+      "nameTh": "ไม้กอล์ฟ",
+      "image": "/assets/means/means_070.jpg"
+    },
+    {
+      "id": "means_071",
+      "nameTh": "คีมตัดเหล็ก",
+      "image": "/assets/means/means_071.jpg"
+    },
+    {
+      "id": "means_072",
+      "nameTh": "ชะแลง",
+      "image": "/assets/means/means_072.jpg"
+    },
+    {
+      "id": "means_073",
+      "nameTh": "เลื่อยมือ",
+      "image": "/assets/means/means_073.jpg"
+    },
+    {
+      "id": "means_074",
+      "nameTh": "จอบ",
+      "image": "/assets/means/means_074.jpg"
+    },
+    {
+      "id": "means_075",
+      "nameTh": "พลั่ว",
+      "image": "/assets/means/means_075.jpg"
+    },
+    {
+      "id": "means_076",
+      "nameTh": "พัดลมเพดาน",
+      "image": "/assets/means/means_076.jpg"
+    },
+    {
+      "id": "means_077",
+      "nameTh": "สายไฟ",
+      "image": "/assets/means/means_077.jpg"
+    },
+    {
+      "id": "means_078",
+      "nameTh": "แสงเลเซอร์",
+      "image": "/assets/means/means_078.jpg"
+    },
+    {
+      "id": "means_079",
+      "nameTh": "น้ำแข็งแห้ง",
+      "image": "/assets/means/means_079.jpg"
+    },
+    {
+      "id": "means_080",
+      "nameTh": "ปืนยิงตะปู",
+      "image": "/assets/means/means_080.jpg"
+    },
+    {
+      "id": "means_081",
+      "nameTh": "คีมตัดลวด",
+      "image": "/assets/means/means_081.jpg"
+    },
+    {
+      "id": "means_082",
+      "nameTh": "จอบขุดดิน",
+      "image": "/assets/means/means_082.jpg"
+    },
+    {
+      "id": "means_083",
+      "nameTh": "สายเคเบิล",
+      "image": "/assets/means/means_083.jpg"
+    },
+    {
+      "id": "means_084",
+      "nameTh": "มีดล่าสัตว์",
+      "image": "/assets/means/means_084.jpg"
+    },
+    {
+      "id": "means_085",
+      "nameTh": "การรมควัน",
+      "image": "/assets/means/means_085.jpg"
+    },
+    {
+      "id": "means_086",
+      "nameTh": "เหล็กแหลม",
+      "image": "/assets/means/means_086.jpg"
+    },
+    {
+      "id": "means_087",
+      "nameTh": "แท่งน้ำแข็ง",
+      "image": "/assets/means/means_087.jpg"
+    },
+    {
+      "id": "means_088",
+      "nameTh": "กระบองไม้",
+      "image": "/assets/means/means_088.jpg"
+    },
+    {
+      "id": "means_089",
+      "nameTh": "ยาสลบ",
+      "image": "/assets/means/means_089.jpg"
+    },
+    {
+      "id": "means_090",
+      "nameTh": "ห้องปิดตาย",
+      "image": "/assets/means/means_090.jpg"
+    }
+  ],
+  "clues": [
+    {
+      "id": "clue_001",
+      "nameTh": "จดหมายรัก",
+      "image": "/assets/clues/clue_001.jpg"
+    },
+    {
+      "id": "clue_002",
+      "nameTh": "นาฬิกาพก",
+      "image": "/assets/clues/clue_002.jpg"
+    },
+    {
+      "id": "clue_003",
+      "nameTh": "คราบเลือด",
+      "image": "/assets/clues/clue_003.jpg"
+    },
+    {
+      "id": "clue_004",
+      "nameTh": "กุญแจ",
+      "image": "/assets/clues/clue_004.jpg"
+    },
+    {
+      "id": "clue_005",
+      "nameTh": "สมุดบันทึก",
+      "image": "/assets/clues/clue_005.jpg"
+    },
+    {
+      "id": "clue_006",
+      "nameTh": "หนังสือเดินทาง",
+      "image": "/assets/clues/clue_006.jpg"
+    },
+    {
+      "id": "clue_007",
+      "nameTh": "กระเป๋าเงิน",
+      "image": "/assets/clues/clue_007.jpg"
+    },
+    {
+      "id": "clue_008",
+      "nameTh": "บัตรประชาชน",
+      "image": "/assets/clues/clue_008.jpg"
+    },
+    {
+      "id": "clue_009",
+      "nameTh": "ภาพถ่าย",
+      "image": "/assets/clues/clue_009.jpg"
+    },
+    {
+      "id": "clue_010",
+      "nameTh": "แหวนแต่งงาน",
+      "image": "/assets/clues/clue_010.jpg"
+    },
+    {
+      "id": "clue_011",
+      "nameTh": "สร้อยคอ",
+      "image": "/assets/clues/clue_011.jpg"
+    },
+    {
+      "id": "clue_012",
+      "nameTh": "ต่างหู",
+      "image": "/assets/clues/clue_012.jpg"
+    },
+    {
+      "id": "clue_013",
+      "nameTh": "แว่นตา",
+      "image": "/assets/clues/clue_013.jpg"
+    },
+    {
+      "id": "clue_014",
+      "nameTh": "ปากกาหมึกซึม",
+      "image": "/assets/clues/clue_014.jpg"
+    },
+    {
+      "id": "clue_015",
+      "nameTh": "พวงกุญแจ",
+      "image": "/assets/clues/clue_015.jpg"
+    },
+    {
+      "id": "clue_016",
+      "nameTh": "ตั๋วรถไฟ",
+      "image": "/assets/clues/clue_016.jpg"
+    },
+    {
+      "id": "clue_017",
+      "nameTh": "รองเท้าหนัง",
+      "image": "/assets/clues/clue_017.jpg"
+    },
+    {
+      "id": "clue_018",
+      "nameTh": "ถุงมือเปื้อน",
+      "image": "/assets/clues/clue_018.jpg"
+    },
+    {
+      "id": "clue_019",
+      "nameTh": "หมวก",
+      "image": "/assets/clues/clue_019.jpg"
+    },
+    {
+      "id": "clue_020",
+      "nameTh": "ผ้าพันคอ",
+      "image": "/assets/clues/clue_020.jpg"
+    },
+    {
+      "id": "clue_021",
+      "nameTh": "ร่ม",
+      "image": "/assets/clues/clue_021.jpg"
+    },
+    {
+      "id": "clue_022",
+      "nameTh": "ผ้าเช็ดหน้า",
+      "image": "/assets/clues/clue_022.jpg"
+    },
+    {
+      "id": "clue_023",
+      "nameTh": "เนกไท",
+      "image": "/assets/clues/clue_023.jpg"
+    },
+    {
+      "id": "clue_024",
+      "nameTh": "เสื้อโค้ต",
+      "image": "/assets/clues/clue_024.jpg"
+    },
+    {
+      "id": "clue_025",
+      "nameTh": "นาฬิกาข้อมือ",
+      "image": "/assets/clues/clue_025.jpg"
+    },
+    {
+      "id": "clue_026",
+      "nameTh": "ลิปสติก",
+      "image": "/assets/clues/clue_026.jpg"
+    },
+    {
+      "id": "clue_027",
+      "nameTh": "กระเป๋าถือ",
+      "image": "/assets/clues/clue_027.jpg"
+    },
+    {
+      "id": "clue_028",
+      "nameTh": "หวี",
+      "image": "/assets/clues/clue_028.jpg"
+    },
+    {
+      "id": "clue_029",
+      "nameTh": "ไฟฉาย",
+      "image": "/assets/clues/clue_029.jpg"
+    },
+    {
+      "id": "clue_030",
+      "nameTh": "กระจกเงา",
+      "image": "/assets/clues/clue_030.jpg"
+    },
+    {
+      "id": "clue_031",
+      "nameTh": "กล่องบุหรี่",
+      "image": "/assets/clues/clue_031.jpg"
+    },
+    {
+      "id": "clue_032",
+      "nameTh": "ไฟแช็ก",
+      "image": "/assets/clues/clue_032.jpg"
+    },
+    {
+      "id": "clue_033",
+      "nameTh": "รอยเท้า",
+      "image": "/assets/clues/clue_033.jpg"
+    },
+    {
+      "id": "clue_034",
+      "nameTh": "รอยนิ้วมือ",
+      "image": "/assets/clues/clue_034.jpg"
+    },
+    {
+      "id": "clue_035",
+      "nameTh": "กระสุนปืน",
+      "image": "/assets/clues/clue_035.jpg"
+    },
+    {
+      "id": "clue_036",
+      "nameTh": "ปลอกกระสุน",
+      "image": "/assets/clues/clue_036.jpg"
+    },
+    {
+      "id": "clue_037",
+      "nameTh": "ใบเสร็จรับเงิน",
+      "image": "/assets/clues/clue_037.jpg"
+    },
+    {
+      "id": "clue_038",
+      "nameTh": "หนังสือพิมพ์",
+      "image": "/assets/clues/clue_038.jpg"
+    },
+    {
+      "id": "clue_039",
+      "nameTh": "บันทึกขู่กรรโชก",
+      "image": "/assets/clues/clue_039.jpg"
+    },
+    {
+      "id": "clue_040",
+      "nameTh": "แผ่นซีดี",
+      "image": "/assets/clues/clue_040.jpg"
+    },
+    {
+      "id": "clue_041",
+      "nameTh": "ซองจดหมาย",
+      "image": "/assets/clues/clue_041.jpg"
+    },
+    {
+      "id": "clue_042",
+      "nameTh": "เศษผ้าเปื้อน",
+      "image": "/assets/clues/clue_042.jpg"
+    },
+    {
+      "id": "clue_043",
+      "nameTh": "สร้อยข้อมือ",
+      "image": "/assets/clues/clue_043.jpg"
+    },
+    {
+      "id": "clue_044",
+      "nameTh": "เข็มกลัด",
+      "image": "/assets/clues/clue_044.jpg"
+    },
+    {
+      "id": "clue_045",
+      "nameTh": "นกหวีด",
+      "image": "/assets/clues/clue_045.jpg"
+    },
+    {
+      "id": "clue_046",
+      "nameTh": "แผนที่เมือง",
+      "image": "/assets/clues/clue_046.jpg"
+    },
+    {
+      "id": "clue_047",
+      "nameTh": "เศษกระจก",
+      "image": "/assets/clues/clue_047.jpg"
+    },
+    {
+      "id": "clue_048",
+      "nameTh": "กระเป๋าเป้",
+      "image": "/assets/clues/clue_048.jpg"
+    },
+    {
+      "id": "clue_049",
+      "nameTh": "หลอดฉีดยา",
+      "image": "/assets/clues/clue_049.jpg"
+    },
+    {
+      "id": "clue_050",
+      "nameTh": "ขวดยา",
+      "image": "/assets/clues/clue_050.jpg"
+    },
+    {
+      "id": "clue_051",
+      "nameTh": "ผ้าพันแผล",
+      "image": "/assets/clues/clue_051.jpg"
+    },
+    {
+      "id": "clue_052",
+      "nameTh": "ถุงมือยาง",
+      "image": "/assets/clues/clue_052.jpg"
+    },
+    {
+      "id": "clue_053",
+      "nameTh": "สำลีเปื้อนเลือด",
+      "image": "/assets/clues/clue_053.jpg"
+    },
+    {
+      "id": "clue_054",
+      "nameTh": "หูฟังแพทย์",
+      "image": "/assets/clues/clue_054.jpg"
+    },
+    {
+      "id": "clue_055",
+      "nameTh": "ยารักษาโรค",
+      "image": "/assets/clues/clue_055.jpg"
+    },
+    {
+      "id": "clue_056",
+      "nameTh": "ยาทาเล็บ",
+      "image": "/assets/clues/clue_056.jpg"
+    },
+    {
+      "id": "clue_057",
+      "nameTh": "น้ำหอม",
+      "image": "/assets/clues/clue_057.jpg"
+    },
+    {
+      "id": "clue_058",
+      "nameTh": "แก้วไวน์",
+      "image": "/assets/clues/clue_058.jpg"
+    },
+    {
+      "id": "clue_059",
+      "nameTh": "ถ้วยกาแฟ",
+      "image": "/assets/clues/clue_059.jpg"
+    },
+    {
+      "id": "clue_060",
+      "nameTh": "ถาดเถ้าบุหรี่",
+      "image": "/assets/clues/clue_060.jpg"
+    },
+    {
+      "id": "clue_061",
+      "nameTh": "ผ้าปูโต๊ะ",
+      "image": "/assets/clues/clue_061.jpg"
+    },
+    {
+      "id": "clue_062",
+      "nameTh": "แปรงสีฟัน",
+      "image": "/assets/clues/clue_062.jpg"
+    },
+    {
+      "id": "clue_063",
+      "nameTh": "สบู่",
+      "image": "/assets/clues/clue_063.jpg"
+    },
+    {
+      "id": "clue_064",
+      "nameTh": "เส้นผม",
+      "image": "/assets/clues/clue_064.jpg"
+    },
+    {
+      "id": "clue_065",
+      "nameTh": "โทรศัพท์มือถือ",
+      "image": "/assets/clues/clue_065.jpg"
+    },
+    {
+      "id": "clue_066",
+      "nameTh": "กล้องถ่ายรูป",
+      "image": "/assets/clues/clue_066.jpg"
+    },
+    {
+      "id": "clue_067",
+      "nameTh": "เครื่องบันทึกเสียง",
+      "image": "/assets/clues/clue_067.jpg"
+    },
+    {
+      "id": "clue_068",
+      "nameTh": "แฟลชไดรฟ์",
+      "image": "/assets/clues/clue_068.jpg"
+    },
+    {
+      "id": "clue_069",
+      "nameTh": "หูฟัง",
+      "image": "/assets/clues/clue_069.jpg"
+    },
+    {
+      "id": "clue_070",
+      "nameTh": "แล็ปท็อป",
+      "image": "/assets/clues/clue_070.jpg"
+    },
+    {
+      "id": "clue_071",
+      "nameTh": "กรรไกร",
+      "image": "/assets/clues/clue_071.jpg"
+    },
+    {
+      "id": "clue_072",
+      "nameTh": "เครื่องพิมพ์ดีด",
+      "image": "/assets/clues/clue_072.jpg"
+    },
+    {
+      "id": "clue_073",
+      "nameTh": "แว่นขยาย",
+      "image": "/assets/clues/clue_073.jpg"
+    },
+    {
+      "id": "clue_074",
+      "nameTh": "สมุดเช็ค",
+      "image": "/assets/clues/clue_074.jpg"
+    },
+    {
+      "id": "clue_075",
+      "nameTh": "กุญแจมือ",
+      "image": "/assets/clues/clue_075.jpg"
+    },
+    {
+      "id": "clue_076",
+      "nameTh": "กระเป๋าเอกสาร",
+      "image": "/assets/clues/clue_076.jpg"
+    },
+    {
+      "id": "clue_077",
+      "nameTh": "เทปกาว",
+      "image": "/assets/clues/clue_077.jpg"
+    },
+    {
+      "id": "clue_078",
+      "nameTh": "กล่องเครื่องมือ",
+      "image": "/assets/clues/clue_078.jpg"
+    },
+    {
+      "id": "clue_079",
+      "nameTh": "กรรไกรตัดเล็บ",
+      "image": "/assets/clues/clue_079.jpg"
+    },
+    {
+      "id": "clue_080",
+      "nameTh": "หน้ากากอนามัย",
+      "image": "/assets/clues/clue_080.jpg"
+    },
+    {
+      "id": "clue_081",
+      "nameTh": "ปลอกหมอน",
+      "image": "/assets/clues/clue_081.jpg"
+    },
+    {
+      "id": "clue_082",
+      "nameTh": "ผ้าห่ม",
+      "image": "/assets/clues/clue_082.jpg"
+    },
+    {
+      "id": "clue_083",
+      "nameTh": "ตุ๊กตา",
+      "image": "/assets/clues/clue_083.jpg"
+    },
+    {
+      "id": "clue_084",
+      "nameTh": "หมากรุก",
+      "image": "/assets/clues/clue_084.jpg"
+    },
+    {
+      "id": "clue_085",
+      "nameTh": "ไพ่",
+      "image": "/assets/clues/clue_085.jpg"
+    },
+    {
+      "id": "clue_086",
+      "nameTh": "ลูกเต๋า",
+      "image": "/assets/clues/clue_086.jpg"
+    },
+    {
+      "id": "clue_087",
+      "nameTh": "แตร",
+      "image": "/assets/clues/clue_087.jpg"
+    },
+    {
+      "id": "clue_088",
+      "nameTh": "ปากกาเน้นข้อความ",
+      "image": "/assets/clues/clue_088.jpg"
+    },
+    {
+      "id": "clue_089",
+      "nameTh": "ดินสอ",
+      "image": "/assets/clues/clue_089.jpg"
+    },
+    {
+      "id": "clue_090",
+      "nameTh": "ยางลบ",
+      "image": "/assets/clues/clue_090.jpg"
+    },
+    {
+      "id": "clue_091",
+      "nameTh": "ไม้บรรทัด",
+      "image": "/assets/clues/clue_091.jpg"
+    },
+    {
+      "id": "clue_092",
+      "nameTh": "คลิปหนีบกระดาษ",
+      "image": "/assets/clues/clue_092.jpg"
+    },
+    {
+      "id": "clue_093",
+      "nameTh": "ที่เย็บกระดาษ",
+      "image": "/assets/clues/clue_093.jpg"
+    },
+    {
+      "id": "clue_094",
+      "nameTh": "ซองเอกสาร",
+      "image": "/assets/clues/clue_094.jpg"
+    },
+    {
+      "id": "clue_095",
+      "nameTh": "ตั๋วภาพยนตร์",
+      "image": "/assets/clues/clue_095.jpg"
+    },
+    {
+      "id": "clue_096",
+      "nameTh": "แสตมป์",
+      "image": "/assets/clues/clue_096.jpg"
+    },
+    {
+      "id": "clue_097",
+      "nameTh": "ตราประทับ",
+      "image": "/assets/clues/clue_097.jpg"
+    },
+    {
+      "id": "clue_098",
+      "nameTh": "ขวดหมึก",
+      "image": "/assets/clues/clue_098.jpg"
+    },
+    {
+      "id": "clue_099",
+      "nameTh": "ปฏิทิน",
+      "image": "/assets/clues/clue_099.jpg"
+    },
+    {
+      "id": "clue_100",
+      "nameTh": "สมุดบัญชี",
+      "image": "/assets/clues/clue_100.jpg"
+    },
+    {
+      "id": "clue_101",
+      "nameTh": "ใบสั่งยา",
+      "image": "/assets/clues/clue_101.jpg"
+    },
+    {
+      "id": "clue_102",
+      "nameTh": "ป้ายชื่อ",
+      "image": "/assets/clues/clue_102.jpg"
+    },
+    {
+      "id": "clue_103",
+      "nameTh": "เข็มกลัดเนกไท",
+      "image": "/assets/clues/clue_103.jpg"
+    },
+    {
+      "id": "clue_104",
+      "nameTh": "กระดุม",
+      "image": "/assets/clues/clue_104.jpg"
+    },
+    {
+      "id": "clue_105",
+      "nameTh": "ด้ายและเข็ม",
+      "image": "/assets/clues/clue_105.jpg"
+    },
+    {
+      "id": "clue_106",
+      "nameTh": "เข็มหมุด",
+      "image": "/assets/clues/clue_106.jpg"
+    },
+    {
+      "id": "clue_107",
+      "nameTh": "เข็มกลัดซ่อนปลาย",
+      "image": "/assets/clues/clue_107.jpg"
+    },
+    {
+      "id": "clue_108",
+      "nameTh": "เชือกผูกรองเท้า",
+      "image": "/assets/clues/clue_108.jpg"
+    },
+    {
+      "id": "clue_109",
+      "nameTh": "ครีมโกนหนวด",
+      "image": "/assets/clues/clue_109.jpg"
+    },
+    {
+      "id": "clue_110",
+      "nameTh": "มีดโกนหนวด",
+      "image": "/assets/clues/clue_110.jpg"
+    },
+    {
+      "id": "clue_111",
+      "nameTh": "กระจกพกพา",
+      "image": "/assets/clues/clue_111.jpg"
+    },
+    {
+      "id": "clue_112",
+      "nameTh": "ตะไบเล็บ",
+      "image": "/assets/clues/clue_112.jpg"
+    },
+    {
+      "id": "clue_113",
+      "nameTh": "แปรงปัดแก้ม",
+      "image": "/assets/clues/clue_113.jpg"
+    },
+    {
+      "id": "clue_114",
+      "nameTh": "คอนแทคเลนส์",
+      "image": "/assets/clues/clue_114.jpg"
+    },
+    {
+      "id": "clue_115",
+      "nameTh": "ตลับยา",
+      "image": "/assets/clues/clue_115.jpg"
+    },
+    {
+      "id": "clue_116",
+      "nameTh": "เทอร์โมมิเตอร์",
+      "image": "/assets/clues/clue_116.jpg"
+    },
+    {
+      "id": "clue_117",
+      "nameTh": "กระดาษทิชชู",
+      "image": "/assets/clues/clue_117.jpg"
+    },
+    {
+      "id": "clue_118",
+      "nameTh": "สำลีก้อน",
+      "image": "/assets/clues/clue_118.jpg"
+    },
+    {
+      "id": "clue_119",
+      "nameTh": "ผ้าก๊อซ",
+      "image": "/assets/clues/clue_119.jpg"
+    },
+    {
+      "id": "clue_120",
+      "nameTh": "พลาสเตอร์ยา",
+      "image": "/assets/clues/clue_120.jpg"
+    },
+    {
+      "id": "clue_121",
+      "nameTh": "เข็มฉีดยาเปล่า",
+      "image": "/assets/clues/clue_121.jpg"
+    },
+    {
+      "id": "clue_122",
+      "nameTh": "หน้ากากผ้า",
+      "image": "/assets/clues/clue_122.jpg"
+    },
+    {
+      "id": "clue_123",
+      "nameTh": "แว่นกันแดด",
+      "image": "/assets/clues/clue_123.jpg"
+    },
+    {
+      "id": "clue_124",
+      "nameTh": "ซองบุหรี่เปล่า",
+      "image": "/assets/clues/clue_124.jpg"
+    },
+    {
+      "id": "clue_125",
+      "nameTh": "ซิการ์",
+      "image": "/assets/clues/clue_125.jpg"
+    },
+    {
+      "id": "clue_126",
+      "nameTh": "ผ้าเช็ดจาน",
+      "image": "/assets/clues/clue_126.jpg"
+    },
+    {
+      "id": "clue_127",
+      "nameTh": "ถุงมือผ้า",
+      "image": "/assets/clues/clue_127.jpg"
+    },
+    {
+      "id": "clue_128",
+      "nameTh": "เชือกมัดของ",
+      "image": "/assets/clues/clue_128.jpg"
+    },
+    {
+      "id": "clue_129",
+      "nameTh": "ตะขอ",
+      "image": "/assets/clues/clue_129.jpg"
+    },
+    {
+      "id": "clue_130",
+      "nameTh": "กรรไกรตัดหญ้า",
+      "image": "/assets/clues/clue_130.jpg"
+    },
+    {
+      "id": "clue_131",
+      "nameTh": "ถุงทราย",
+      "image": "/assets/clues/clue_131.jpg"
+    },
+    {
+      "id": "clue_132",
+      "nameTh": "อิฐ",
+      "image": "/assets/clues/clue_132.jpg"
+    },
+    {
+      "id": "clue_133",
+      "nameTh": "ลวดหนาม",
+      "image": "/assets/clues/clue_133.jpg"
+    },
+    {
+      "id": "clue_134",
+      "nameTh": "กระดิ่ง",
+      "image": "/assets/clues/clue_134.jpg"
+    },
+    {
+      "id": "clue_135",
+      "nameTh": "ถ่านไฟฉาย",
+      "image": "/assets/clues/clue_135.jpg"
+    },
+    {
+      "id": "clue_136",
+      "nameTh": "ลวดสปริง",
+      "image": "/assets/clues/clue_136.jpg"
+    },
+    {
+      "id": "clue_137",
+      "nameTh": "ขวดกาว",
+      "image": "/assets/clues/clue_137.jpg"
+    },
+    {
+      "id": "clue_138",
+      "nameTh": "ยางรัด",
+      "image": "/assets/clues/clue_138.jpg"
+    },
+    {
+      "id": "clue_139",
+      "nameTh": "ผ้าปิดตา",
+      "image": "/assets/clues/clue_139.jpg"
+    },
+    {
+      "id": "clue_140",
+      "nameTh": "ถุงขยะ",
+      "image": "/assets/clues/clue_140.jpg"
+    },
+    {
+      "id": "clue_141",
+      "nameTh": "นามบัตร",
+      "image": "/assets/clues/clue_141.jpg"
+    },
+    {
+      "id": "clue_142",
+      "nameTh": "คูปอง",
+      "image": "/assets/clues/clue_142.jpg"
+    },
+    {
+      "id": "clue_143",
+      "nameTh": "บัตรผ่าน",
+      "image": "/assets/clues/clue_143.jpg"
+    },
+    {
+      "id": "clue_144",
+      "nameTh": "ใบรับประกัน",
+      "image": "/assets/clues/clue_144.jpg"
+    },
+    {
+      "id": "clue_145",
+      "nameTh": "สมุดเงินฝาก",
+      "image": "/assets/clues/clue_145.jpg"
+    },
+    {
+      "id": "clue_146",
+      "nameTh": "สัญญา",
+      "image": "/assets/clues/clue_146.jpg"
+    },
+    {
+      "id": "clue_147",
+      "nameTh": "พินัยกรรม",
+      "image": "/assets/clues/clue_147.jpg"
+    },
+    {
+      "id": "clue_148",
+      "nameTh": "ภาพสเก็ตช์",
+      "image": "/assets/clues/clue_148.jpg"
+    },
+    {
+      "id": "clue_149",
+      "nameTh": "แฟ้มประวัติ",
+      "image": "/assets/clues/clue_149.jpg"
+    },
+    {
+      "id": "clue_150",
+      "nameTh": "สลิปบัตรเครดิต",
+      "image": "/assets/clues/clue_150.jpg"
+    },
+    {
+      "id": "clue_151",
+      "nameTh": "บิลค่าไฟ",
+      "image": "/assets/clues/clue_151.jpg"
+    },
+    {
+      "id": "clue_152",
+      "nameTh": "ฉลากสินค้า",
+      "image": "/assets/clues/clue_152.jpg"
+    },
+    {
+      "id": "clue_153",
+      "nameTh": "กระดาษโน้ต",
+      "image": "/assets/clues/clue_153.jpg"
+    },
+    {
+      "id": "clue_154",
+      "nameTh": "สมุดภาพ",
+      "image": "/assets/clues/clue_154.jpg"
+    },
+    {
+      "id": "clue_155",
+      "nameTh": "นิตยสาร",
+      "image": "/assets/clues/clue_155.jpg"
+    },
+    {
+      "id": "clue_156",
+      "nameTh": "ซองชา",
+      "image": "/assets/clues/clue_156.jpg"
+    },
+    {
+      "id": "clue_157",
+      "nameTh": "ถุงกาแฟ",
+      "image": "/assets/clues/clue_157.jpg"
+    },
+    {
+      "id": "clue_158",
+      "nameTh": "ขวดเครื่องเทศ",
+      "image": "/assets/clues/clue_158.jpg"
+    },
+    {
+      "id": "clue_159",
+      "nameTh": "ขวดเกลือ",
+      "image": "/assets/clues/clue_159.jpg"
+    },
+    {
+      "id": "clue_160",
+      "nameTh": "ขวดพริกไทย",
+      "image": "/assets/clues/clue_160.jpg"
+    },
+    {
+      "id": "clue_161",
+      "nameTh": "ผลไม้",
+      "image": "/assets/clues/clue_161.jpg"
+    },
+    {
+      "id": "clue_162",
+      "nameTh": "ขนมปัง",
+      "image": "/assets/clues/clue_162.jpg"
+    },
+    {
+      "id": "clue_163",
+      "nameTh": "อาหารกระป๋อง",
+      "image": "/assets/clues/clue_163.jpg"
+    },
+    {
+      "id": "clue_164",
+      "nameTh": "ที่เปิดกระป๋อง",
+      "image": "/assets/clues/clue_164.jpg"
+    },
+    {
+      "id": "clue_165",
+      "nameTh": "ถุงกระดาษ",
+      "image": "/assets/clues/clue_165.jpg"
+    },
+    {
+      "id": "clue_166",
+      "nameTh": "เชือกเส้นเล็ก",
+      "image": "/assets/clues/clue_166.jpg"
+    },
+    {
+      "id": "clue_167",
+      "nameTh": "กุญแจรถ",
+      "image": "/assets/clues/clue_167.jpg"
+    },
+    {
+      "id": "clue_168",
+      "nameTh": "รีโมทรถยนต์",
+      "image": "/assets/clues/clue_168.jpg"
+    },
+    {
+      "id": "clue_169",
+      "nameTh": "ไฟฉายพวงกุญแจ",
+      "image": "/assets/clues/clue_169.jpg"
+    },
+    {
+      "id": "clue_170",
+      "nameTh": "บัตรเครดิต",
+      "image": "/assets/clues/clue_170.jpg"
+    },
+    {
+      "id": "clue_171",
+      "nameTh": "ไม้ขีดไฟ",
+      "image": "/assets/clues/clue_171.jpg"
+    },
+    {
+      "id": "clue_172",
+      "nameTh": "ก้นบุหรี่",
+      "image": "/assets/clues/clue_172.jpg"
+    },
+    {
+      "id": "clue_173",
+      "nameTh": "กล้องยาสูบ",
+      "image": "/assets/clues/clue_173.jpg"
+    },
+    {
+      "id": "clue_174",
+      "nameTh": "แก้วเบียร์",
+      "image": "/assets/clues/clue_174.jpg"
+    },
+    {
+      "id": "clue_175",
+      "nameTh": "แก้วช็อต",
+      "image": "/assets/clues/clue_175.jpg"
+    },
+    {
+      "id": "clue_176",
+      "nameTh": "จุกคอร์ก",
+      "image": "/assets/clues/clue_176.jpg"
+    },
+    {
+      "id": "clue_177",
+      "nameTh": "ที่เปิดขวด",
+      "image": "/assets/clues/clue_177.jpg"
+    },
+    {
+      "id": "clue_178",
+      "nameTh": "ช้อน",
+      "image": "/assets/clues/clue_178.jpg"
+    },
+    {
+      "id": "clue_179",
+      "nameTh": "ส้อม",
+      "image": "/assets/clues/clue_179.jpg"
+    },
+    {
+      "id": "clue_180",
+      "nameTh": "มีดหั่นเนย",
+      "image": "/assets/clues/clue_180.jpg"
+    },
+    {
+      "id": "clue_181",
+      "nameTh": "จานกระเบื้อง",
+      "image": "/assets/clues/clue_181.jpg"
+    },
+    {
+      "id": "clue_182",
+      "nameTh": "ชาม",
+      "image": "/assets/clues/clue_182.jpg"
+    },
+    {
+      "id": "clue_183",
+      "nameTh": "ถาดอาหาร",
+      "image": "/assets/clues/clue_183.jpg"
+    },
+    {
+      "id": "clue_184",
+      "nameTh": "กระติกน้ำ",
+      "image": "/assets/clues/clue_184.jpg"
+    },
+    {
+      "id": "clue_185",
+      "nameTh": "ขวดน้ำ",
+      "image": "/assets/clues/clue_185.jpg"
+    }
+  ]
+}

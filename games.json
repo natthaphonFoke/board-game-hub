@@ -26,6 +26,19 @@
     "description": "วางดอกไม้หรือซ่อนกะโหลก ท้าประมูล และเปิดการ์ดโดยห้ามเจอกะโหลก — ครบทุกกติกาทางการ เล่นออนไลน์กับเพื่อน เล่นกับบอท AI หรือสลับมือ Pass & Play"
   },
   {
+    "id": "cs-files",
+    "title": "CS-Files แฟ้มคดีปริศนา",
+    "subtitle": "บอร์ดเกมสืบสวนจับฆาตกร (Deception: Murder in Hong Kong)",
+    "players": "4–12 คน",
+    "duration": "20–35 นาที",
+    "tags": ["สืบสวน", "ซ่อนบทบาท", "Discord", "โหมดทดสอบ 6 คน"],
+    "route": "/games/cs-files/",
+    "openRoute": "/games/cs-files/",
+    "thumbnail": "/games/cs-files/assets/cover.jpg",
+    "status": "playable",
+    "description": "นักนิติเวชใบ้ด้วยหมุดกระสุนบนแผ่นเบาะแส 6 แผ่น สืบหาฆาตกร อาวุธ และหลักฐานผ่าน Discord Voice Chat — ครบทุกบทบาท (ผู้สมรู้ร่วมคิด, พยาน, แผ่นเหตุการณ์พิเศษ 6 แผ่น), โหมด Anti-Peek และโหมดทดสอบคนเดียว 6 คน"
+  },
+  {
     "id": "custom-slot-1",
     "title": "เกมถัดไปของคุณ",
     "subtitle": "พื้นที่พร้อมเพิ่มบอร์ดเกมใหม่เข้า Hub",
