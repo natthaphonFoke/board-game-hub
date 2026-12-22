@@ -1,30 +1,34 @@
 @echo off
-chcp 65001 >nul
 cd /d "%~dp0"
 
-set PORT=3000
+set "PORT=3000"
 if exist ".env" (
   for /f "usebackq tokens=1,* delims==" %%A in (".env") do (
-    if /i "%%A"=="PORT" set PORT=%%B
+    if /i "%%A"=="PORT" set "PORT=%%B"
   )
 )
 
 echo ==============================================================
-echo   Cloudflare Quick Tunnel -> http://localhost:%PORT%
+echo   Cloudflare Quick Tunnel -^> http://localhost:%PORT%
 echo ==============================================================
+echo.
 
 where cloudflared >nul 2>nul
-if %ERRORLEVEL% neq 0 (
-  echo [ERROR] ยังไม่ได้ติดตั้ง cloudflared
-  echo ติดตั้งง่ายๆ ด้วยคำสั่งใน PowerShell / CMD:
-  echo   winget install Cloudflare.cloudflared
-  echo จากนั้นปิด-เปิดหน้าต่างใหม่แล้วรัน tunnel.bat อีกครั้งครับ
-  pause
-  exit /b 1
-)
+if errorlevel 1 goto :no_cloudflared
 
-echo กำลังสร้างลิงก์ HTTPS สาธารณะ (https://xxxx.trycloudflare.com)...
-echo คัดลอกลิงก์ที่ขึ้นด้านล่างส่งให้เพื่อนได้เลยครับ!
+echo Creating public HTTPS URL on trycloudflare.com...
+echo Copy the https://xxxx.trycloudflare.com link below and send to friends!
 echo.
 cloudflared tunnel --url http://localhost:%PORT%
+echo.
 pause
+exit /b 0
+
+:no_cloudflared
+echo [ERROR] cloudflared is not installed on this PC.
+echo Install it by running this command in PowerShell or CMD:
+echo   winget install Cloudflare.cloudflared
+echo Then close and run tunnel.bat again.
+echo.
+pause
+exit /b 1

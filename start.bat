@@ -1,31 +1,42 @@
 @echo off
-chcp 65001 >nul
 cd /d "%~dp0"
 
 echo ==============================================================
-echo   Board Game Hub (I'm the Boss! + SKULL) - Self-Host Launcher
+echo   Board Game Hub - I'm the Boss! + SKULL - Self-Host Launcher
 echo ==============================================================
+echo.
 
 where node >nul 2>nul
-if %ERRORLEVEL% neq 0 (
-  echo [ERROR] ไม่พบ Node.js ในเครื่อง
-  echo กรุณาติดตั้ง Node.js LTS (v20 หรือ v22) จาก https://nodejs.org
-  pause
-  exit /b 1
-)
+if errorlevel 1 goto :no_node
 
-if not exist "node_modules" (
-  echo กำลังติดตั้ง dependencies ครั้งแรก...
-  call npm install
-  if %ERRORLEVEL% neq 0 (
-    echo [ERROR] ติดตั้ง dependencies ไม่สำเร็จ
-    pause
-    exit /b 1
-  )
-)
+if exist "node_modules" goto :run_server
+echo Installing dependencies for the first time...
+call npm install
+if errorlevel 1 goto :npm_failed
 
-echo กำลังเริ่มเซิร์ฟเวอร์ Board Game Hub...
-echo (หากต้องการเปิดลิงก์ออนไลน์ให้เพื่อน ให้ดับเบิลคลิก tunnel.bat ในอีกหน้าต่าง)
+:run_server
+echo.
+echo Starting Board Game Hub server...
+echo Open in browser: http://localhost:3000/host
+echo To share online via Cloudflare Tunnel, double-click tunnel.bat
 echo.
 node server.js
+echo.
+echo Server stopped.
 pause
+exit /b 0
+
+:no_node
+echo [ERROR] Node.js was not found on this PC.
+echo Please install Node.js LTS v20 or v22 from: https://nodejs.org
+echo After installing, close and re-open start.bat.
+echo.
+pause
+exit /b 1
+
+:npm_failed
+echo.
+echo [ERROR] npm install failed. Please check the error message above.
+echo.
+pause
+exit /b 1
