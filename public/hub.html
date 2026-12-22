@@ -346,6 +346,7 @@
         <span>Board Game Hub</span>
       </div>
       <div class="controls">
+        <a class="btn" id="btn-host-panel" href="/host" style="display:none;" title="เปิดหน้าควบคุมเครื่องโฮสต์ (Cloudflare Tunnel / ปิดเซิร์ฟเวอร์)">⚙️ โฮสต์</a>
         <input class="field-input" id="hub-player-name" type="text" maxlength="20" placeholder="ชื่อผู้เล่น" style="width:140px;" />
         <input class="field-input" id="hub-room-code" type="text" maxlength="12" placeholder="รหัสห้อง" style="width:115px;text-transform:uppercase;" />
         <button class="btn btn-join" id="btn-quick-join">เข้าห้อง</button>
@@ -375,6 +376,10 @@
   <script>
     const nameInput = document.getElementById('hub-player-name');
     const roomInput = document.getElementById('hub-room-code');
+    if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+      const hostBtn = document.getElementById('btn-host-panel');
+      if (hostBtn) hostBtn.style.display = 'inline-flex';
+    }
 
     nameInput.value = localStorage.getItem('itb_name') || '';
     nameInput.addEventListener('input', () => {

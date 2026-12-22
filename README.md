@@ -12,7 +12,18 @@
 
 ---
 
-## 🚀 วิธีที่ 1: รันด้วย Node.js โดยตรง (แนะนำสำหรับคอมส่วนตัว Windows / Mac / Linux)
+## 💿 วิธีที่ง่ายที่สุด: ตัวติดตั้ง Windows `.exe` (ไม่ต้องลง Node.js หรือโปรแกรมเสริมใดๆ)
+
+1. ดาวน์โหลดไฟล์ **`BoardGameHub-Setup-v1.0.0.exe`** จากหน้า [Releases](https://github.com/natthaphonFoke/board-game-hub/releases)
+2. ดับเบิลคลิกติดตั้ง (ไม่ต้องใช้สิทธิ์ Admin — ติดตั้งลงโฟลเดอร์ผู้ใช้พร้อมไอคอนบน Desktop และ Start Menu)
+3. กดเปิด **Board Game Hub** -> หน้า **Host Control Panel** (`http://localhost:3000/host`) จะเปิดขึ้นอัตโนมัติ:
+   - กด **🎲 เปิดหน้า Board Game Hub** เพื่อเข้าเล่นได้ทันที
+   - กด **▶ เปิดลิงก์ออนไลน์ (Cloudflare Tunnel)** เพื่อรับลิงก์ `https://xxxx.trycloudflare.com` ส่งให้เพื่อนเล่นผ่านเน็ตได้ฟรีทันที
+   - กด **⏻ ปิดเซิร์ฟเวอร์** เมื่อเล่นเสร็จ
+
+---
+
+## 🚀 วิธีที่ 1: รันด้วย Node.js โดยตรง (Windows / Mac / Linux)
 
 ### สิ่งที่ต้องมีในเครื่อง
 1. **Node.js เวอร์ชัน 20 หรือ 22 (LTS)** — ดาวน์โหลดจาก [nodejs.org](https://nodejs.org)

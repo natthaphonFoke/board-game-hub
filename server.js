@@ -1578,6 +1578,8 @@ io.on('connection', (socket) => {
   });
 });
 
+const { spawn, spawnSync } = require('child_process');
+
 function getLanUrls(port) {
   const urls = [];
   const nets = os.networkInterfaces();
@@ -1591,7 +1593,150 @@ function getLanUrls(port) {
   return urls;
 }
 
+function isLocalRequest(req) {
+  if (req.headers['cf-connecting-ip'] || req.headers['cf-ray'] || req.headers['x-forwarded-for']) {
+    return false;
+  }
+  const addr = req.socket?.remoteAddress || '';
+  return addr === '127.0.0.1' || addr === '::1' || addr === '::ffff:127.0.0.1';
+}
+
+function requireLocalHost(req, res, next) {
+  if (!isLocalRequest(req)) {
+    res.status(403).json({ error: 'Host Control Panel is only accessible from localhost' });
+    return;
+  }
+  next();
+}
+
+function resolveCloudflaredBin() {
+  const candidates = [
+    process.env.CLOUDFLARED_PATH,
+    path.join(__dirname, 'runtime', process.platform === 'win32' ? 'cloudflared.exe' : 'cloudflared'),
+  ].filter(Boolean);
+  for (const c of candidates) {
+    if (fs.existsSync(c)) return c;
+  }
+  // Check system PATH
+  const probe = spawnSync(process.platform === 'win32' ? 'where' : 'which', ['cloudflared'], {
+    stdio: 'ignore',
+  });
+  return probe.status === 0 ? 'cloudflared' : null;
+}
+
+const tunnelState = {
+  proc: null,
+  status: 'stopped', // stopped | starting | running
+  url: null,
+  error: null,
+};
+
+function stopTunnel() {
+  const proc = tunnelState.proc;
+  tunnelState.proc = null;
+  tunnelState.status = 'stopped';
+  tunnelState.url = null;
+  if (!proc) return;
+  try {
+    proc.kill();
+    if (process.platform === 'win32' && proc.pid) {
+      spawnSync('taskkill', ['/PID', String(proc.pid), '/T', '/F'], { stdio: 'ignore' });
+    }
+  } catch {}
+}
+
+function startTunnel() {
+  if (tunnelState.proc) return;
+  const bin = resolveCloudflaredBin();
+  if (!bin) {
+    tunnelState.status = 'stopped';
+    tunnelState.url = null;
+    tunnelState.error = 'ไม่พบ cloudflared ในเครื่อง (ติดตั้งผ่าน winget install Cloudflare.cloudflared หรือใช้ตัวติดตั้ง .exe)';
+    return;
+  }
+  tunnelState.status = 'starting';
+  tunnelState.url = null;
+  tunnelState.error = null;
+
+  const child = spawn(bin, ['tunnel', '--no-autoupdate', '--url', `http://127.0.0.1:${PORT}`], {
+    stdio: ['ignore', 'pipe', 'pipe'],
+    windowsHide: true,
+  });
+  tunnelState.proc = child;
+
+  const onChunk = (buf) => {
+    const text = buf.toString('utf8');
+    const match = text.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/i);
+    if (match && tunnelState.proc === child) {
+      tunnelState.url = match[0];
+      tunnelState.status = 'running';
+      tunnelState.error = null;
+    }
+  };
+
+  child.stdout.on('data', onChunk);
+  child.stderr.on('data', onChunk);
+  child.on('error', (err) => {
+    if (tunnelState.proc === child) {
+      tunnelState.proc = null;
+      tunnelState.status = 'stopped';
+      tunnelState.url = null;
+      tunnelState.error = `เปิด Cloudflare Tunnel ไม่สำเร็จ: ${err.message}`;
+    }
+  });
+  child.on('exit', (code) => {
+    if (tunnelState.proc === child) {
+      tunnelState.proc = null;
+      const hadUrl = Boolean(tunnelState.url);
+      tunnelState.status = 'stopped';
+      tunnelState.url = null;
+      if (!hadUrl && code && code !== 0) {
+        tunnelState.error = `Cloudflare Tunnel หยุดทำงาน (exit code ${code}) กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่`;
+      }
+    }
+  });
+}
+
+app.get('/host', requireLocalHost, (_req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'host.html'));
+});
+
+app.get('/api/host/status', requireLocalHost, (_req, res) => {
+  const skullRooms = skullModule ? skullModule.roomManager.rooms.size : 0;
+  res.json({
+    ok: true,
+    port: PORT,
+    localUrl: `http://localhost:${PORT}`,
+    lanUrls: getLanUrls(PORT),
+    dbPath: db.DB_PATH,
+    uptimeSec: Math.round(process.uptime()),
+    activeRooms: rooms.size + skullRooms,
+    tunnel: {
+      status: tunnelState.status,
+      url: tunnelState.url,
+      error: tunnelState.error,
+      available: Boolean(resolveCloudflaredBin()),
+    },
+  });
+});
+
+app.post('/api/host/tunnel/start', requireLocalHost, (_req, res) => {
+  startTunnel();
+  res.json({ ok: true, status: tunnelState.status, error: tunnelState.error });
+});
+
+app.post('/api/host/tunnel/stop', requireLocalHost, (_req, res) => {
+  stopTunnel();
+  res.json({ ok: true, status: tunnelState.status });
+});
+
+app.post('/api/host/shutdown', requireLocalHost, (_req, res) => {
+  res.json({ ok: true });
+  setTimeout(() => gracefulShutdown(), 250);
+});
+
 function gracefulShutdown() {
+  stopTunnel();
   db.flushAllPending();
   process.exit(0);
 }
@@ -1608,6 +1753,7 @@ async function startServer() {
     console.log('==============================================================');
     console.log(`Board Game Hub (VTT Strict Rules Server running) on port ${PORT}`);
     console.log(`  Local Hub:       http://localhost:${PORT}`);
+    console.log(`  Host Control:    http://localhost:${PORT}/host`);
     console.log(`  I'm the Boss!:   http://localhost:${PORT}/games/im-the-boss`);
     console.log(`  SKULL:           http://localhost:${PORT}/games/skull/`);
     if (lanUrls.length > 0) {

@@ -149,6 +149,19 @@ async function runLiveTests() {
       assert.strictEqual(r.status, 200, `${p} expected 200, got ${r.status}`);
     }
 
+    // Verify Host Control Panel is accessible locally and strictly blocked behind proxy/tunnel headers
+    const hostPage = await httpGet('/host');
+    assert.strictEqual(hostPage.status, 200, '/host expected 200 from localhost');
+    const hostStatus = JSON.parse((await httpGet('/api/host/status')).body);
+    assert.strictEqual(hostStatus.ok, true, '/api/host/status expected ok: true');
+    const blockedHost = await new Promise((resolve, reject) => {
+      http.get(BASE_URL + '/api/host/status', { headers: { 'cf-connecting-ip': '203.0.113.10' } }, (res) => {
+        res.resume();
+        res.on('end', () => resolve(res.statusCode));
+      }).on('error', reject);
+    });
+    assert.strictEqual(blockedHost, 403, '/api/host/status MUST block tunneled requests with 403');
+
     // Verify /games/skull without trailing slash redirects cleanly preserving query string
     const skullRedirect = await httpGet('/games/skull?room=ABC123');
     assert.strictEqual(skullRedirect.status, 302, '/games/skull should redirect to trailing slash');

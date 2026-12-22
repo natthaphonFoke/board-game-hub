@@ -7,3 +7,6 @@ data/
 .DS_Store
 Thumbs.db
 npm-debug.log*
+dist/
+installer/windows/.cache/
+installer/windows/stage/
