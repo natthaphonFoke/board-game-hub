@@ -946,7 +946,7 @@
       const dy = e.clientY - activeDrag.startY;
       if (!activeDrag.started && Math.hypot(dx, dy) > 8) {
         activeDrag.started = true;
-        dragGhost.querySelector('img').src = gameState?.cardBackImage || '/assets/cards/card_back.webp';
+        dragGhost.querySelector('img').src = gameState?.cardBackImage || '/assets/cards/card_back.webp?v=af4';
         dragGhost.style.display = 'block';
         updateZoomOverlay();
       }
