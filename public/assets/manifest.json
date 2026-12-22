@@ -90,7 +90,7 @@
       "name": "George Goldman",
       "colorName": "Orange",
       "hex": "#ea580c",
-      "path": "/assets/cards/investor_G.webp?v=af4",
+      "path": "/assets/cards/investor_G.webp?v=af5",
       "width": 380,
       "height": 560
     }
@@ -163,7 +163,7 @@
       "name": "George Goldman",
       "colorName": "Orange",
       "hex": "#ea580c",
-      "path": "/assets/cards/clan_G.webp?v=af4",
+      "path": "/assets/cards/clan_G.webp?v=af5",
       "width": 380,
       "height": 560,
       "investorId": "investor_G"
