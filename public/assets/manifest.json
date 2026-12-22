@@ -30,7 +30,7 @@
       "name": "Will Wadsworth",
       "colorName": "Yellow",
       "hex": "#ca8a04",
-      "path": "/assets/cards/investor_W.webp?v=af2",
+      "path": "/assets/cards/investor_W.webp?v=af3",
       "width": 380,
       "height": 560
     },
@@ -42,7 +42,7 @@
       "name": "Stephanie Sacks",
       "colorName": "Blue",
       "hex": "#0284c7",
-      "path": "/assets/cards/investor_S.webp?v=af2",
+      "path": "/assets/cards/investor_S.webp?v=af3",
       "width": 380,
       "height": 560
     },
@@ -54,7 +54,7 @@
       "name": "Carolyn Cashman",
       "colorName": "Red",
       "hex": "#dc2626",
-      "path": "/assets/cards/investor_C.webp?v=af2",
+      "path": "/assets/cards/investor_C.webp?v=af3",
       "width": 380,
       "height": 560
     },
@@ -66,7 +66,7 @@
       "name": "Debra Dougherty",
       "colorName": "Pink",
       "hex": "#db2777",
-      "path": "/assets/cards/investor_D.webp?v=af2",
+      "path": "/assets/cards/investor_D.webp?v=af3",
       "width": 380,
       "height": 560
     },
@@ -78,7 +78,7 @@
       "name": "Lance Liebgeld",
       "colorName": "Green",
       "hex": "#16a34a",
-      "path": "/assets/cards/investor_L.webp?v=af2",
+      "path": "/assets/cards/investor_L.webp?v=af3",
       "width": 380,
       "height": 560
     },
@@ -90,7 +90,7 @@
       "name": "George Goldman",
       "colorName": "Orange",
       "hex": "#ea580c",
-      "path": "/assets/cards/investor_G.webp?v=af2",
+      "path": "/assets/cards/investor_G.webp?v=af3",
       "width": 380,
       "height": 560
     }
@@ -103,7 +103,7 @@
       "name": "Will Wadsworth",
       "colorName": "Yellow",
       "hex": "#ca8a04",
-      "path": "/assets/cards/clan_W.webp?v=af2",
+      "path": "/assets/cards/clan_W.webp?v=af3",
       "width": 380,
       "height": 560,
       "investorId": "investor_W"
@@ -115,7 +115,7 @@
       "name": "Stephanie Sacks",
       "colorName": "Blue",
       "hex": "#0284c7",
-      "path": "/assets/cards/clan_S.webp?v=af2",
+      "path": "/assets/cards/clan_S.webp?v=af3",
       "width": 380,
       "height": 560,
       "investorId": "investor_S"
@@ -127,7 +127,7 @@
       "name": "Carolyn Cashman",
       "colorName": "Red",
       "hex": "#dc2626",
-      "path": "/assets/cards/clan_C.webp?v=af2",
+      "path": "/assets/cards/clan_C.webp?v=af3",
       "width": 380,
       "height": 560,
       "investorId": "investor_C"
@@ -139,7 +139,7 @@
       "name": "Debra Dougherty",
       "colorName": "Pink",
       "hex": "#db2777",
-      "path": "/assets/cards/clan_D.webp?v=af2",
+      "path": "/assets/cards/clan_D.webp?v=af3",
       "width": 380,
       "height": 560,
       "investorId": "investor_D"
@@ -151,7 +151,7 @@
       "name": "Lance Liebgeld",
       "colorName": "Green",
       "hex": "#16a34a",
-      "path": "/assets/cards/clan_L.webp?v=af2",
+      "path": "/assets/cards/clan_L.webp?v=af3",
       "width": 380,
       "height": 560,
       "investorId": "investor_L"
@@ -163,7 +163,7 @@
       "name": "George Goldman",
       "colorName": "Orange",
       "hex": "#ea580c",
-      "path": "/assets/cards/clan_G.webp?v=af2",
+      "path": "/assets/cards/clan_G.webp?v=af3",
       "width": 380,
       "height": 560,
       "investorId": "investor_G"
@@ -176,7 +176,7 @@
       "label": "Travel: A (Will Wadsworth)",
       "colorName": "Yellow",
       "hex": "#ca8a04",
-      "path": "/assets/cards/travel_W.webp?v=af2",
+      "path": "/assets/cards/travel_W.webp?v=af3",
       "width": 380,
       "height": 560,
       "investorId": "investor_W"
@@ -187,7 +187,7 @@
       "label": "Travel: B (Stephanie Sacks)",
       "colorName": "Blue",
       "hex": "#0284c7",
-      "path": "/assets/cards/travel_S.webp?v=af2",
+      "path": "/assets/cards/travel_S.webp?v=af3",
       "width": 380,
       "height": 560,
       "investorId": "investor_S"
@@ -198,7 +198,7 @@
       "label": "Travel: C (Carolyn Cashman)",
       "colorName": "Red",
       "hex": "#dc2626",
-      "path": "/assets/cards/travel_C.webp?v=af2",
+      "path": "/assets/cards/travel_C.webp?v=af3",
       "width": 380,
       "height": 560,
       "investorId": "investor_C"
@@ -209,7 +209,7 @@
       "label": "Travel: D (Debra Dougherty)",
       "colorName": "Pink",
       "hex": "#db2777",
-      "path": "/assets/cards/travel_D.webp?v=af2",
+      "path": "/assets/cards/travel_D.webp?v=af3",
       "width": 380,
       "height": 560,
       "investorId": "investor_D"
@@ -220,7 +220,7 @@
       "label": "Travel: E (Lance Liebgeld)",
       "colorName": "Green",
       "hex": "#16a34a",
-      "path": "/assets/cards/travel_L.webp?v=af2",
+      "path": "/assets/cards/travel_L.webp?v=af3",
       "width": 380,
       "height": 560,
       "investorId": "investor_L"
@@ -231,7 +231,7 @@
       "label": "Travel: F (George Goldman)",
       "colorName": "Orange",
       "hex": "#ea580c",
-      "path": "/assets/cards/travel_G.webp?v=af2",
+      "path": "/assets/cards/travel_G.webp?v=af3",
       "width": 380,
       "height": 560,
       "investorId": "investor_G"
