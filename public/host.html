@@ -217,6 +217,7 @@
         <a class="btn" id="btn-open-tunnel" href="#" target="_blank">↗ เปิด</a>
       </div>
       <div class="err" id="tunnel-err"></div>
+      <pre id="tunnel-logs" style="display:none;max-height:130px;overflow:auto;padding:10px 12px;border-radius:10px;background:rgba(8,13,20,0.85);border:1px solid var(--border);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:0.75rem;color:#94a3b8;white-space:pre-wrap;word-break:break-all;"></pre>
       <div class="row">
         <button class="btn btn-primary" id="btn-start-tunnel">▶ เปิดลิงก์ออนไลน์ (Cloudflare Tunnel)</button>
         <button class="btn btn-danger" id="btn-stop-tunnel" style="display:none;">⏹️ ปิด Tunnel</button>
@@ -260,6 +261,7 @@
     const btnStartTunnel = document.getElementById('btn-start-tunnel');
     const btnStopTunnel = document.getElementById('btn-stop-tunnel');
     const tunnelErr = document.getElementById('tunnel-err');
+    const tunnelLogsEl = document.getElementById('tunnel-logs');
     const lanList = document.getElementById('lan-list');
 
     async function copyText(text, btn) {
@@ -320,8 +322,16 @@
           tunnelErr.classList.remove('show');
         }
 
+        if (Array.isArray(t.logs) && t.logs.length > 0 && (t.status === 'starting' || t.error)) {
+          tunnelLogsEl.textContent = t.logs.slice(-8).join('\n');
+          tunnelLogsEl.style.display = 'block';
+          tunnelLogsEl.scrollTop = tunnelLogsEl.scrollHeight;
+        } else {
+          tunnelLogsEl.style.display = 'none';
+        }
+
         if (t.status === 'running' && t.url) {
-          tunnelStateEl.textContent = '🟢 ออนไลน์พร้อมแชร์';
+          tunnelStateEl.textContent = '🟢 ออนไลน์พร้อมแชร์ (กำลังเปิดอยู่)';
           tunnelStateEl.style.color = '#6ee7b7';
           tunnelUrlRow.style.display = 'flex';
           tunnelUrlEl.textContent = t.url;
@@ -332,6 +342,7 @@
           tunnelStateEl.textContent = '🟡 กำลังสร้างลิงก์ Cloudflare...';
           tunnelStateEl.style.color = '#fde68a';
           tunnelUrlRow.style.display = 'none';
+          btnStartTunnel.style.display = 'inline-flex';
           btnStartTunnel.disabled = true;
           btnStartTunnel.textContent = '⏳ กำลังเชื่อมต่อ Cloudflare...';
           btnStopTunnel.style.display = 'inline-flex';

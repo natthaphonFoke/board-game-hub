@@ -1629,7 +1629,22 @@ const tunnelState = {
   status: 'stopped', // stopped | starting | running
   url: null,
   error: null,
+  logs: [],
 };
+
+function appendTunnelLog(text) {
+  const lines = String(text || '')
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+  for (const line of lines) {
+    tunnelState.logs.push(line);
+    if (tunnelState.logs.length > 20) {
+      tunnelState.logs.shift();
+    }
+    console.log(`[cloudflared] ${line}`);
+  }
+}
 
 function stopTunnel() {
   const proc = tunnelState.proc;
@@ -1654,18 +1669,44 @@ function startTunnel() {
     tunnelState.error = 'ไม่พบ cloudflared ในเครื่อง (ติดตั้งผ่าน winget install Cloudflare.cloudflared หรือใช้ตัวติดตั้ง .exe)';
     return;
   }
+
+  // Guard against corrupted or 0-byte downloaded binary in runtime/
+  if (bin !== 'cloudflared') {
+    try {
+      const stat = fs.statSync(bin);
+      if (stat.size < 1024 * 1024) {
+        tunnelState.status = 'stopped';
+        tunnelState.url = null;
+        tunnelState.error = `ไฟล์ ${path.basename(bin)} ไม่สมบูรณ์ (ขนาด ${stat.size} bytes) กรุณาดาวน์โหลด cloudflared-windows-amd64.exe ใหม่แล้ววางทับที่ ${bin}`;
+        return;
+      }
+    } catch (err) {
+      tunnelState.status = 'stopped';
+      tunnelState.url = null;
+      tunnelState.error = `อ่านไฟล์ cloudflared ไม่ได้: ${err.message}`;
+      return;
+    }
+  }
+
   tunnelState.status = 'starting';
   tunnelState.url = null;
   tunnelState.error = null;
+  tunnelState.logs = [];
+  appendTunnelLog(`Starting tunnel via ${bin} (HTTP/2)...`);
 
-  const child = spawn(bin, ['tunnel', '--no-autoupdate', '--url', `http://127.0.0.1:${PORT}`], {
-    stdio: ['ignore', 'pipe', 'pipe'],
-    windowsHide: true,
-  });
+  const child = spawn(
+    bin,
+    ['tunnel', '--no-autoupdate', '--protocol', 'http2', '--url', `http://127.0.0.1:${PORT}`],
+    {
+      stdio: ['ignore', 'pipe', 'pipe'],
+      windowsHide: true,
+    },
+  );
   tunnelState.proc = child;
 
   const onChunk = (buf) => {
     const text = buf.toString('utf8');
+    appendTunnelLog(text);
     const match = text.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/i);
     if (match && tunnelState.proc === child) {
       tunnelState.url = match[0];
@@ -1682,16 +1723,18 @@ function startTunnel() {
       tunnelState.status = 'stopped';
       tunnelState.url = null;
       tunnelState.error = `เปิด Cloudflare Tunnel ไม่สำเร็จ: ${err.message}`;
+      appendTunnelLog(`ERROR: ${err.message}`);
     }
   });
-  child.on('exit', (code) => {
+  child.on('exit', (code, signal) => {
     if (tunnelState.proc === child) {
       tunnelState.proc = null;
       const hadUrl = Boolean(tunnelState.url);
       tunnelState.status = 'stopped';
       tunnelState.url = null;
-      if (!hadUrl && code && code !== 0) {
-        tunnelState.error = `Cloudflare Tunnel หยุดทำงาน (exit code ${code}) กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่`;
+      if (!hadUrl) {
+        const lastLog = tunnelState.logs[tunnelState.logs.length - 1] || '';
+        tunnelState.error = `Cloudflare Tunnel หยุดทำงานก่อนได้ลิงก์ (exit=${code ?? 'null'}${signal ? `, signal=${signal}` : ''})${lastLog ? ` — ${lastLog}` : ''}`;
       }
     }
   });
@@ -1715,6 +1758,7 @@ app.get('/api/host/status', requireLocalHost, (_req, res) => {
       status: tunnelState.status,
       url: tunnelState.url,
       error: tunnelState.error,
+      logs: tunnelState.logs,
       available: Boolean(resolveCloudflaredBin()),
     },
   });
