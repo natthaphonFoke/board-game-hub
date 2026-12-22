@@ -150,6 +150,7 @@ export class RoomManager {
         game: null,
         subscribers: new Map(), // playerId -> Set<(payload) => void>
         botTimer: null,
+        version: 1,
         updatedAt: Date.now(),
       };
       this.rooms.set(code, room);
@@ -381,6 +382,7 @@ export class RoomManager {
   buildPayloadForViewer(room, viewerPlayerId) {
     return {
       roomId: room.roomId,
+      version: room.version || 1,
       hostId: room.hostId,
       youId: viewerPlayerId,
       members: room.members.map((m) => ({
@@ -423,6 +425,7 @@ export class RoomManager {
   }
 
   broadcast(room) {
+    room.version = (room.version || 0) + 1;
     for (const [playerId, listeners] of room.subscribers.entries()) {
       const payload = this.buildPayloadForViewer(room, playerId);
       for (const fn of listeners) {

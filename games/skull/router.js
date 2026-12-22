@@ -57,19 +57,42 @@ export function createSkullModule(options = {}) {
     }
   });
 
+  router.get('/api/rooms/:roomId/state', (req, res, next) => {
+    try {
+      const roomId = req.params.roomId;
+      const token = String(req.query.token || '');
+      const since = Number(req.query.since || 0);
+      const { room, member } = roomManager.authenticate(roomId, token);
+      res.set('Cache-Control', 'no-store');
+      if (since > 0 && room.version === since) {
+        res.json({ unchanged: true, version: room.version });
+        return;
+      }
+      res.json({
+        unchanged: false,
+        version: room.version,
+        state: roomManager.buildPayloadForViewer(room, member.id),
+      });
+    } catch (err) {
+      next(err);
+    }
+  });
+
   router.get('/api/rooms/:roomId/events', (req, res, next) => {
     try {
       const roomId = req.params.roomId;
       const token = String(req.query.token || '');
       roomManager.authenticate(roomId, token);
 
-      res.writeHead(200, {
-        'Content-Type': 'text/event-stream; charset=utf-8',
-        'Cache-Control': 'no-cache, no-transform',
-        Connection: 'keep-alive',
-        'X-Accel-Buffering': 'no',
-      });
-      res.write(': connected\n\n');
+      req.socket?.setNoDelay?.(true);
+      res.status(200);
+      res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+      res.setHeader('Cache-Control', 'no-cache, no-store, no-transform');
+      res.setHeader('X-Accel-Buffering', 'no');
+      if (typeof res.flushHeaders === 'function') res.flushHeaders();
+
+      // 2 KB padding comment helps flush reverse-proxy buffers (e.g. Cloudflare Tunnel)
+      res.write(`retry: 1500\n:${' '.repeat(2048)}\n\n`);
 
       const unsubscribe = roomManager.subscribe(roomId, token, (payload) => {
         res.write(`data: ${JSON.stringify(payload)}\n\n`);
@@ -81,7 +104,7 @@ export function createSkullModule(options = {}) {
         } catch {
           clearInterval(keepalive);
         }
-      }, 20000);
+      }, 12000);
 
       req.on('close', () => {
         clearInterval(keepalive);
@@ -123,8 +146,16 @@ export function createSkullModule(options = {}) {
           return;
       }
 
+      let state = null;
+      try {
+        const { room, member } = roomManager.authenticate(roomId, token);
+        state = roomManager.buildPayloadForViewer(room, member.id);
+      } catch {
+        // Player may have removed themselves from the room
+      }
+
       res.set('Cache-Control', 'no-store');
-      res.json({ ok: true });
+      res.json(state ? { ok: true, state } : { ok: true });
     } catch (err) {
       next(err);
     }

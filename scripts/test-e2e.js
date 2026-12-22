@@ -252,17 +252,56 @@ async function runLiveTests() {
     const sidePay = await emitAck(p3.sock, 'bank:action', { action: 'transfer', denom: 1, targetPlayerId: jA.playerId });
     assert.strictEqual(sidePay.ok, false, 'No Side Payments strictly enforced!');
 
-    // Verify mounted Skull room API + cross-game Hub live room listing
+    // Verify mounted Skull room API + Socket.IO real-time sync + GET /state + cross-game Hub live room listing
     const skullCreate = await httpPostJson('/games/skull/api/rooms', { roomId: 'SKHUB1', name: 'Alice' });
     assert.strictEqual(skullCreate.status, 200, 'Skull room create expected 200');
     const skullData = JSON.parse(skullCreate.body);
     assert.strictEqual(skullData.roomId, 'SKHUB1');
+    assert.ok(skullData.state.version >= 1, 'Skull state includes monotonic version');
+
+    // Subscribe to Socket.IO /skull namespace and verify live push without manual refresh
+    const skullSocket = io(`${BASE_URL}/skull`, { transports: ['websocket'] });
+    const skullUpdates = [];
+    await new Promise((resolve, reject) => {
+      skullSocket.on('connect', () => {
+        skullSocket.emit('skull:subscribe', { roomId: 'SKHUB1', token: skullData.token });
+        resolve();
+      });
+      skullSocket.on('connect_error', reject);
+    });
+    skullSocket.on('skull:state', (payload) => skullUpdates.push(payload));
+    clients.push({ sock: skullSocket });
+    await sleep(60);
+
     const addBot1 = await httpPostJson('/games/skull/api/rooms/SKHUB1/add-bot', { token: skullData.token });
     const addBot2 = await httpPostJson('/games/skull/api/rooms/SKHUB1/add-bot', { token: skullData.token });
     assert.strictEqual(addBot1.status, 200);
     assert.strictEqual(addBot2.status, 200);
+    const addBot2Json = JSON.parse(addBot2.body);
+    assert.strictEqual(addBot2Json.state.members.length, 3, 'POST add-bot returns fresh state immediately');
+
     const skullStart = await httpPostJson('/games/skull/api/rooms/SKHUB1/start', { token: skullData.token });
     assert.strictEqual(skullStart.status, 200, 'Skull room start with 1 human + 2 bots succeeds');
+    const skullStartJson = JSON.parse(skullStart.body);
+    assert.ok(skullStartJson.state && skullStartJson.state.game, 'POST start returns fresh game state immediately');
+
+    await sleep(100);
+    assert.ok(
+      skullUpdates.some((u) => u.game && u.members.length === 3),
+      'Socket.IO /skull pushed live game state automatically',
+    );
+
+    // Verify GET /state?since=... returns unchanged=true for current version and unchanged=false for since=0
+    const latestVer = skullUpdates[skullUpdates.length - 1].version;
+    const stateSame = JSON.parse(
+      (await httpGet(`/games/skull/api/rooms/SKHUB1/state?token=${encodeURIComponent(skullData.token)}&since=${latestVer}`)).body,
+    );
+    assert.strictEqual(stateSame.unchanged, true, 'GET /state returns unchanged=true when version matches');
+    const stateFull = JSON.parse(
+      (await httpGet(`/games/skull/api/rooms/SKHUB1/state?token=${encodeURIComponent(skullData.token)}&since=0`)).body,
+    );
+    assert.strictEqual(stateFull.unchanged, false, 'GET /state returns full state when since=0');
+    assert.ok(stateFull.state && stateFull.state.game, 'GET /state includes sanitized game state');
 
     const hubRooms = JSON.parse((await httpGet('/api/rooms')).body);
     assert.strictEqual(hubRooms.some((r) => r.gameId === 'im-the-boss' && r.roomId === roomId), true, 'Hub lists active I\'m the Boss! room');

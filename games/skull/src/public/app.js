@@ -593,40 +593,139 @@ async function connectToOnlineRoom(rawRoomCode = '') {
       token: data.token,
       hostId: data.state.hostId,
       members: data.state.members,
+      version: 0,
+      socket: null,
+      socketConnected: false,
       eventSource: null,
+      syncTimer: null,
+      syncInFlight: false,
+      lastSyncAt: 0,
       lastLogLen: data.state.game ? data.state.game.log.length : 0,
     };
 
-    openOnlineEventStream();
     handleOnlinePayload(data.state);
+    openOnlineEventStream();
   } catch (err) {
     showOnlineError(err.message || 'Network error');
+  }
+}
+
+async function syncOnlineStateNow() {
+  const on = appState.online;
+  if (!on || on.syncInFlight) return;
+  on.syncInFlight = true;
+  on.lastSyncAt = Date.now();
+  try {
+    const res = await fetch(
+      apiUrl(
+        `/api/rooms/${encodeURIComponent(on.roomId)}/state?token=${encodeURIComponent(on.token)}&since=${encodeURIComponent(on.version || 0)}`,
+      ),
+      { cache: 'no-store' },
+    );
+    if (!res.ok) return;
+    const data = await res.json();
+    if (appState.online !== on) return;
+    if (!data.unchanged && data.state) {
+      handleOnlinePayload(data.state);
+    }
+  } catch {
+    // Ignore transient network hiccups; next tick will retry
+  } finally {
+    on.syncInFlight = false;
   }
 }
 
 function openOnlineEventStream() {
   const on = appState.online;
   if (!on) return;
-  if (on.eventSource) on.eventSource.close();
+  if (on.eventSource) {
+    on.eventSource.close();
+    on.eventSource = null;
+  }
+  if (on.socket) {
+    on.socket.disconnect();
+    on.socket = null;
+  }
+  if (on.syncTimer) {
+    clearInterval(on.syncTimer);
+    on.syncTimer = null;
+  }
 
-  const es = new EventSource(
-    apiUrl(`/api/rooms/${encodeURIComponent(on.roomId)}/events?token=${encodeURIComponent(on.token)}`),
-  );
-  es.onmessage = (ev) => {
-    try {
-      const payload = JSON.parse(ev.data);
+  // 1. Primary real-time channel: Socket.IO WebSocket (/skull) — works reliably over Cloudflare Tunnel
+  if (typeof window.io === 'function') {
+    const socket = window.io('/skull', {
+      transports: ['websocket', 'polling'],
+      reconnection: true,
+      reconnectionDelay: 1000,
+      reconnectionDelayMax: 4000,
+    });
+    socket.on('connect', () => {
+      if (appState.online !== on) return;
+      on.socketConnected = true;
+      socket.emit('skull:subscribe', { roomId: on.roomId, token: on.token });
+      syncOnlineStateNow();
+    });
+    socket.on('disconnect', () => {
+      if (appState.online !== on) return;
+      on.socketConnected = false;
+    });
+    socket.on('skull:state', (payload) => {
+      if (appState.online !== on || !payload) return;
       handleOnlinePayload(payload);
-    } catch {}
-  };
-  on.eventSource = es;
+    });
+    on.socket = socket;
+  } else {
+    // Standalone fallback without Socket.IO: EventSource (SSE)
+    const es = new EventSource(
+      apiUrl(`/api/rooms/${encodeURIComponent(on.roomId)}/events?token=${encodeURIComponent(on.token)}`),
+    );
+    es.onmessage = (ev) => {
+      try {
+        const payload = JSON.parse(ev.data);
+        handleOnlinePayload(payload);
+      } catch {}
+    };
+    es.onerror = () => {
+      syncOnlineStateNow();
+    };
+    on.eventSource = es;
+  }
+
+  // 2. Lightweight version-based safety sync (fast 1.5s if push drops, 4s sanity check when connected)
+  on.syncTimer = setInterval(() => {
+    if (appState.online !== on) return;
+    if (document.hidden) return;
+    const minGap = on.socketConnected ? 4000 : 1500;
+    if (Date.now() - on.lastSyncAt >= minGap) {
+      syncOnlineStateNow();
+    }
+  }, 1500);
 }
 
 function disconnectOnline() {
+  if (appState.online?.syncTimer) {
+    clearInterval(appState.online.syncTimer);
+  }
+  if (appState.online?.socket) {
+    appState.online.socket.disconnect();
+  }
   if (appState.online?.eventSource) {
     appState.online.eventSource.close();
   }
   appState.online = null;
 }
+
+// Re-sync immediately when player returns to tab / unlocks phone
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && appState.online) {
+    syncOnlineStateNow();
+  }
+});
+window.addEventListener('focus', () => {
+  if (appState.online) {
+    syncOnlineStateNow();
+  }
+});
 
 function playSfxForNewLogEntries(game, prevLen) {
   if (!game || !Array.isArray(game.log) || game.log.length <= prevLen) return;
@@ -656,7 +755,12 @@ function playSfxForNewLogEntries(game, prevLen) {
 
 function handleOnlinePayload(payload) {
   const on = appState.online;
-  if (!on) return;
+  if (!on || !payload) return;
+
+  if (typeof payload.version === 'number') {
+    if (on.version && payload.version <= on.version) return;
+    on.version = payload.version;
+  }
 
   on.hostId = payload.hostId;
   on.members = payload.members || [];
@@ -760,13 +864,22 @@ async function postRoomEndpoint(subRoute, extra = {}) {
   const on = appState.online;
   if (!on) return;
   try {
-    await fetch(apiUrl(`/api/rooms/${encodeURIComponent(on.roomId)}/${subRoute}`), {
+    const res = await fetch(apiUrl(`/api/rooms/${encodeURIComponent(on.roomId)}/${subRoute}`), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ token: on.token, ...extra }),
+      cache: 'no-store',
     });
+    const data = await res.json().catch(() => null);
+    if (appState.online !== on) return;
+    if (res.ok && data && data.state) {
+      handleOnlinePayload(data.state);
+    } else if (!res.ok) {
+      syncOnlineStateNow();
+    }
   } catch (err) {
     console.error('Room API error:', err);
+    syncOnlineStateNow();
   }
 }
 

@@ -46,7 +46,9 @@ app.set('trust proxy', 1);
 app.use(
   compression({
     filter: (req, res) => {
-      if (req.path.endsWith('/events')) return false;
+      if (req.path.endsWith('/events') || (req.originalUrl && req.originalUrl.includes('/events'))) {
+        return false;
+      }
       return compression.filter(req, res);
     },
   }),
@@ -1800,6 +1802,34 @@ async function startServer() {
   const { createSkullModule } = await import('./games/skull/router.js');
   skullModule = createSkullModule({ basePath: '/games/skull' });
   app.use('/games/skull', skullModule.router);
+
+  // Real-time WebSocket push channel for Skull (prevents SSE buffering on Cloudflare Tunnel / proxies)
+  const skullIo = io.of('/skull');
+  skullIo.on('connection', (socket) => {
+    let unsubscribe = null;
+    const cleanup = () => {
+      if (typeof unsubscribe === 'function') {
+        try {
+          unsubscribe();
+        } catch {}
+        unsubscribe = null;
+      }
+    };
+
+    socket.on('skull:subscribe', ({ roomId, token } = {}) => {
+      cleanup();
+      if (!roomId || !token || !skullModule) return;
+      try {
+        unsubscribe = skullModule.roomManager.subscribe(roomId, String(token), (payload) => {
+          socket.emit('skull:state', payload);
+        });
+      } catch (err) {
+        socket.emit('skull:error', { error: err?.message || 'SUBSCRIBE_FAILED' });
+      }
+    });
+
+    socket.on('disconnect', cleanup);
+  });
 
   server.listen(PORT, HOST, () => {
     const lanUrls = getLanUrls(PORT);
