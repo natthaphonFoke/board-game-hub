@@ -4,13 +4,13 @@ Unicode True
 SetCompressor /SOLID lzma
 
 !ifndef APP_VERSION
-  !define APP_VERSION "1.0.0"
+  !define APP_VERSION "1.1.0"
 !endif
 !ifndef STAGE_DIR
   !define STAGE_DIR "stage"
 !endif
 !ifndef OUT_FILE
-  !define OUT_FILE "BoardGameHub-Setup-v1.0.0.exe"
+  !define OUT_FILE "BoardGameHub-Setup-v1.1.0.exe"
 !endif
 
 !define APP_NAME "Board Game Hub"
@@ -28,7 +28,7 @@ RequestExecutionLevel user
 !define MUI_UNICON "app.ico"
 !define MUI_ABORTWARNING
 !define MUI_WELCOMEPAGE_TITLE "Welcome to ${APP_NAME} Setup"
-!define MUI_WELCOMEPAGE_TEXT "This wizard will install ${APP_NAME} (I'm the Boss! VTT + SKULL) on your computer.$\r$\n$\r$\nIncludes bundled Node.js runtime and Cloudflare Tunnel — no extra software required!$\r$\n$\r$\nClick Next to continue."
+!define MUI_WELCOMEPAGE_TEXT "This wizard will install ${APP_NAME} (I'm the Boss! VTT + SKULL + CS-Files) on your computer.$\r$\n$\r$\nIncludes bundled Node.js runtime and Cloudflare Tunnel — no extra software required!$\r$\n$\r$\nClick Next to continue."
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${APP_EXE}"
 !define MUI_FINISHPAGE_RUN_TEXT "Launch ${APP_NAME} now"
 
@@ -63,7 +63,7 @@ Section "Install"
   CreateShortCut "$DESKTOP\${APP_NAME}.lnk" "$INSTDIR\${APP_EXE}" "" "$INSTDIR\app.ico" 0
 
   ; Add/Remove Programs Registration
-  WriteRegStr HKCU "${UNINST_KEY}" "DisplayName" "${APP_NAME} (I'm the Boss! + SKULL)"
+  WriteRegStr HKCU "${UNINST_KEY}" "DisplayName" "${APP_NAME} (I'm the Boss! + SKULL + CS-Files)"
   WriteRegStr HKCU "${UNINST_KEY}" "DisplayVersion" "${APP_VERSION}"
   WriteRegStr HKCU "${UNINST_KEY}" "Publisher" "${APP_PUBLISHER}"
   WriteRegStr HKCU "${UNINST_KEY}" "DisplayIcon" "$INSTDIR\app.ico"
