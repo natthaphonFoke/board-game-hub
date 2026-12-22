@@ -6,6 +6,7 @@ const path = require('path');
 const http = require('http');
 const crypto = require('crypto');
 const express = require('express');
+const compression = require('compression');
 const { Server } = require('socket.io');
 
 // Lightweight .env loader (zero external dependencies)
@@ -42,6 +43,14 @@ const MAX_UNDO = 6;
 
 const app = express();
 app.set('trust proxy', 1);
+app.use(
+  compression({
+    filter: (req, res) => {
+      if (req.path.endsWith('/events')) return false;
+      return compression.filter(req, res);
+    },
+  }),
+);
 const server = http.createServer(app);
 const io = new Server(server, {
   cors: { origin: '*' },
@@ -52,7 +61,7 @@ const io = new Server(server, {
 let skullModule = null;
 
 app.use(express.json());
-app.use('/assets', express.static(path.join(__dirname, 'public', 'assets'), { maxAge: '1d' }));
+app.use('/assets', express.static(path.join(__dirname, 'public', 'assets'), { maxAge: '7d' }));
 app.use('/css', express.static(path.join(__dirname, 'public', 'css')));
 app.use('/js', express.static(path.join(__dirname, 'public', 'js')));
 

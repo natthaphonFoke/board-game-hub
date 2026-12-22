@@ -131,7 +131,7 @@ export function createSkullModule(options = {}) {
   });
 
   router.use('/engine', express.static(ENGINE_DIR, { maxAge: 0 }));
-  router.use('/assets', express.static(path.join(PUBLIC_DIR, 'assets'), { maxAge: '1d' }));
+  router.use('/assets', express.static(path.join(PUBLIC_DIR, 'assets'), { maxAge: '7d' }));
   router.use(
     express.static(PUBLIC_DIR, {
       setHeaders: (res, filePath) => {
