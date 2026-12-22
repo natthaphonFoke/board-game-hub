@@ -1,0 +1,29 @@
+{
+  "name": "board-game-hub",
+  "version": "1.0.0",
+  "description": "Self-hosted Board Game Hub combining I'm the Boss! VTT and Skull (Skull & Roses) on a single port.",
+  "main": "server.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "npm run test:skull && npm run test:e2e",
+    "test:skull": "node --test games/skull/tests/rules.test.js",
+    "test:e2e": "node scripts/test-e2e.js",
+    "slice": "node scripts/slice-assets.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.7.0",
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
+  },
+  "allowScripts": {
+    "better-sqlite3@11.10.0": true,
+    "sharp@0.33.5": true
+  },
+  "devDependencies": {
+    "sharp": "^0.33.5",
+    "socket.io-client": "^4.8.4"
+  }
+}

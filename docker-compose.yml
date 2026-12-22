@@ -1,0 +1,36 @@
+services:
+  hub:
+    build: .
+    container_name: board-game-hub
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      - PORT=3000
+      - HOST=0.0.0.0
+      - DATA_DIR=/data
+      - EMPTY_ROOM_TTL_MS=${EMPTY_ROOM_TTL_MS:-20000}
+    volumes:
+      - ./data:/data
+
+  # Option 1 (No Cloudflare account needed): instant random public HTTPS URL
+  # Run with: docker compose --profile quick-tunnel up
+  quick-tunnel:
+    image: cloudflare/cloudflared:latest
+    container_name: board-game-hub-quick-tunnel
+    profiles: ["quick-tunnel"]
+    depends_on:
+      - hub
+    command: tunnel --no-autoupdate --url http://hub:3000
+    restart: unless-stopped
+
+  # Option 2 (Permanent custom domain via Cloudflare Zero Trust):
+  # Set CLOUDFLARE_TUNNEL_TOKEN in .env, then run: docker compose --profile tunnel up -d
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: board-game-hub-tunnel
+    profiles: ["tunnel"]
+    depends_on:
+      - hub
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
+    restart: unless-stopped

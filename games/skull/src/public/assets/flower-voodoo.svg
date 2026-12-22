@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <radialGradient id="bgPurple" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#6b349c"/>
+      <stop offset="72%" stop-color="#3e1961"/>
+      <stop offset="100%" stop-color="#1e0933"/>
+    </radialGradient>
+    <radialGradient id="orchidWhite" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#fff8d6"/>
+      <stop offset="55%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e3d5f5"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="400" fill="#12081c"/>
+  <circle cx="200" cy="200" r="194" fill="#12081c" stroke="#c394f0" stroke-width="4"/>
+  <circle cx="200" cy="200" r="168" fill="url(#bgPurple)" stroke="#c394f0" stroke-width="5"/>
+  <circle cx="200" cy="200" r="181" fill="none" stroke="#e2c275" stroke-width="3" stroke-dasharray="6 9"/>
+  <circle cx="200" cy="200" r="156" fill="none" stroke="#d8b8fa" stroke-width="2" stroke-dasharray="3 7"/>
+  <!-- Exotic White Orchid -->
+  <g stroke="#240c38" stroke-width="3.5">
+    <!-- Top sepal -->
+    <path d="M200 185 C165 130 172 80 200 66 C228 80 235 130 200 185 Z" fill="url(#orchidWhite)"/>
+    <!-- Bottom sepals -->
+    <path d="M192 212 C142 238 118 282 142 308 C172 308 194 265 192 212 Z" fill="url(#orchidWhite)"/>
+    <path d="M208 212 C258 238 282 282 258 308 C228 308 206 265 208 212 Z" fill="url(#orchidWhite)"/>
+    <!-- Wide lateral petals -->
+    <path d="M196 196 C132 144 74 156 76 202 C78 246 138 246 196 196 Z" fill="url(#orchidWhite)"/>
+    <path d="M204 196 C268 144 326 156 324 202 C322 246 262 246 204 196 Z" fill="url(#orchidWhite)"/>
+    <!-- Golden-violet Orchid lip -->
+    <path d="M200 198 C176 202 168 236 184 256 C194 268 206 268 216 256 C232 236 224 202 200 198 Z" fill="#f7c948"/>
+    <circle cx="200" cy="214" r="10" fill="#a8286b"/>
+  </g>
+  <g fill="#ffffff" stroke="#12081c" stroke-width="2">
+    <circle cx="72" cy="72" r="9"/><circle cx="328" cy="72" r="9"/>
+    <circle cx="72" cy="328" r="9"/><circle cx="328" cy="328" r="9"/>
+  </g>
+</svg>

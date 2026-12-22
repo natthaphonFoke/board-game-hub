@@ -1,0 +1,40 @@
+[
+  {
+    "id": "im-the-boss",
+    "title": "I'm the Boss!",
+    "subtitle": "เกมเจรจาธุรกิจ ชิงดีล และหักหลัง",
+    "players": "3–6 คน",
+    "duration": "45–60 นาที",
+    "tags": ["เจรจา", "การเงิน", "ปาร์ตี้"],
+    "route": "/games/im-the-boss",
+    "previewRoute": "/assets-preview",
+    "thumbnail": "/assets/board.webp?v=af3",
+    "status": "playable",
+    "description": "โต๊ะจำลองบอร์ดเกมครบชุด: การ์ดอิทธิพล 100 ใบ, ป้ายดีล #1–#15, เดินหมากบอสอัตโนมัติ, ตลาดซื้อตัวนักลงทุน, กระเป๋าเงินลับ และระบบกันแอบดูไพ่"
+  },
+  {
+    "id": "skull",
+    "title": "SKULL",
+    "subtitle": "บอร์ดเกมบลัฟระดับตำนาน (Skull & Roses)",
+    "players": "3–6 คน",
+    "duration": "15–30 นาที",
+    "tags": ["บลัฟ", "จิตวิทยา", "ปาร์ตี้", "มีบอท AI"],
+    "route": "/games/skull/",
+    "openRoute": "/games/skull/",
+    "thumbnail": "/games/skull/assets/skull-calavera.jpg",
+    "status": "playable",
+    "description": "วางดอกไม้หรือซ่อนกะโหลก ท้าประมูล และเปิดการ์ดโดยห้ามเจอกะโหลก — ครบทุกกติกาทางการ เล่นออนไลน์กับเพื่อน เล่นกับบอท AI หรือสลับมือ Pass & Play"
+  },
+  {
+    "id": "custom-slot-1",
+    "title": "เกมถัดไปของคุณ",
+    "subtitle": "พื้นที่พร้อมเพิ่มบอร์ดเกมใหม่เข้า Hub",
+    "players": "2–8 คน",
+    "duration": "ปรับได้ตามเกม",
+    "tags": ["เตรียมพร้อม", "สร้างเพิ่มได้"],
+    "route": null,
+    "thumbnail": null,
+    "status": "coming_soon",
+    "description": "เพิ่มบอร์ดเกมใหม่เข้ามาในโฟลเดอร์ games/ และลงทะเบียนใน games.json แล้วแชร์ลิงก์เดียวกับเพื่อนได้เลย"
+  }
+]

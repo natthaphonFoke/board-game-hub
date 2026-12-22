@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <radialGradient id="bgOcean" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#1d7a9c"/>
+      <stop offset="70%" stop-color="#114b63"/>
+      <stop offset="100%" stop-color="#092938"/>
+    </radialGradient>
+    <radialGradient id="plumeriaPetal" cx="35%" cy="50%" r="70%">
+      <stop offset="0%" stop-color="#ffd93d"/>
+      <stop offset="45%" stop-color="#fff4b8"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="400" fill="#09151c"/>
+  <circle cx="200" cy="200" r="194" fill="#09151c" stroke="#36c7d9" stroke-width="4"/>
+  <circle cx="200" cy="200" r="168" fill="url(#bgOcean)" stroke="#36c7d9" stroke-width="5"/>
+  <!-- Tribal wave rings -->
+  <circle cx="200" cy="200" r="181" fill="none" stroke="#47d8e8" stroke-width="4" stroke-dasharray="16 10"/>
+  <circle cx="200" cy="200" r="157" fill="none" stroke="#a6f2fa" stroke-width="2" stroke-dasharray="4 6"/>
+  <g fill="none" stroke="#36c7d9" stroke-width="4" opacity="0.28">
+    <circle cx="200" cy="200" r="132" stroke-dasharray="28 14"/>
+    <circle cx="200" cy="200" r="102" stroke-dasharray="20 12"/>
+  </g>
+  <!-- 5-petal Frangipani / Plumeria -->
+  <g transform="translate(200,200)" stroke="#1b3038" stroke-width="3.5">
+    <path d="M0,0 C-26,-45 -32,-112 0,-136 C36,-116 42,-52 0,0 Z" fill="url(#plumeriaPetal)" transform="rotate(0)"/>
+    <path d="M0,0 C-26,-45 -32,-112 0,-136 C36,-116 42,-52 0,0 Z" fill="url(#plumeriaPetal)" transform="rotate(72)"/>
+    <path d="M0,0 C-26,-45 -32,-112 0,-136 C36,-116 42,-52 0,0 Z" fill="url(#plumeriaPetal)" transform="rotate(144)"/>
+    <path d="M0,0 C-26,-45 -32,-112 0,-136 C36,-116 42,-52 0,0 Z" fill="url(#plumeriaPetal)" transform="rotate(216)"/>
+    <path d="M0,0 C-26,-45 -32,-112 0,-136 C36,-116 42,-52 0,0 Z" fill="url(#plumeriaPetal)" transform="rotate(288)"/>
+    <circle r="14" fill="#ffb703" stroke="#8a5200" stroke-width="2.5"/>
+  </g>
+  <!-- 4 tiny white corner blossoms -->
+  <g fill="#ffffff" stroke="#09151c" stroke-width="2">
+    <circle cx="72" cy="72" r="9"/><circle cx="328" cy="72" r="9"/>
+    <circle cx="72" cy="328" r="9"/><circle cx="328" cy="328" r="9"/>
+  </g>
+</svg>

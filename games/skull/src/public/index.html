@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SKULL — บอร์ดเกมบลัฟระดับตำนาน</title>
+  <meta name="description" content="เล่นบอร์ดเกม Skull (Skull & Roses) ออนไลน์ครบทุกกติกาทางการ พร้อมการ์ดลาย Calavera และบอท AI อัจฉริยะ" />
+  <link rel="icon" type="image/jpeg" href="assets/skull.jpg" />
+  <link rel="preload" as="image" href="assets/playmat-base.jpg" />
+  <link rel="preload" as="image" href="assets/coaster-back.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header Bar -->
+    <header class="top-bar">
+      <div class="brand">
+        <img src="assets/skull.jpg" alt="Skull emblem" class="brand-coin" />
+        <div class="brand-text">
+          <h1>SKULL</h1>
+          <span class="brand-sub" data-i18n="subtitle">บอร์ดเกมบลัฟชิงไหวพริบ</span>
+        </div>
+      </div>
+
+      <div id="hud-status" class="hud-status hidden">
+        <button id="hud-room-chip" class="hud-chip hud-chip-room hidden" type="button" title="Copy Invite Link">
+          <span class="hud-label">ห้อง</span>
+          <strong id="hud-room-code">------</strong>
+          <span>📋</span>
+        </button>
+        <div class="hud-chip">
+          <span class="hud-label" data-i18n="round">รอบที่</span>
+          <strong id="hud-round">1</strong>
+        </div>
+        <div class="hud-chip">
+          <span class="hud-label" data-i18n="tableDiscs">การ์ดบนโต๊ะ</span>
+          <strong id="hud-table-count">0</strong>
+        </div>
+        <div id="hud-bid-chip" class="hud-chip hud-chip-gold hidden">
+          <span class="hud-label" data-i18n="currentBid">เดิมพันสูงสุด</span>
+          <strong id="hud-bid-value">0</strong>
+        </div>
+      </div>
+
+      <nav class="top-actions">
+        <a href="/" class="btn-icon" title="กลับหน้า Board Game Hub" style="text-decoration:none;">
+          <span>🏠</span> <span>Hub</span>
+        </a>
+        <button id="btn-rules" class="btn-icon" type="button" title="Rules">
+          <span>📖</span> <span data-i18n="rulesBtn">กติกา</span>
+        </button>
+        <button id="btn-sound" class="btn-icon" type="button" title="Toggle Sound">
+          <span id="sound-icon">🔊</span>
+        </button>
+        <button id="btn-lang" class="btn-icon" type="button" title="Switch Language">
+          TH / EN
+        </button>
+        <button id="btn-new-game" class="btn-icon btn-danger-subtle hidden" type="button">
+          <span>↺</span> <span data-i18n="newGameBtn">ตั้งค่าใหม่</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Setup Screen -->
+    <main id="setup-screen" class="setup-screen">
+      <section class="setup-card">
+        <div class="setup-hero">
+          <div class="hero-coasters">
+            <img src="assets/flower-samurai.jpg" alt="Samurai Lotus Coaster" class="hero-coaster left" />
+            <img src="assets/skull-calavera.jpg" alt="Calavera Skull Coaster" class="hero-coaster center" />
+            <img src="assets/skull-maori.jpg" alt="Maori Skull Coaster" class="hero-coaster right" />
+          </div>
+          <h2 class="setup-title" data-i18n="setupHeading">เตรียมโต๊ะประลองบลัฟ</h2>
+          <p class="setup-desc" data-i18n="setupDesc">
+            วางดอกไม้หรือซ่อนกะโหลก ท้าประมูล และเปิดการ์ดโดยห้ามเจอกะโหลก — ชนะ 2 รอบหรืออยู่รอดเป็นคนสุดท้ายเพื่อครองชัย!
+          </p>
+        </div>
+
+        <div class="control-group" style="margin-bottom: 18px;">
+          <label data-i18n="modeLabel">โหมดการเล่น</label>
+          <div class="segmented" id="mode-selector">
+            <button type="button" class="seg-btn active" data-mode="online" data-i18n="modeOnline">🌐 ออนไลน์กับเพื่อน</button>
+            <button type="button" class="seg-btn" data-mode="solo" data-i18n="modeSolo">🤖 เล่นกับบอท AI</button>
+            <button type="button" class="seg-btn" data-mode="passplay" data-i18n="modePassPlay">👥 สลับมือ (Pass &amp; Play)</button>
+          </div>
+        </div>
+
+        <!-- Online Create / Join Panel -->
+        <div id="online-entry-panel" class="online-panel">
+          <div class="online-form-row">
+            <div class="control-group" style="flex: 1.3;">
+              <label for="online-player-name" data-i18n="nicknameLabel">ชื่อเล่นของคุณ</label>
+              <input id="online-player-name" class="roster-input online-input" type="text" maxlength="18" placeholder="ใส่ชื่อเล่น..." />
+            </div>
+            <div class="control-group" style="flex: 1;">
+              <label for="online-room-code" data-i18n="roomCodeLabel">รหัสห้อง (ถ้ามี)</label>
+              <input id="online-room-code" class="roster-input online-input code-input" type="text" maxlength="12" placeholder="เช่น SK7K2P" />
+            </div>
+          </div>
+
+          <div class="online-actions">
+            <button id="btn-create-room" class="btn-primary btn-lg" type="button" data-i18n="createRoomBtn">
+              ✨ สร้างห้องออนไลน์ใหม่
+            </button>
+            <button id="btn-join-room" class="btn-secondary btn-lg" type="button" data-i18n="joinRoomBtn">
+              🚪 เข้าร่วมด้วยรหัสห้อง
+            </button>
+          </div>
+
+          <p id="online-error" class="online-error hidden"></p>
+
+          <div id="public-rooms-box" class="public-rooms-box hidden">
+            <div class="public-rooms-title" data-i18n="openRoomsLabel">ห้องที่เปิดรออยู่ตอนนี้</div>
+            <div id="public-rooms-list" class="public-rooms-list"></div>
+          </div>
+        </div>
+
+        <!-- Offline Setup Panel (Solo / Pass & Play) -->
+        <div id="offline-setup-panel" class="hidden">
+          <div class="control-group" style="margin-bottom: 16px;">
+            <label data-i18n="playerCountLabel">จำนวนผู้เล่น (3–6 คน)</label>
+            <div class="segmented" id="count-selector">
+              <button type="button" class="seg-btn" data-count="3">3</button>
+              <button type="button" class="seg-btn active" data-count="4">4</button>
+              <button type="button" class="seg-btn" data-count="5">5</button>
+              <button type="button" class="seg-btn" data-count="6">6</button>
+            </div>
+          </div>
+
+          <div id="player-roster" class="player-roster"></div>
+
+          <div class="setup-footer">
+            <button id="btn-start-game" class="btn-primary btn-lg" type="button" data-i18n="startGameBtn">
+              เริ่มเกม SKULL
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Online Room Lobby Screen -->
+    <section id="online-lobby-screen" class="setup-screen hidden">
+      <div class="setup-card lobby-card">
+        <div class="lobby-header">
+          <div>
+            <span class="lobby-eyebrow" data-i18n="lobbyRoomLabel">ห้องเล่นออนไลน์</span>
+            <h2 class="lobby-code">#<span id="lobby-room-code">------</span></h2>
+          </div>
+          <div class="lobby-header-actions">
+            <button id="btn-copy-invite" class="btn-primary" type="button" data-i18n="copyInviteBtn">
+              📋 คัดลอกลิงก์เชิญเพื่อน
+            </button>
+            <button id="btn-leave-room" class="btn-secondary" type="button" data-i18n="leaveRoomBtn">
+              ออกจากห้อง
+            </button>
+          </div>
+        </div>
+
+        <p id="lobby-hint" class="lobby-hint"></p>
+
+        <div id="lobby-members" class="player-roster"></div>
+
+        <div class="lobby-footer">
+          <button id="btn-add-bot" class="btn-secondary hidden" type="button" data-i18n="addBotBtn">
+            + เพิ่มบอท AI
+          </button>
+          <button id="btn-start-online" class="btn-primary btn-lg hidden" type="button" data-i18n="startGameBtn">
+            เริ่มเกม SKULL
+          </button>
+          <span id="lobby-wait-host" class="lobby-wait-host hidden" data-i18n="waitingForHost">
+            กำลังรอหัวหน้าห้องกดเริ่มเกม...
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Game Table Screen -->
+    <main id="game-screen" class="game-screen hidden">
+      <!-- Center Phase Banner -->
+      <div id="phase-banner" class="phase-banner">
+        <div id="phase-title" class="phase-title"></div>
+        <div id="phase-subtitle" class="phase-subtitle"></div>
+      </div>
+
+      <!-- Opponents & Table Arena -->
+      <section id="table-arena" class="table-arena" aria-label="Game Table">
+        <div id="seats-container" class="seats-container"></div>
+
+        <!-- Center Action / Outcome Medallion -->
+        <div id="center-stage" class="center-stage">
+          <div id="center-bid-display" class="center-bid-display hidden">
+            <span class="center-bid-label" data-i18n="targetFlowers">เป้าหมายดอกไม้</span>
+            <div class="center-bid-num" id="center-bid-num">0</div>
+            <div class="center-bid-who" id="center-bid-who"></div>
+          </div>
+
+          <div id="round-end-panel" class="round-end-panel hidden">
+            <div id="round-end-icon" class="round-end-icon">🌹</div>
+            <h3 id="round-end-title"></h3>
+            <p id="round-end-desc"></p>
+            <button id="btn-next-round" class="btn-primary" type="button" data-i18n="nextRoundBtn">
+              เริ่มรอบถัดไป
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Active Player Dock (Hand + Contextual Controls) -->
+      <section id="player-dock" class="player-dock">
+        <div class="dock-header">
+          <div id="dock-player-info" class="dock-player-info"></div>
+          <div id="dock-controls" class="dock-controls"></div>
+        </div>
+        <div id="hand-tray" class="hand-tray"></div>
+      </section>
+
+      <!-- Collapsible Activity Log -->
+      <aside class="log-drawer" id="log-drawer">
+        <button id="btn-toggle-log" class="log-toggle" type="button">
+          📜 <span data-i18n="logTitle">บันทึกเกม</span>
+        </button>
+        <ul id="game-log-list" class="game-log-list"></ul>
+      </aside>
+    </main>
+
+    <!-- Discard / Starter Selection Modal -->
+    <div id="action-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <h3 id="action-modal-title"></h3>
+        <p id="action-modal-desc"></p>
+        <div id="action-modal-body" class="action-modal-body"></div>
+      </div>
+    </div>
+
+    <!-- Pass & Play Privacy Curtain -->
+    <div id="privacy-curtain" class="modal-backdrop privacy-curtain hidden" role="dialog" aria-modal="true">
+      <div class="modal-card privacy-card">
+        <div class="privacy-emblem" id="privacy-emblem">🌹</div>
+        <p class="privacy-eyebrow" data-i18n="passDeviceTo">ส่งต่อหน้าจอให้</p>
+        <h2 id="privacy-player-name">Player</h2>
+        <p class="privacy-hint" data-i18n="privacyHint">ตรวจสอบให้แน่ใจว่าผู้เล่นอื่นไม่ได้แอบดูการ์ดในมือของคุณ</p>
+        <button id="btn-privacy-ready" class="btn-primary btn-lg" type="button" data-i18n="readyBtn">
+          พร้อมแล้ว — เปิดมือของฉัน
+        </button>
+      </div>
+    </div>
+
+    <!-- Game Over Modal -->
+    <div id="gameover-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card gameover-card">
+        <div class="trophy-coin">
+          <img src="assets/playmat-victory.jpg" alt="Victory" />
+        </div>
+        <p class="gameover-eyebrow" data-i18n="championLabel">ผู้ชนะแห่งโต๊ะ SKULL</p>
+        <h2 id="gameover-winner-name"></h2>
+        <p id="gameover-reason" class="gameover-reason"></p>
+        <div id="gameover-standings" class="gameover-standings"></div>
+        <div class="gameover-actions">
+          <button id="btn-rematch" class="btn-primary" type="button" data-i18n="rematchBtn">เล่นรอบใหม่ด้วยผู้เล่นเดิม</button>
+          <button id="btn-back-setup" class="btn-secondary" type="button" data-i18n="backSetupBtn">กลับหน้าตั้งค่า</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Official Rules Reference Modal -->
+    <div id="rules-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card rules-card">
+        <div class="modal-head">
+          <h3 data-i18n="rulesModalTitle">กติกาทางการของบอร์ดเกม SKULL</h3>
+          <button id="btn-close-rules" class="btn-close" type="button" aria-label="Close">✕</button>
+        </div>
+        <div id="rules-content" class="rules-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

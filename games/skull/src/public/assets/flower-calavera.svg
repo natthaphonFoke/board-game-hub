@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <radialGradient id="bgPink" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f0288c"/>
+      <stop offset="75%" stop-color="#c4146c"/>
+      <stop offset="100%" stop-color="#7d0944"/>
+    </radialGradient>
+    <radialGradient id="petalPink" cx="45%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#ff8cc6"/>
+      <stop offset="55%" stop-color="#e8237a"/>
+      <stop offset="100%" stop-color="#8c0d45"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="400" fill="#120b0e"/>
+  <circle cx="200" cy="200" r="194" fill="#120b0e" stroke="#f5a623" stroke-width="4"/>
+  <circle cx="200" cy="200" r="168" fill="url(#bgPink)" stroke="#f5a623" stroke-width="5"/>
+  <!-- Outer filigree ring -->
+  <circle cx="200" cy="200" r="181" fill="none" stroke="#ff9f2e" stroke-width="3" stroke-dasharray="10 8"/>
+  <circle cx="200" cy="200" r="158" fill="none" stroke="#ffd894" stroke-width="2" stroke-dasharray="4 6"/>
+  <!-- Geometric sunburst background -->
+  <g stroke="#ff5ca8" stroke-width="1.5" opacity="0.35">
+    <line x1="200" y1="35" x2="200" y2="365"/>
+    <line x1="35" y1="200" x2="365" y2="200"/>
+    <line x1="83" y1="83" x2="317" y2="317"/>
+    <line x1="317" y1="83" x2="83" y2="317"/>
+  </g>
+  <!-- Rose leaves -->
+  <g fill="#2b8a4e" stroke="#120b0e" stroke-width="3">
+    <path d="M200 200 C140 120 90 120 82 155 C115 170 148 188 200 200 Z"/>
+    <path d="M200 200 C260 120 310 120 318 155 C285 170 252 188 200 200 Z"/>
+    <path d="M200 200 C145 275 100 285 88 250 C122 232 152 216 200 200 Z"/>
+    <path d="M200 200 C255 275 300 285 312 250 C278 232 248 216 200 200 Z"/>
+  </g>
+  <!-- Outer rose petals -->
+  <g fill="url(#petalPink)" stroke="#1b0711" stroke-width="3.5">
+    <ellipse cx="200" cy="126" rx="46" ry="52"/>
+    <ellipse cx="268" cy="172" rx="46" ry="52" transform="rotate(72 268 172)"/>
+    <ellipse cx="242" cy="256" rx="46" ry="52" transform="rotate(144 242 256)"/>
+    <ellipse cx="158" cy="256" rx="46" ry="52" transform="rotate(216 158 256)"/>
+    <ellipse cx="132" cy="172" rx="46" ry="52" transform="rotate(288 132 172)"/>
+  </g>
+  <!-- Mid rose petals -->
+  <g fill="#ff4fa0" stroke="#1b0711" stroke-width="3">
+    <ellipse cx="200" cy="150" rx="34" ry="38"/>
+    <ellipse cx="246" cy="184" rx="34" ry="38" transform="rotate(72 246 184)"/>
+    <ellipse cx="228" cy="236" rx="34" ry="38" transform="rotate(144 228 236)"/>
+    <ellipse cx="172" cy="236" rx="34" ry="38" transform="rotate(216 172 236)"/>
+    <ellipse cx="154" cy="184" rx="34" ry="38" transform="rotate(288 154 184)"/>
+  </g>
+  <!-- Inner spiral rosebud -->
+  <circle cx="200" cy="200" r="36" fill="#ff74b5" stroke="#1b0711" stroke-width="3"/>
+  <path d="M200 182 C218 182 222 204 206 214 C188 224 174 206 184 190 C192 178 210 184 208 198 C206 208 194 208 195 198" fill="none" stroke="#660830" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- 4 corner white blossoms on rim -->
+  <g fill="#fff6eb" stroke="#120b0e" stroke-width="2">
+    <circle cx="72" cy="72" r="10"/><circle cx="328" cy="72" r="10"/>
+    <circle cx="72" cy="328" r="10"/><circle cx="328" cy="328" r="10"/>
+  </g>
+</svg>

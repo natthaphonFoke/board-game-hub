@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>I'm the Boss! — Virtual Tabletop</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23111827'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-size='38'>👑</text></svg>" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <!-- LAYER 1: STREAMLINED TOP HEADER -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="btn btn-ghost btn-mini" id="btn-leave-room" title="ออกจากห้องและกลับหน้า Board Game Hub (หากไม่มีใครเหลือ ห้องจะปิดอัตโนมัติ)">🏠 ออกจากห้อง</button>
+      <button class="btn btn-danger btn-mini" id="btn-close-room" style="display:none;" title="เฉพาะ Host: ปิดห้องนี้ทันทีและพาทุกคนกลับหน้า Hub">🚪 ปิดห้อง</button>
+      <div class="brand">
+        <span class="brand-crown">👑</span>
+        <span>I'M THE BOSS!</span>
+      </div>
+      <button class="room-pill" id="btn-copy-room" title="คลิกเพื่อคัดลอกลิงก์เชิญเพื่อนใน Discord">
+        <span class="room-label">ห้อง</span>
+        <strong id="room-code-text">------</strong>
+        <span class="room-copy-ic">📋</span>
+      </button>
+      <div class="deal-header-pill" id="deal-header-pill" title="การ์ดดีลปัจจุบัน (#1–#15)">
+        <span>📄 ดีล</span>
+        <strong id="hdr-deal-num">#1</strong>
+        <span class="pill-sep">•</span>
+        <strong id="hdr-deal-val">$2M/หุ้น</strong>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <button class="btn btn-accent" id="btn-auto-setup" style="display:none;" title="เฉพาะ Host: แจกป้ายตระกูลตามจำนวนคน (3–6 คน), แจกไพ่คนละ 5 ใบ, เรียงดีล #1–#15 และสุ่มคนเริ่ม">
+        ⚡ เริ่มเกม / Auto Setup
+      </button>
+
+      <div class="dice-group">
+        <button class="dice-badge" id="btn-roll-dice" title="ทางเลือก B: ทอยลูกเต๋า 1d6 เดินข้ามช่องปิด & เปิดดีล">
+          <span>🎲 ทอยเปิดดีล</span>
+          <span class="dice-num" id="dice-num">6</span>
+        </button>
+      </div>
+
+      <button class="btn btn-icon-text" id="btn-undo" title="ย้อนกลับ 1 สเต็ป (เก็บสูงสุด 6 สเต็ป)" disabled>
+        ↩ Undo <span id="undo-count">(0)</span>
+      </button>
+
+      <button class="btn btn-icon-text" id="btn-toggle-log" title="เปิด/ปิดบันทึกเหตุการณ์ (Action Log)">📜 ประวัติ <span class="log-badge" id="log-count-badge">0</span></button>
+      <button class="btn btn-icon-text" id="btn-rules" title="สรุปกติกาเกม I'm the Boss! ฉบับสมบูรณ์">📖 กติกา</button>
+      <button class="btn btn-icon" id="btn-sync" title="ซิงค์สถานะโต๊ะล่าสุด">🟢</button>
+      <button class="btn btn-icon" id="btn-mute" title="เปิด/ปิดเสียงเอฟเฟกต์">🔊</button>
+    </div>
+  </header>
+
+  <!-- LAYER 1B: DEDICATED PLAYERS BAR (ALL 3–6 PLAYERS CLEARLY VISIBLE, NO CLIPPING!) -->
+  <section class="players-ribbon" aria-label="ผู้เล่นบนโต๊ะ">
+    <div class="players-strip" id="players-strip"></div>
+  </section>
+
+  <!-- LAYER 2: SHARED VIRTUAL TABLETOP CANVAS (คุยต่อรองสดใน Discord + ลากการ์ดเล่นบนโต๊ะ!) -->
+  <main class="viewport" id="viewport">
+    <!-- Floating Turn & Deal Control Bar (Slim & Non-Intrusive) -->
+    <div class="turn-stack">
+      <div class="turn-banner" id="turn-banner">
+        <div class="turn-indicator" id="turn-indicator">
+          <span class="turn-dot" id="turn-dot"></span>
+          <span id="turn-text">กำลังรอผู้เล่น...</span>
+        </div>
+
+        <div class="turn-actions">
+          <!-- Option A / Option B -->
+          <button class="btn btn-mini btn-emerald" id="btn-opt-draw" style="display:none;" title="ทางเลือก A: จั่วการ์ด 3 ใบแล้วจบเทิร์นทันที (ไม่ทอยเต๋า/ไม่เปิดดีล • รองรับ Hand Cycling)">
+            🃏 จั่ว 3 ใบ
+          </button>
+          <button class="btn btn-mini btn-accent" id="btn-opt-roll" style="display:none;" title="ทางเลือก B: ทอย 1d6 เดินข้ามช่องที่ปิดแล้ว และเป็นบอสเปิดเจรจา">
+            🎲 ทอยเต๋าเปิดดีล
+          </button>
+
+          <!-- Negotiation Controls -->
+          <button class="btn btn-mini btn-accent" id="btn-close-deal" style="display:none;" title="ตกลงกันใน Discord ลงตัวแล้ว: แบ่งหุ้นจ่ายเงินลับ + ปิดช่องนี้ถาวร">
+            ✅ ปิดดีล &amp; แบ่งหุ้น
+          </button>
+          <button class="btn btn-mini btn-danger" id="btn-declare-fail" style="display:none;" title="ประกาศล้มดีล (เปิดจังหวะสุดท้ายให้เพื่อนลง I'm the Boss! ชิงบอสทำต่อได้)">
+            ❌ ประกาศดีลล้ม
+          </button>
+
+          <!-- Fail Pending Control (Edge Case #3) -->
+          <button class="btn btn-mini btn-danger" id="btn-confirm-fail" style="display:none;" title="ไม่มีใครลง I'm the Boss! ชิงบอส — ยืนยันดีลล่ม ทิ้งการ์ดทั้งหมด ช่องยังเปิดอยู่">
+            💥 ยืนยันดีลล่ม
+          </button>
+
+          <!-- STOP! Discord Helper Buttons -->
+          <button class="btn btn-mini btn-clear" id="btn-stop-boss" style="display:none;" title="กรณีมีคนลง STOP! ยกเลิกการ์ด I'm the Boss! — คืนตำแหน่งบอสให้คนเดิม">
+            🛑 คืนบอสเดิม
+          </button>
+          <button class="btn btn-mini btn-clear" id="btn-stop-rec" style="display:none;" title="กรณีมีคนลง STOP! ยกเลิก Recruitment ×3 — คืนป้ายให้เจ้าของเดิม (การ์ด 3 ใบยังถูกทิ้ง)">
+            🛑 คืนป้าย Rec
+          </button>
+
+          <!-- Endgame Dice Check (Deals #10–#14) -->
+          <button class="btn btn-mini btn-danger" id="btn-endgame-check" style="display:none;" title="ทอยลูกเต๋า 1d6 เช็คเงื่อนไขจบเกมหลังปิดดีล #10–#14">
+            🎲 ทอยเช็คจบเกม
+          </button>
+        </div>
+      </div>
+
+      <!-- Decoded Space & Deal Info Sub-Banner -->
+      <div class="space-info-pill" id="space-info-pill" style="display:none;"></div>
+    </div>
+
+    <!-- VIRTUAL FELT TABLETOP STAGE -->
+    <div class="table-stage" id="table-stage">
+      <!-- Locked Main Board + Active Space Highlight Ring -->
+      <div class="main-board">
+        <img id="board-img" src="/assets/board.webp?v=af3" alt="I'm the Boss Main Board" draggable="false" />
+        <div class="board-active-ring" id="board-active-ring" style="display:none;"></div>
+      </div>
+
+      <!-- Investor Color Legend (100% Matching Board & Card Letters A–F) -->
+      <div class="board-legend" title="ตระกูลนักลงทุน A–F ตรงกันทั้งบนกระดานและการ์ด">
+        <span class="legend-title">ตระกูล:</span>
+        <span class="legend-chip" style="--c:#eab308;color:#111">A เหลือง</span>
+        <span class="legend-chip" style="--c:#0284c7">B ฟ้า</span>
+        <span class="legend-chip" style="--c:#dc2626">C แดง</span>
+        <span class="legend-chip" style="--c:#db2777">D ชมพู</span>
+        <span class="legend-chip" style="--c:#16a34a">E เขียว</span>
+        <span class="legend-chip" style="--c:#ea580c">F ส้ม</span>
+      </div>
+
+      <!-- Left Wing Top: Draw Deck Zone -->
+      <div class="table-zone deck-zone" id="deck-zone">
+        <div class="zone-title">🃏 กองจั่ว</div>
+        <button class="deck-card-btn" id="btn-draw-deck" title="ทางเลือก A: จั่วการ์ด 3 ใบแล้วจบเทิร์น (ไม่ทอยเต๋า/ไม่เปิดดีล)">
+          <img src="/assets/cards/card_back.webp" alt="Draw Deck" draggable="false" />
+          <span class="deck-count-pill" id="deck-count-pill">100</span>
+        </button>
+        <button class="zone-action-btn" id="btn-draw-3">🃏 จั่ว 3 ใบ (ทางเลือก A)</button>
+      </div>
+
+      <!-- Left Wing Bottom: Discard Zone -->
+      <div class="table-zone discard-zone" id="discard-zone">
+        <div class="zone-title">🗑️ กองทิ้ง (<span id="discard-count-text">0</span>)</div>
+        <div class="discard-placeholder">
+          <span>ลากการ์ดมาทิ้งที่นี่</span>
+          <small>ลงโต๊ะแล้วทิ้งเสมอ</small>
+        </div>
+      </div>
+
+      <!-- Right Wing Top: Deal Stack Zone -->
+      <div class="table-zone deal-stack-zone">
+        <div class="zone-title">📄 กองการ์ดดีล (#1 → #15)</div>
+      </div>
+
+      <!-- Right Wing Bottom: Upgraded Shared Investor Market (6 Clan Tiles) -->
+      <div class="investor-market" id="investor-market">
+        <div class="market-header">
+          <span>🏢 ป้ายตระกูลทั้ง 6</span>
+          <span class="market-badge" id="market-avail-count">ว่าง 6/6</span>
+        </div>
+        <div class="market-grid" id="market-grid"></div>
+      </div>
+
+      <!-- Dynamic Table Objects -->
+      <div id="objects-layer"></div>
+
+      <!-- Live Friend Cursors -->
+      <div class="cursors-layer" id="cursors-layer"></div>
+    </div>
+  </main>
+
+  <!-- FLOATING HUD: ZOOM & SHORTCUTS -->
+  <div class="hud-controls">
+    <div class="zoom-pills">
+      <button class="btn btn-icon" id="btn-zoom-out" title="ซูมออก">−</button>
+      <button class="btn btn-mini" id="btn-zoom-reset" title="จัดโต๊ะพอดีจอ">100%</button>
+      <button class="btn btn-icon" id="btn-zoom-in" title="ซูมเข้า">+</button>
+    </div>
+    <div class="hud-hint">
+      <b>ลากการ์ดขึ้นโต๊ะ</b> เล่นช่วงเจรจา • <b>Space / คลิกขวาค้าง</b> ขยายดู • <b>ลากพื้นโต๊ะ</b> เลื่อนมุมกล้อง
+    </div>
+  </div>
+
+  <!-- FLOATING ACTION LOG DRAWER (toggled from top bar so tabletop stays 100% unobstructed) -->
+  <aside class="action-log" id="action-log" style="display:none;">
+    <div class="log-header" id="log-toggle">
+      <span>📜 บันทึกเหตุการณ์ (Action Log)</span>
+      <span id="log-chevron">✕</span>
+    </div>
+    <div class="log-list" id="log-list"></div>
+  </aside>
+
+  <!-- LAYER 3: UPGRADED PRIVATE HAND DOCK -->
+  <footer class="hand-bar" id="hand-bar">
+    <!-- Left: My Owned Clan Tiles -->
+    <div class="my-investors-box">
+      <div class="my-section-head">
+        <span>👤 ป้ายตระกูลของฉัน</span>
+        <span class="my-inv-count" id="my-inv-count">0 ป้าย</span>
+      </div>
+      <div class="my-investors-list" id="my-investors-list">
+        <div class="my-inv-empty">รอ Auto Setup</div>
+      </div>
+    </div>
+
+    <!-- Center: My Private Hand (Sorted neatly by type with crisp mini labels!) -->
+    <div class="my-hand-box">
+      <div class="my-section-head">
+        <div class="hand-head-left">
+          <span>🃏 การ์ดอิทธิพลในมือ</span>
+          <span class="hand-limit-pill" id="hand-limit-pill">0 / 12 ใบ</span>
+          <span class="rec-count-pill" id="rec-count-pill" title="การ์ด Recruitment ในมือ (ใช้ชุด 3 ใบดึงป้ายตระกูล)">Rec: 0/3</span>
+          <span id="hand-hint-inline" class="hand-hint-inline">ลากขึ้นโต๊ะช่วงเจรจา (ลงแล้วทิ้งเสมอ)</span>
+        </div>
+        <div class="hand-head-right">
+          <button class="btn btn-mini btn-emerald" id="btn-hand-draw-3">🃏 จั่ว 3 ใบ (ทางเลือก A)</button>
+        </div>
+      </div>
+      <div class="hand-cards" id="hand-cards">
+        <div class="hand-empty">รอหัวห้องกด ⚡ Auto Setup เพื่อแจกไพ่คนละ 5 ใบ</div>
+      </div>
+    </div>
+
+    <!-- Right: My Private Wallet -->
+    <div class="wallet-dock">
+      <button class="wallet-btn" id="btn-open-wallet">
+        <span class="label">💼 เงินลับของฉัน</span>
+        <span class="amount" id="my-cash-total">$0M</span>
+        <span class="bills" id="my-cash-bills">0 ใบ (เห็นคนเดียว)</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- SAFE DRAG GHOST -->
+  <div class="drag-ghost" id="drag-ghost">
+    <img src="/assets/cards/card_back.webp" alt="Dragging face-down card" />
+    <div class="drag-ghost-tip" id="drag-ghost-tip">ปล่อยบนโต๊ะเพื่อเล่นการ์ด</div>
+  </div>
+
+  <!-- HOVER-TO-ZOOM PRIVATE OVERLAY -->
+  <div class="zoom-overlay" id="zoom-overlay">
+    <div class="zoom-card-box">
+      <img id="zoom-img" alt="Zoomed Card" />
+      <div class="zoom-title" id="zoom-title"></div>
+    </div>
+  </div>
+
+  <!-- JOIN MODAL -->
+  <div class="modal-backdrop open" id="join-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>👑 I'm the Boss! — เข้าห้องเล่นกับเพื่อน</h2>
+      </div>
+      <form id="join-form">
+        <div class="field">
+          <label for="input-name">ชื่อผู้เล่นของคุณ</label>
+          <input id="input-name" type="text" maxlength="20" placeholder="เช่น บีม, โฟล์ค, นัท..." required />
+        </div>
+        <div class="field">
+          <label for="input-room">รหัสห้อง (เว้นว่างเพื่อสร้างห้องใหม่)</label>
+          <input id="input-room" type="text" maxlength="12" placeholder="เช่น BOSS01" style="text-transform:uppercase;" />
+        </div>
+        <button type="submit" class="btn btn-accent" style="width:100%;padding:12px;font-size:0.96rem;">
+          เข้าสู่โต๊ะเกม →
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- CLOSE DEAL & SHARE PAYOUT MODAL -->
+  <div class="modal-backdrop" id="close-deal-modal">
+    <div class="modal modal-wide" style="max-width:540px;">
+      <div class="modal-header">
+        <h2 id="close-deal-title">🤝 ปิดดีล &amp; แบ่งหุ้นจ่ายเงินลับ</h2>
+        <button class="btn" id="btn-cancel-close-deal">✕ ยกเลิก</button>
+      </div>
+      <div id="close-deal-meta" style="font-size:0.84rem;color:#cbd5e1;margin-bottom:12px;line-height:1.45;"></div>
+      <div id="close-deal-shares-list" class="payout-list"></div>
+      <div class="close-deal-summary">
+        <span>จัดสรรหุ้นแล้ว:</span>
+        <strong id="close-deal-share-sum">0 / 0 หุ้น</strong>
+      </div>
+      <div class="payout-footer">
+        <button class="btn" id="btn-close-deal-reset">ล้างเป็น 0</button>
+        <button class="btn btn-emerald" id="btn-submit-close-deal" style="flex:1;padding:10px;font-size:0.92rem;" disabled>
+          💰 ยืนยันจ่ายเงินลับ &amp; ปิดดีลช่องนี้!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRIVATE SECRET WALLET MODAL -->
+  <div class="modal-backdrop" id="wallet-modal">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <h2>💼 กระเป๋าเงินลับส่วนตัว</h2>
+        <button class="btn" id="btn-close-wallet">✕ ปิด</button>
+      </div>
+
+      <div class="non-host-bank-note">
+        🚫 <strong>กฎห้ามจ่ายเงินนอกรอบ (No Side Payments):</strong> ไม่สามารถโอนเงินให้เพื่อนหรือเบิกเงินเองได้ เงินจะถูกแจกอัตโนมัติตามหุ้นเมื่อปิดดีลสำเร็จเท่านั้น และเก็บคว่ำหน้าเป็นความลับจนจบเกม
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div style="font-size:0.9rem;color:#94a3b8;">ยอดเงินส่วนตัวของคุณ (เพื่อนเห็นแค่จำนวนใบคว่ำหน้า):</div>
+        <div style="font-size:1.6rem;font-weight:900;color:#4ade80;" id="modal-cash-total">$0M</div>
+      </div>
+
+      <div class="bills-grid" id="bills-grid"></div>
+
+      <div class="bank-section">
+        <h3>🔄 แลกทอนแบงก์กับธนาคาร (มูลค่ารวมเท่าเดิม 1:1)</h3>
+        <div class="exchange-row">
+          <button class="btn" data-exchange="break_10_to_5s">แตก $10M → 2×$5M</button>
+          <button class="btn" data-exchange="break_5_to_221">แตก $5M → 2×$2M + $1M</button>
+          <button class="btn" data-exchange="break_2_to_1s">แตก $2M → 2×$1M</button>
+          <button class="btn" data-exchange="combine_5s_to_10">รวม 2×$5M → $10M</button>
+          <button class="btn" data-exchange="combine_1s_to_5">รวม 5×$1M → $5M</button>
+        </div>
+      </div>
+
+      <div class="leaderboard" id="cash-leaderboard" style="display:none;">
+        <h3 id="leaderboard-heading" style="color:#4ade80;margin-bottom:6px;font-size:0.98rem;">🏆 สรุปยอดเงินจบเกม (เปิดเผยแล้ว)</h3>
+        <div id="leaderboard-rows"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OFFICIAL RULES MODAL -->
+  <div class="modal-backdrop" id="rules-modal">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <h2>📖 กติกาเกม I'm the Boss! (ฉบับสมบูรณ์)</h2>
+        <button class="btn" id="btn-close-rules">✕ ปิด</button>
+      </div>
+      <div class="rules-content">
+        <div class="rule-block">
+          <h3>1. การเตรียมเกม (3–6 คน)</h3>
+          <ul>
+            <li>หมากเริ่มที่ <strong>จุดเริ่มต้น (หน้าช่องที่ 1)</strong> ทอยครั้งแรกนับช่องที่ 1 เป็นก้าวที่ 1 ตามเข็มนาฬิกา</li>
+            <li>แจกป้ายตระกูล: <strong>3 คน</strong> คนละ 2 ป้าย (ว่าง 0) • <strong>4 คน</strong> คนละ 1 ป้าย (ว่าง 2) • <strong>5 คน</strong> คนละ 1 ป้าย (ว่าง 1) • <strong>6 คน</strong> คนละ 1 ป้าย (ว่าง 0)</li>
+            <li>แจกการ์ดอิทธิพลคนละ <strong>5 ใบ</strong> และ <strong>สุ่มผู้เล่นคนแรก</strong></li>
+          </ul>
+        </div>
+        <div class="rule-block">
+          <h3>2. โครงสร้างเทิร์น (เลือกเพียง 1 ใน 2 ทางเลือก)</h3>
+          <ul>
+            <li><strong>ทางเลือก A — จั่ว 3 ใบ:</strong> จั่ว 3 ใบแล้วจบเทิร์นทันที (ไม่ทอยเต๋า ไม่เปิดดีล) หากถือเกิน 12 ใบต้องทิ้งให้เหลือ 12 <em>(Hand Cycling: ถือครบ 12 ใบก็จั่วเป็น 15 แล้วเลือกทิ้ง 3 ใบได้)</em></li>
+            <li><strong>ทางเลือก B — ทอยเต๋า &amp; เปิดดีล:</strong> ทอย 1d6 เดินข้ามช่องที่ปิดแล้วทั้งหมด (นับเฉพาะช่องว่าง) เป็นบอสเปิดเจรจากับเพื่อนใน Discord ได้เลย!</li>
+          </ul>
+        </div>
+        <div class="rule-block">
+          <h3>3. การ์ดอิทธิพล 5 ชนิด (เล่นได้เฉพาะช่วงเจรจา &amp; ทิ้งเสมอ!)</h3>
+          <ul>
+            <li><strong>Clan (ญาติ):</strong> ลากลงโต๊ะใช้แทนตระกูลในดีลนี้เท่านั้น (ใช้แทนป้ายว่างหรือป้ายติด Travel ได้)</li>
+            <li><strong>I'm the Boss!:</strong> ลากลงโต๊ะแย่งตำแหน่งบอสทันที (ไม่เปลี่ยนลำดับเทิร์นถัดไป! และใช้ชิงบอสตอน <em>ประกาศดีลล้ม</em> ได้)</li>
+            <li><strong>Travel:</strong> ส่งป้ายตระกูลไปเที่ยวในดีลนี้ (ผูกกับป้าย ไม่ผูกกับคน และไม่หยุดการ์ดญาติ)</li>
+            <li><strong>Recruitment (ชุด 3 ใบ):</strong> กด <strong>ดึง Rec×3</strong> ที่ป้ายตระกูลฝั่งขวาเพื่อดึงป้ายถาวร (หากป้ายติด Travel สถานะจะติดไปด้วยจนจบดีล)</li>
+            <li><strong>STOP! (LIFO):</strong> ลากลงโต๊ะยกเลิกการ์ดล่าสุด ซ้อน STOP! ได้เรื่อยๆ (ห้าม Stop ป้ายถาวร, เต๋า, บอสเริ่มต้น หรือปิดดีลโดยตรง)</li>
+            <li><strong>ทุกใบที่ลงโต๊ะแล้วห้ามเก็บคืนมือเด็ดขาด — ทิ้งลงกองทิ้งทั้งหมดเมื่อจบดีล</strong></li>
+          </ul>
+        </div>
+        <div class="rule-block">
+          <h3>4. ปิดดีล ดีลล่ม &amp; จบเกม</h3>
+          <ul>
+            <li><strong>ปิดดีลสำเร็จ:</strong> บอสกด <strong>✅ ปิดดีล &amp; แบ่งหุ้น</strong> ใส่จำนวนหุ้นจำนวนเต็มครบตามช่อง ระบบจ่ายเงินลับอัตโนมัติ (ห้ามจ่ายเงินนอกรอบ) และล็อกช่องถาวร</li>
+            <li><strong>ดีลล่ม:</strong> กด <strong>❌ ประกาศดีลล้ม</strong> (เปิดจังหวะสุดท้ายชิงบอส) → กด <strong>💥 ยืนยันดีลล่ม</strong> ทิ้งการ์ดทั้งหมด ช่องยังเปิดอยู่ ดีลไม่ขยับ ไม่ทอยเช็คจบเกม</li>
+            <li><strong>จบเกม (หลังปิดดีล #10–#15):</strong> ดีล #10 (ออก 1) ถึง #14 (ออก 1–5) ทอยเช็คจบเกม • ดีล #15 จบเกมทันที! เงินรวมมากที่สุดชนะ (เท่ากันครองแชมป์ร่วมกัน)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="toast" id="toast"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/sound.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

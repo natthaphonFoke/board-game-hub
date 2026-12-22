@@ -1,0 +1,540 @@
+{
+  "generatedAt": "2026-12-21T08:33:35.168Z",
+  "board": {
+    "id": "board",
+    "label": "Main Game Board (16 Deals)",
+    "path": "/assets/board.webp?v=af3",
+    "width": 1600,
+    "height": 1599
+  },
+  "bossPawn": {
+    "id": "boss_pawn",
+    "label": "Boss Pawn",
+    "path": "/assets/boss_pawn.svg",
+    "width": 160,
+    "height": 200
+  },
+  "cardBack": {
+    "id": "card_back",
+    "label": "Influence Card Back",
+    "path": "/assets/cards/card_back.webp",
+    "width": 380,
+    "height": 560
+  },
+  "investors": [
+    {
+      "id": "investor_W",
+      "code": "A",
+      "boardLetter": "A",
+      "label": "A — Will Wadsworth",
+      "name": "Will Wadsworth",
+      "colorName": "Yellow",
+      "hex": "#ca8a04",
+      "path": "/assets/cards/investor_W.webp?v=af2",
+      "width": 380,
+      "height": 560
+    },
+    {
+      "id": "investor_S",
+      "code": "B",
+      "boardLetter": "B",
+      "label": "B — Stephanie Sacks",
+      "name": "Stephanie Sacks",
+      "colorName": "Blue",
+      "hex": "#0284c7",
+      "path": "/assets/cards/investor_S.webp?v=af2",
+      "width": 380,
+      "height": 560
+    },
+    {
+      "id": "investor_C",
+      "code": "C",
+      "boardLetter": "C",
+      "label": "C — Carolyn Cashman",
+      "name": "Carolyn Cashman",
+      "colorName": "Red",
+      "hex": "#dc2626",
+      "path": "/assets/cards/investor_C.webp?v=af2",
+      "width": 380,
+      "height": 560
+    },
+    {
+      "id": "investor_D",
+      "code": "D",
+      "boardLetter": "D",
+      "label": "D — Debra Dougherty",
+      "name": "Debra Dougherty",
+      "colorName": "Pink",
+      "hex": "#db2777",
+      "path": "/assets/cards/investor_D.webp?v=af2",
+      "width": 380,
+      "height": 560
+    },
+    {
+      "id": "investor_L",
+      "code": "E",
+      "boardLetter": "E",
+      "label": "E — Lance Liebgeld",
+      "name": "Lance Liebgeld",
+      "colorName": "Green",
+      "hex": "#16a34a",
+      "path": "/assets/cards/investor_L.webp?v=af2",
+      "width": 380,
+      "height": 560
+    },
+    {
+      "id": "investor_G",
+      "code": "F",
+      "boardLetter": "F",
+      "label": "F — George Goldman",
+      "name": "George Goldman",
+      "colorName": "Orange",
+      "hex": "#ea580c",
+      "path": "/assets/cards/investor_G.webp?v=af2",
+      "width": 380,
+      "height": 560
+    }
+  ],
+  "clans": [
+    {
+      "id": "clan_W",
+      "code": "A",
+      "label": "Clan A (Yellow)",
+      "name": "Will Wadsworth",
+      "colorName": "Yellow",
+      "hex": "#ca8a04",
+      "path": "/assets/cards/clan_W.webp?v=af2",
+      "width": 380,
+      "height": 560,
+      "investorId": "investor_W"
+    },
+    {
+      "id": "clan_S",
+      "code": "B",
+      "label": "Clan B (Blue)",
+      "name": "Stephanie Sacks",
+      "colorName": "Blue",
+      "hex": "#0284c7",
+      "path": "/assets/cards/clan_S.webp?v=af2",
+      "width": 380,
+      "height": 560,
+      "investorId": "investor_S"
+    },
+    {
+      "id": "clan_C",
+      "code": "C",
+      "label": "Clan C (Red)",
+      "name": "Carolyn Cashman",
+      "colorName": "Red",
+      "hex": "#dc2626",
+      "path": "/assets/cards/clan_C.webp?v=af2",
+      "width": 380,
+      "height": 560,
+      "investorId": "investor_C"
+    },
+    {
+      "id": "clan_D",
+      "code": "D",
+      "label": "Clan D (Pink)",
+      "name": "Debra Dougherty",
+      "colorName": "Pink",
+      "hex": "#db2777",
+      "path": "/assets/cards/clan_D.webp?v=af2",
+      "width": 380,
+      "height": 560,
+      "investorId": "investor_D"
+    },
+    {
+      "id": "clan_L",
+      "code": "E",
+      "label": "Clan E (Green)",
+      "name": "Lance Liebgeld",
+      "colorName": "Green",
+      "hex": "#16a34a",
+      "path": "/assets/cards/clan_L.webp?v=af2",
+      "width": 380,
+      "height": 560,
+      "investorId": "investor_L"
+    },
+    {
+      "id": "clan_G",
+      "code": "F",
+      "label": "Clan F (Orange)",
+      "name": "George Goldman",
+      "colorName": "Orange",
+      "hex": "#ea580c",
+      "path": "/assets/cards/clan_G.webp?v=af2",
+      "width": 380,
+      "height": 560,
+      "investorId": "investor_G"
+    }
+  ],
+  "travelSpecific": [
+    {
+      "id": "travel_W",
+      "code": "A",
+      "label": "Travel: A (Will Wadsworth)",
+      "colorName": "Yellow",
+      "hex": "#ca8a04",
+      "path": "/assets/cards/travel_W.webp?v=af2",
+      "width": 380,
+      "height": 560,
+      "investorId": "investor_W"
+    },
+    {
+      "id": "travel_S",
+      "code": "B",
+      "label": "Travel: B (Stephanie Sacks)",
+      "colorName": "Blue",
+      "hex": "#0284c7",
+      "path": "/assets/cards/travel_S.webp?v=af2",
+      "width": 380,
+      "height": 560,
+      "investorId": "investor_S"
+    },
+    {
+      "id": "travel_C",
+      "code": "C",
+      "label": "Travel: C (Carolyn Cashman)",
+      "colorName": "Red",
+      "hex": "#dc2626",
+      "path": "/assets/cards/travel_C.webp?v=af2",
+      "width": 380,
+      "height": 560,
+      "investorId": "investor_C"
+    },
+    {
+      "id": "travel_D",
+      "code": "D",
+      "label": "Travel: D (Debra Dougherty)",
+      "colorName": "Pink",
+      "hex": "#db2777",
+      "path": "/assets/cards/travel_D.webp?v=af2",
+      "width": 380,
+      "height": 560,
+      "investorId": "investor_D"
+    },
+    {
+      "id": "travel_L",
+      "code": "E",
+      "label": "Travel: E (Lance Liebgeld)",
+      "colorName": "Green",
+      "hex": "#16a34a",
+      "path": "/assets/cards/travel_L.webp?v=af2",
+      "width": 380,
+      "height": 560,
+      "investorId": "investor_L"
+    },
+    {
+      "id": "travel_G",
+      "code": "F",
+      "label": "Travel: F (George Goldman)",
+      "colorName": "Orange",
+      "hex": "#ea580c",
+      "path": "/assets/cards/travel_G.webp?v=af2",
+      "width": 380,
+      "height": 560,
+      "investorId": "investor_G"
+    }
+  ],
+  "effects": [
+    {
+      "id": "effect_STOP",
+      "code": "STOP",
+      "label": "STOP!",
+      "path": "/assets/cards/effect_STOP.webp",
+      "width": 380,
+      "height": 560
+    },
+    {
+      "id": "effect_TRAVEL_WILD",
+      "code": "TRAVEL_WILD",
+      "label": "Travel Wild (?)",
+      "path": "/assets/cards/effect_TRAVEL_WILD.webp",
+      "width": 380,
+      "height": 560
+    },
+    {
+      "id": "effect_IM_THE_BOSS",
+      "code": "IM_THE_BOSS",
+      "label": "I'm the BOSS!",
+      "path": "/assets/cards/effect_IM_THE_BOSS.webp",
+      "width": 380,
+      "height": 560
+    },
+    {
+      "id": "effect_RECRUITMENT",
+      "code": "RECRUITMENT",
+      "label": "Recruitment",
+      "path": "/assets/cards/effect_RECRUITMENT.webp",
+      "width": 380,
+      "height": 560
+    }
+  ],
+  "cash": [
+    {
+      "id": "cash_1M",
+      "value": 1,
+      "label": "$1M (One Million)",
+      "colorName": "Blue",
+      "hex": "#0284c7",
+      "path": "/assets/cards/cash_1M.webp",
+      "width": 400,
+      "height": 248
+    },
+    {
+      "id": "cash_2M",
+      "value": 2,
+      "label": "$2M (Two Million)",
+      "colorName": "Yellow",
+      "hex": "#ca8a04",
+      "path": "/assets/cards/cash_2M.webp",
+      "width": 400,
+      "height": 248
+    },
+    {
+      "id": "cash_5M",
+      "value": 5,
+      "label": "$5M (Five Million)",
+      "colorName": "Pink",
+      "hex": "#db2777",
+      "path": "/assets/cards/cash_5M.webp",
+      "width": 400,
+      "height": 248
+    },
+    {
+      "id": "cash_10M",
+      "value": 10,
+      "label": "$10M (Ten Million)",
+      "colorName": "Green",
+      "hex": "#16a34a",
+      "path": "/assets/cards/cash_10M.webp",
+      "width": 400,
+      "height": 248
+    }
+  ],
+  "dealFronts": [
+    {
+      "id": "deal_1",
+      "dealNumber": 1,
+      "shareValue": 2,
+      "label": "DEAL #1 ($2M / share)",
+      "path": "/assets/cards/deal_front_1.webp",
+      "backId": "deal_back_normal",
+      "backPath": "/assets/cards/deal_back_normal.webp",
+      "width": 360,
+      "height": 510
+    },
+    {
+      "id": "deal_2",
+      "dealNumber": 2,
+      "shareValue": 2,
+      "label": "DEAL #2 ($2M / share)",
+      "path": "/assets/cards/deal_front_2.webp",
+      "backId": "deal_back_normal",
+      "backPath": "/assets/cards/deal_back_normal.webp",
+      "width": 360,
+      "height": 510
+    },
+    {
+      "id": "deal_3",
+      "dealNumber": 3,
+      "shareValue": 2,
+      "label": "DEAL #3 ($2M / share)",
+      "path": "/assets/cards/deal_front_3.webp",
+      "backId": "deal_back_normal",
+      "backPath": "/assets/cards/deal_back_normal.webp",
+      "width": 360,
+      "height": 510
+    },
+    {
+      "id": "deal_4",
+      "dealNumber": 4,
+      "shareValue": 3,
+      "label": "DEAL #4 ($3M / share)",
+      "path": "/assets/cards/deal_front_4.webp",
+      "backId": "deal_back_normal",
+      "backPath": "/assets/cards/deal_back_normal.webp",
+      "width": 360,
+      "height": 510
+    },
+    {
+      "id": "deal_5",
+      "dealNumber": 5,
+      "shareValue": 3,
+      "label": "DEAL #5 ($3M / share)",
+      "path": "/assets/cards/deal_front_5.webp",
+      "backId": "deal_back_normal",
+      "backPath": "/assets/cards/deal_back_normal.webp",
+      "width": 360,
+      "height": 510
+    },
+    {
+      "id": "deal_6",
+      "dealNumber": 6,
+      "shareValue": 3,
+      "label": "DEAL #6 ($3M / share)",
+      "path": "/assets/cards/deal_front_6.webp",
+      "backId": "deal_back_normal",
+      "backPath": "/assets/cards/deal_back_normal.webp",
+      "width": 360,
+      "height": 510
+    },
+    {
+      "id": "deal_7",
+      "dealNumber": 7,
+      "shareValue": 4,
+      "label": "DEAL #7 ($4M / share)",
+      "path": "/assets/cards/deal_front_7.webp",
+      "backId": "deal_back_normal",
+      "backPath": "/assets/cards/deal_back_normal.webp",
+      "width": 360,
+      "height": 510
+    },
+    {
+      "id": "deal_8",
+      "dealNumber": 8,
+      "shareValue": 4,
+      "label": "DEAL #8 ($4M / share)",
+      "path": "/assets/cards/deal_front_8.webp",
+      "backId": "deal_back_normal",
+      "backPath": "/assets/cards/deal_back_normal.webp",
+      "width": 360,
+      "height": 510
+    },
+    {
+      "id": "deal_9",
+      "dealNumber": 9,
+      "shareValue": 4,
+      "label": "DEAL #9 ($4M / share)",
+      "path": "/assets/cards/deal_front_9.webp",
+      "backId": "deal_back_normal",
+      "backPath": "/assets/cards/deal_back_normal.webp",
+      "width": 360,
+      "height": 510
+    },
+    {
+      "id": "deal_10",
+      "dealNumber": 10,
+      "shareValue": 5,
+      "label": "DEAL #10 ($5M / share)",
+      "path": "/assets/cards/deal_front_10.webp",
+      "backId": "deal_back_10",
+      "backPath": "/assets/cards/deal_back_10.webp",
+      "width": 360,
+      "height": 510
+    },
+    {
+      "id": "deal_11",
+      "dealNumber": 11,
+      "shareValue": 5,
+      "label": "DEAL #11 ($5M / share)",
+      "path": "/assets/cards/deal_front_11.webp",
+      "backId": "deal_back_11",
+      "backPath": "/assets/cards/deal_back_11.webp",
+      "width": 360,
+      "height": 510
+    },
+    {
+      "id": "deal_12",
+      "dealNumber": 12,
+      "shareValue": 5,
+      "label": "DEAL #12 ($5M / share)",
+      "path": "/assets/cards/deal_front_12.webp",
+      "backId": "deal_back_12",
+      "backPath": "/assets/cards/deal_back_12.webp",
+      "width": 360,
+      "height": 510
+    },
+    {
+      "id": "deal_13",
+      "dealNumber": 13,
+      "shareValue": 5,
+      "label": "DEAL #13 ($5M / share)",
+      "path": "/assets/cards/deal_front_13.webp",
+      "backId": "deal_back_13",
+      "backPath": "/assets/cards/deal_back_13.webp",
+      "width": 360,
+      "height": 510
+    },
+    {
+      "id": "deal_14",
+      "dealNumber": 14,
+      "shareValue": 5,
+      "label": "DEAL #14 ($5M / share)",
+      "path": "/assets/cards/deal_front_14.webp",
+      "backId": "deal_back_14",
+      "backPath": "/assets/cards/deal_back_14.webp",
+      "width": 360,
+      "height": 510
+    },
+    {
+      "id": "deal_15",
+      "dealNumber": 15,
+      "shareValue": 5,
+      "label": "DEAL #15 ($5M / share)",
+      "path": "/assets/cards/deal_front_15.webp",
+      "backId": "deal_back_15",
+      "backPath": "/assets/cards/deal_back_15.webp",
+      "width": 360,
+      "height": 510
+    }
+  ],
+  "dealBacks": [
+    {
+      "id": "deal_back_normal",
+      "label": "THIS DEAL IS DONE (#1–#9)",
+      "path": "/assets/cards/deal_back_normal.webp",
+      "width": 360,
+      "height": 510
+    },
+    {
+      "id": "deal_back_10",
+      "dealNumber": 10,
+      "label": "Game ends on: 1 (#10)",
+      "path": "/assets/cards/deal_back_10.webp",
+      "width": 360,
+      "height": 510
+    },
+    {
+      "id": "deal_back_11",
+      "dealNumber": 11,
+      "label": "Game ends on: 1–2 (#11)",
+      "path": "/assets/cards/deal_back_11.webp",
+      "width": 360,
+      "height": 510
+    },
+    {
+      "id": "deal_back_12",
+      "dealNumber": 12,
+      "label": "Game ends on: 1–3 (#12)",
+      "path": "/assets/cards/deal_back_12.webp",
+      "width": 360,
+      "height": 510
+    },
+    {
+      "id": "deal_back_13",
+      "dealNumber": 13,
+      "label": "Game ends on: 1–4 (#13)",
+      "path": "/assets/cards/deal_back_13.webp",
+      "width": 360,
+      "height": 510
+    },
+    {
+      "id": "deal_back_14",
+      "dealNumber": 14,
+      "label": "Game ends on: 1–5 (#14)",
+      "path": "/assets/cards/deal_back_14.webp",
+      "width": 360,
+      "height": 510
+    },
+    {
+      "id": "deal_back_15",
+      "dealNumber": 15,
+      "label": "Game ends (#15)",
+      "path": "/assets/cards/deal_back_15.webp",
+      "width": 360,
+      "height": 510
+    }
+  ]
+}

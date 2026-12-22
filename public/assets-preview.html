@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Assets Preview — I'm the Boss! VTT</title>
+  <style>
+    :root {
+      --bg: #0f141e;
+      --panel: #171f2e;
+      --border: #28354d;
+      --text: #eef2f7;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+      line-height: 1.5;
+    }
+    header {
+      max-width: 1400px;
+      margin: 0 auto 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 { font-size: 1.5rem; font-weight: 800; color: var(--accent); }
+    .meta { color: var(--muted); font-size: 0.9rem; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      background: var(--accent);
+      color: #111827;
+      font-weight: 700;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+    .btn:hover { filter: brightness(1.08); }
+    main { max-width: 1400px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+    section {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    section h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #f8fafc;
+    }
+    section h2 span.count {
+      font-size: 0.8rem;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: #233047;
+      color: #cbd5e1;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 14px;
+    }
+    .grid.wide {
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    }
+    .card-item {
+      background: #0d121c;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: zoom-in;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .card-item:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+    }
+    .card-item img {
+      max-width: 100%;
+      max-height: 210px;
+      object-fit: contain;
+      border-radius: 6px;
+      background: repeating-conic-gradient(#1f2937 0% 25%, #111827 0% 50%) 50% / 16px 16px;
+    }
+    .card-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-align: center;
+      color: #e2e8f0;
+    }
+    .card-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      word-break: break-all;
+      text-align: center;
+    }
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 15, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 100;
+      padding: 24px;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 90vw;
+      max-height: 82vh;
+      object-fit: contain;
+      border-radius: 12px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.7);
+    }
+    .lightbox .caption { color: #f8fafc; font-weight: 700; font-size: 1rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>🖼️ I'm the Boss! — Assets Preview</h1>
+      <div class="meta" id="summary">กำลังโหลด manifest.json...</div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <a class="btn" href="/" style="background:#1e293b;color:#f8fafc;">🏠 Hub</a>
+      <a class="btn" href="/games/im-the-boss">← กลับไปที่โต๊ะเกม</a>
+    </div>
+  </header>
+
+  <main id="gallery"></main>
+
+  <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
+    <img id="lb-img" alt="Preview" />
+    <div class="caption" id="lb-caption"></div>
+  </div>
+
+  <script>
+    async function load() {
+      const res = await fetch('/api/manifest');
+      const m = await res.json();
+      const gallery = document.getElementById('gallery');
+
+      const groups = [
+        { title: '1. Main Board, Boss Pawn & Card Back', wide: true, items: [m.board, m.bossPawn, m.cardBack] },
+        { title: '2. Investor Characters (6 ตระกูล)', items: m.investors },
+        { title: '3. Clan Cards (6 สี — มีป้าย CLAN)', items: m.clans },
+        { title: '4. Specific Travel Cards (6 ใบ)', items: m.travelSpecific },
+        { title: '5. Effect Cards (4 ใบ)', items: m.effects },
+        { title: '6. Cash Bills ($1M, $2M, $5M, $10M)', wide: true, items: m.cash },
+        { title: '7. Deal Tile Fronts (#1 – #15)', items: m.dealFronts },
+        { title: '8. Deal Tile Backs (ปกติ + จบเกม 6 แบบ)', items: m.dealBacks },
+      ];
+
+      let total = 0;
+      for (const g of groups) {
+        total += g.items.length;
+        const sec = document.createElement('section');
+        sec.innerHTML = `<h2>${g.title}<span class="count">${g.items.length} ชิ้น</span></h2>`;
+        const grid = document.createElement('div');
+        grid.className = g.wide ? 'grid wide' : 'grid';
+
+        for (const item of g.items) {
+          const card = document.createElement('div');
+          card.className = 'card-item';
+          card.innerHTML = `
+            <img src="${item.path}" alt="${item.label}" loading="lazy" />
+            <div class="card-label">${item.label}</div>
+            <div class="card-sub">${item.width}×${item.height} • ${item.path.split('/').pop()}</div>
+          `;
+          card.addEventListener('click', () => {
+            document.getElementById('lb-img').src = item.path;
+            document.getElementById('lb-caption').textContent = `${item.label} (${item.width}×${item.height})`;
+            document.getElementById('lightbox').classList.add('open');
+          });
+          grid.appendChild(card);
+        }
+        sec.appendChild(grid);
+        gallery.appendChild(sec);
+      }
+
+      document.getElementById('summary').textContent =
+        `ตรวจพบอุปกรณ์ทั้งหมด ${total} ชิ้น (คลิกที่รูปเพื่อขยายดูรายละเอียด) • อัปเดตเมื่อ ${new Date(m.generatedAt).toLocaleString('th-TH')}`;
+    }
+    load().catch((err) => {
+      document.getElementById('summary').textContent = 'โหลด manifest ไม่สำเร็จ: ' + err.message;
+    });
+  </script>
+</body>
+</html>

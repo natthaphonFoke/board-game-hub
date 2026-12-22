@@ -1,0 +1,38 @@
+<svg width="160" height="200" viewBox="0 0 160 200" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="headGrad" cx="38%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="45%" stop-color="#d97706"/>
+      <stop offset="100%" stop-color="#78350f"/>
+    </radialGradient>
+    <linearGradient id="bodyGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#92400e"/>
+      <stop offset="35%" stop-color="#f59e0b"/>
+      <stop offset="65%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#78350f"/>
+    </linearGradient>
+    <linearGradient id="crownGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#ca8a04"/>
+    </linearGradient>
+    <filter id="drop" x="-20%" y="-10%" width="140%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+  <g filter="url(#drop)">
+    <!-- Base shadow ellipse -->
+    <ellipse cx="80" cy="182" rx="56" ry="13" fill="#451a03"/>
+    <ellipse cx="80" cy="176" rx="54" ry="12" fill="url(#bodyGrad)" stroke="#fef08a" stroke-width="2"/>
+    <!-- Pawn torso -->
+    <path d="M 38 172 C 44 134, 58 112, 62 92 L 98 92 C 102 112, 116 134, 122 172 Z" fill="url(#bodyGrad)" stroke="#78350f" stroke-width="2.5"/>
+    <!-- Collar ring -->
+    <ellipse cx="80" cy="92" rx="26" ry="7" fill="#fbbf24" stroke="#78350f" stroke-width="2"/>
+    <!-- Head sphere -->
+    <circle cx="80" cy="64" r="28" fill="url(#headGrad)" stroke="#78350f" stroke-width="2.5"/>
+    <!-- Crown -->
+    <path d="M 58 42 L 62 18 L 72 30 L 80 12 L 88 30 L 98 18 L 102 42 Z" fill="url(#crownGrad)" stroke="#78350f" stroke-width="2" stroke-linejoin="round"/>
+    <!-- BOSS Emblem -->
+    <rect x="52" y="128" width="56" height="24" rx="6" fill="#1e1b4b" stroke="#fde68a" stroke-width="2"/>
+    <text x="80" y="145" text-anchor="middle" font-family="'Arial Black', 'DejaVu Sans', sans-serif" font-weight="900" font-size="14" fill="#fde68a" letter-spacing="1">BOSS</text>
+  </g>
+</svg>
