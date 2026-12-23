@@ -1,7 +1,7 @@
 {
   "name": "board-game-hub",
-  "version": "1.0.0",
-  "description": "Self-hosted Board Game Hub combining I'm the Boss! VTT and Skull (Skull & Roses) on a single port.",
+  "version": "1.1.0",
+  "description": "Self-hosted Board Game Hub combining I'm the Boss! VTT, Skull (Skull & Roses), and CS-Files (Deception: Murder in Hong Kong) on a single port.",
   "main": "server.js",
   "engines": {
     "node": ">=20.0.0"
