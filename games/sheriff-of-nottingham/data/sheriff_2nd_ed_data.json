@@ -1,0 +1,390 @@
+{
+  "meta": {
+    "gameId": "sheriff_of_nottingham_2nd_ed",
+    "title": "Sheriff of Nottingham (2nd Edition)",
+    "publisher": "CMON",
+    "minPlayers": 3,
+    "maxPlayers": 6,
+    "schemaVersion": "1.0.0"
+  },
+  "gameRules": {
+    "startingGold": 50,
+    "defaultHandSize": 6,
+    "optionalHandSize": 7,
+    "maxMarketDiscard": 5,
+    "bagMinCards": 1,
+    "bagMaxCards": 5,
+    "inspectionTimerSecondsPerMerchant": 60,
+    "randomRemoveCountOptional": 10,
+    "playerConfigs": {
+      "3": {
+        "mode": "standard_sheriff",
+        "sheriffCountPerRound": 1,
+        "sheriffTurnsPerPlayer": 3,
+        "totalRounds": 9,
+        "removeFourPlusCards": true,
+        "activeLegalGoods": ["apple", "cheese", "chicken"]
+      },
+      "4": {
+        "mode": "standard_sheriff",
+        "sheriffCountPerRound": 1,
+        "sheriffTurnsPerPlayer": 2,
+        "totalRounds": 8,
+        "removeFourPlusCards": false,
+        "activeLegalGoods": ["apple", "cheese", "bread", "chicken"]
+      },
+      "5": {
+        "mode": "standard_sheriff",
+        "sheriffCountPerRound": 1,
+        "sheriffTurnsPerPlayer": 2,
+        "totalRounds": 10,
+        "removeFourPlusCards": false,
+        "activeLegalGoods": ["apple", "cheese", "bread", "chicken"]
+      },
+      "6": {
+        "mode": "deputies_and_booty",
+        "sheriffCountPerRound": 2,
+        "deputyDeckCycles": 3,
+        "roundsPerCycle": 3,
+        "totalRounds": 9,
+        "removeFourPlusCards": false,
+        "activeLegalGoods": ["apple", "cheese", "bread", "chicken"]
+      }
+    }
+  },
+  "coins": {
+    "totalCoins": 133,
+    "totalBankValue": 1255,
+    "denominations": [
+      { "value": 1, "count": 55 },
+      { "value": 5, "count": 48 },
+      { "value": 20, "count": 18 },
+      { "value": 50, "count": 12 }
+    ]
+  },
+  "cards": {
+    "legal": [
+      {
+        "id": "apple",
+        "name": "Apples",
+        "nameTh": "แอปเปิล",
+        "category": "legal",
+        "isContraband": false,
+        "isRoyal": false,
+        "declarable": true,
+        "countTotal": 48,
+        "removeIn3P": 0,
+        "countIn3P": 48,
+        "value": 2,
+        "penalty": 2,
+        "kingBonus": 20,
+        "queenBonus": 10,
+        "themeColor": "#C0392B"
+      },
+      {
+        "id": "cheese",
+        "name": "Cheese",
+        "nameTh": "ชีส",
+        "category": "legal",
+        "isContraband": false,
+        "isRoyal": false,
+        "declarable": true,
+        "countTotal": 36,
+        "removeIn3P": 0,
+        "countIn3P": 36,
+        "value": 3,
+        "penalty": 2,
+        "kingBonus": 15,
+        "queenBonus": 10,
+        "themeColor": "#F1C40F"
+      },
+      {
+        "id": "bread",
+        "name": "Bread",
+        "nameTh": "ขนมปัง",
+        "category": "legal",
+        "isContraband": false,
+        "isRoyal": false,
+        "declarable": true,
+        "countTotal": 36,
+        "removeIn3P": 36,
+        "countIn3P": 0,
+        "value": 3,
+        "penalty": 2,
+        "kingBonus": 15,
+        "queenBonus": 10,
+        "themeColor": "#D35400"
+      },
+      {
+        "id": "chicken",
+        "name": "Chickens",
+        "nameTh": "ไก่",
+        "category": "legal",
+        "isContraband": false,
+        "isRoyal": false,
+        "declarable": true,
+        "countTotal": 24,
+        "removeIn3P": 0,
+        "countIn3P": 24,
+        "value": 4,
+        "penalty": 2,
+        "kingBonus": 10,
+        "queenBonus": 5,
+        "themeColor": "#2980B9"
+      }
+    ],
+    "contraband": [
+      {
+        "id": "pepper",
+        "name": "Pepper",
+        "nameTh": "พริกไทย",
+        "category": "contraband",
+        "isContraband": true,
+        "isRoyal": false,
+        "declarable": false,
+        "countTotal": 22,
+        "removeIn3P": 4,
+        "countIn3P": 18,
+        "value": 6,
+        "penalty": 4,
+        "blackMarketEligible": true
+      },
+      {
+        "id": "mead",
+        "name": "Mead",
+        "nameTh": "เหล้าน้ำผึ้ง",
+        "category": "contraband",
+        "isContraband": true,
+        "isRoyal": false,
+        "declarable": false,
+        "countTotal": 21,
+        "removeIn3P": 5,
+        "countIn3P": 16,
+        "value": 7,
+        "penalty": 4,
+        "blackMarketEligible": true
+      },
+      {
+        "id": "silk",
+        "name": "Silk",
+        "nameTh": "ผ้าไหม",
+        "category": "contraband",
+        "isContraband": true,
+        "isRoyal": false,
+        "declarable": false,
+        "countTotal": 12,
+        "removeIn3P": 3,
+        "countIn3P": 9,
+        "value": 8,
+        "penalty": 4,
+        "blackMarketEligible": true
+      },
+      {
+        "id": "crossbow",
+        "name": "Crossbows",
+        "nameTh": "หน้าไม้",
+        "category": "contraband",
+        "isContraband": true,
+        "isRoyal": false,
+        "declarable": false,
+        "countTotal": 5,
+        "removeIn3P": 0,
+        "countIn3P": 5,
+        "value": 9,
+        "penalty": 4,
+        "blackMarketEligible": false
+      }
+    ],
+    "royal": [
+      {
+        "id": "green_apple",
+        "name": "Green Apples",
+        "nameTh": "แอปเปิลเขียว",
+        "category": "royal",
+        "isContraband": true,
+        "isRoyal": true,
+        "declarable": false,
+        "countTotal": 2,
+        "removeIn3P": 0,
+        "countIn3P": 2,
+        "value": 4,
+        "penalty": 3,
+        "legalEquivalentType": "apple",
+        "legalEquivalentCount": 2
+      },
+      {
+        "id": "golden_apple",
+        "name": "Golden Apples",
+        "nameTh": "แอปเปิลทอง",
+        "category": "royal",
+        "isContraband": true,
+        "isRoyal": true,
+        "declarable": false,
+        "countTotal": 2,
+        "removeIn3P": 1,
+        "countIn3P": 1,
+        "value": 6,
+        "penalty": 4,
+        "legalEquivalentType": "apple",
+        "legalEquivalentCount": 3
+      },
+      {
+        "id": "gouda_cheese",
+        "name": "Gouda Cheese",
+        "nameTh": "เกาดาชีส",
+        "category": "royal",
+        "isContraband": true,
+        "isRoyal": true,
+        "declarable": false,
+        "countTotal": 2,
+        "removeIn3P": 0,
+        "countIn3P": 2,
+        "value": 6,
+        "penalty": 4,
+        "legalEquivalentType": "cheese",
+        "legalEquivalentCount": 2
+      },
+      {
+        "id": "bleu_cheese",
+        "name": "Bleu Cheese",
+        "nameTh": "บลูชีส",
+        "category": "royal",
+        "isContraband": true,
+        "isRoyal": true,
+        "declarable": false,
+        "countTotal": 1,
+        "removeIn3P": 1,
+        "countIn3P": 0,
+        "value": 9,
+        "penalty": 5,
+        "legalEquivalentType": "cheese",
+        "legalEquivalentCount": 3
+      },
+      {
+        "id": "rye_bread",
+        "name": "Rye Bread",
+        "nameTh": "ขนมปังไรย์",
+        "category": "royal",
+        "isContraband": true,
+        "isRoyal": true,
+        "declarable": false,
+        "countTotal": 2,
+        "removeIn3P": 2,
+        "countIn3P": 0,
+        "value": 6,
+        "penalty": 4,
+        "legalEquivalentType": "bread",
+        "legalEquivalentCount": 2
+      },
+      {
+        "id": "pumpernickel_bread",
+        "name": "Pumpernickel Bread",
+        "nameTh": "ขนมปังพัมเพอร์นิคเคล",
+        "category": "royal",
+        "isContraband": true,
+        "isRoyal": true,
+        "declarable": false,
+        "countTotal": 1,
+        "removeIn3P": 1,
+        "countIn3P": 0,
+        "value": 9,
+        "penalty": 5,
+        "legalEquivalentType": "bread",
+        "legalEquivalentCount": 3
+      },
+      {
+        "id": "royal_rooster",
+        "name": "Royal Rooster",
+        "nameTh": "ไก่หลวง",
+        "category": "royal",
+        "isContraband": true,
+        "isRoyal": true,
+        "declarable": false,
+        "countTotal": 2,
+        "removeIn3P": 1,
+        "countIn3P": 1,
+        "value": 8,
+        "penalty": 4,
+        "legalEquivalentType": "chicken",
+        "legalEquivalentCount": 2
+      }
+    ],
+    "blackMarket": [
+      {
+        "id": "bm_pepper_high",
+        "targetGoodId": "pepper",
+        "requiredCount": 3,
+        "tier": 1,
+        "value": 30,
+        "canBeBribed": false,
+        "canPayPenalty": false
+      },
+      {
+        "id": "bm_pepper_low",
+        "targetGoodId": "pepper",
+        "requiredCount": 3,
+        "tier": 2,
+        "value": 27,
+        "canBeBribed": false,
+        "canPayPenalty": false
+      },
+      {
+        "id": "bm_mead_high",
+        "targetGoodId": "mead",
+        "requiredCount": 3,
+        "tier": 1,
+        "value": 32,
+        "canBeBribed": false,
+        "canPayPenalty": false
+      },
+      {
+        "id": "bm_mead_low",
+        "targetGoodId": "mead",
+        "requiredCount": 3,
+        "tier": 2,
+        "value": 29,
+        "canBeBribed": false,
+        "canPayPenalty": false
+      },
+      {
+        "id": "bm_silk_high",
+        "targetGoodId": "silk",
+        "requiredCount": 3,
+        "tier": 1,
+        "value": 34,
+        "canBeBribed": false,
+        "canPayPenalty": false
+      },
+      {
+        "id": "bm_silk_low",
+        "targetGoodId": "silk",
+        "requiredCount": 3,
+        "tier": 2,
+        "value": 31,
+        "canBeBribed": false,
+        "canPayPenalty": false
+      }
+    ],
+    "deputies": [
+      { "seatIndex": 0, "color": "red" },
+      { "seatIndex": 1, "color": "blue" },
+      { "seatIndex": 2, "color": "green" },
+      { "seatIndex": 3, "color": "yellow" },
+      { "seatIndex": 4, "color": "purple" },
+      { "seatIndex": 5, "color": "black" }
+    ]
+  },
+  "scoring": {
+    "tieBreakers": [
+      "totalScore",
+      "legalGoodsCardCount",
+      "contrabandGoodsCardCount"
+    ],
+    "kingQueenRules": {
+      "minimumCountToQualify": 1,
+      "tieForFirstFormula": "Math.floor((kingBonus + queenBonus) / tiedCount)",
+      "tieForFirstCancelsQueen": true,
+      "tieForSecondFormula": "Math.floor(queenBonus / tiedCount)"
+    }
+  }
+}

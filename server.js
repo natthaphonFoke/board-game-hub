@@ -63,6 +63,7 @@ const io = new Server(server, {
 let skullModule = null;
 let csFilesModule = null;
 let ticketToRideModule = null;
+let sheriffModule = null;
 
 app.use(express.json());
 app.use('/assets', express.static(path.join(__dirname, 'public', 'assets'), { maxAge: '7d' }));
@@ -94,6 +95,10 @@ app.use((req, res, next) => {
     const qs = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
     return res.redirect(302, `/games/ticket-to-ride/${qs}`);
   }
+  if (req.path === '/games/sheriff-of-nottingham' && !req.originalUrl.startsWith('/games/sheriff-of-nottingham/')) {
+    const qs = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+    return res.redirect(302, `/games/sheriff-of-nottingham/${qs}`);
+  }
   next();
 });
 
@@ -105,16 +110,18 @@ app.get('/api/health', (_req, res) => {
   const skullRooms = skullModule ? skullModule.roomManager.rooms.size : 0;
   const csFilesRooms = csFilesModule ? csFilesModule.getActiveRoomCount() : 0;
   const ttrRooms = ticketToRideModule ? ticketToRideModule.getActiveRoomCount() : 0;
+  const sheriffRooms = sheriffModule ? sheriffModule.getActiveRoomCount() : 0;
   res.json({
     ok: true,
     uptimeSec: Math.round(process.uptime()),
-    games: ['im-the-boss', 'skull', 'cs-files', 'ticket-to-ride'],
-    activeRooms: rooms.size + skullRooms + csFilesRooms + ttrRooms,
+    games: ['im-the-boss', 'skull', 'cs-files', 'ticket-to-ride', 'sheriff-of-nottingham'],
+    activeRooms: rooms.size + skullRooms + csFilesRooms + ttrRooms + sheriffRooms,
     activeRoomsByGame: {
       imTheBoss: rooms.size,
       skull: skullRooms,
       csFiles: csFilesRooms,
       ticketToRide: ttrRooms,
+      sheriffOfNottingham: sheriffRooms,
     },
   });
 });
@@ -157,6 +164,9 @@ app.get('/api/rooms', (_req, res) => {
   }
   if (ticketToRideModule) {
     list.push(...ticketToRideModule.listHubRooms());
+  }
+  if (sheriffModule) {
+    list.push(...sheriffModule.listHubRooms());
   }
   res.json(list);
 });
@@ -2179,6 +2189,8 @@ app.get('/host', requireLocalHost, (_req, res) => {
 app.get('/api/host/status', requireLocalHost, (_req, res) => {
   const skullRooms = skullModule ? skullModule.roomManager.rooms.size : 0;
   const csFilesRooms = csFilesModule ? csFilesModule.getActiveRoomCount() : 0;
+  const ttrRooms = ticketToRideModule ? ticketToRideModule.getActiveRoomCount() : 0;
+  const sheriffRooms = sheriffModule ? sheriffModule.getActiveRoomCount() : 0;
   res.json({
     ok: true,
     port: PORT,
@@ -2186,7 +2198,7 @@ app.get('/api/host/status', requireLocalHost, (_req, res) => {
     lanUrls: getLanUrls(PORT),
     dbPath: db.DB_PATH,
     uptimeSec: Math.round(process.uptime()),
-    activeRooms: rooms.size + skullRooms + csFilesRooms,
+    activeRooms: rooms.size + skullRooms + csFilesRooms + ttrRooms + sheriffRooms,
     tunnel: {
       status: tunnelState.status,
       url: tunnelState.url,
@@ -2233,6 +2245,10 @@ async function startServer() {
   ticketToRideModule = createTicketToRideModule({ basePath: '/games/ticket-to-ride', io });
   app.use('/games/ticket-to-ride', ticketToRideModule.router);
 
+  const { createSheriffModule } = require('./games/sheriff-of-nottingham/router.js');
+  sheriffModule = createSheriffModule({ basePath: '/games/sheriff-of-nottingham', io });
+  app.use('/games/sheriff-of-nottingham', sheriffModule.router);
+
   // Real-time WebSocket push channel for Skull (prevents SSE buffering on Cloudflare Tunnel / proxies)
   const skullIo = io.of('/skull');
   skullIo.on('connection', (socket) => {
@@ -2271,6 +2287,7 @@ async function startServer() {
     console.log(`  SKULL:           http://localhost:${PORT}/games/skull/`);
     console.log(`  CS-Files:        http://localhost:${PORT}/games/cs-files/`);
     console.log(`  Ticket to Ride:  http://localhost:${PORT}/games/ticket-to-ride/`);
+    console.log(`  Sheriff:         http://localhost:${PORT}/games/sheriff-of-nottingham/`);
     if (lanUrls.length > 0) {
       for (const lanUrl of lanUrls) {
         console.log(`  LAN (Wi-Fi):     ${lanUrl}`);

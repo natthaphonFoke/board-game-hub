@@ -1,16 +1,17 @@
 {
   "name": "board-game-hub",
   "version": "1.2.0",
-  "description": "Self-hosted Board Game Hub combining I'm the Boss! VTT, Skull (Skull & Roses), CS-Files (Deception: Murder in Hong Kong), and Ticket to Ride (USA Classic 2004) on a single port.",
+  "description": "Self-hosted Board Game Hub combining I'm the Boss! VTT, Skull (Skull & Roses), CS-Files (Deception: Murder in Hong Kong), Ticket to Ride (USA Classic 2004), and Sheriff of Nottingham (2nd Edition) on a single port.",
   "main": "server.js",
   "engines": {
     "node": ">=20.0.0"
   },
   "scripts": {
     "start": "node server.js",
-    "test": "npm run test:skull && npm run test:ttr && npm run test:e2e",
+    "test": "npm run test:skull && npm run test:ttr && npm run test:sheriff && npm run test:e2e",
     "test:skull": "node --test games/skull/tests/rules.test.js",
     "test:ttr": "node --test games/ticket-to-ride/tests/rules.test.js games/ticket-to-ride/tests/multiplayer.test.js",
+    "test:sheriff": "node --test games/sheriff-of-nottingham/tests/gameEngine.test.js",
     "test:e2e": "node scripts/test-e2e.js",
     "build:ttr": "npm --prefix games/ticket-to-ride/client run build",
     "slice": "node scripts/slice-assets.js"

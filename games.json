@@ -52,6 +52,19 @@
     "description": "บอร์ดเกมรถไฟระดับตำนานภาคหลัก USA 2004 ครบทุกกติกาทางการ: แผนที่ 36 เมือง 100 รางย่อย, การ์ดรถไฟ 110 ใบ, ตั๋วภารกิจ 30 ใบ, กฎล้างแผง 3 หัวรถจักร และโบนัสเส้นทางต่อเนื่องยาวที่สุด +10 คะแนน"
   },
   {
+    "id": "sheriff-of-nottingham",
+    "title": "Sheriff of Nottingham",
+    "subtitle": "นายอำเภอแห่งน็อตติ้งแฮม (2nd Edition - CMON)",
+    "players": "3–6 คน",
+    "duration": "45–60 นาที",
+    "tags": ["บลัฟ", "ติดสินบน", "เจรจา", "Discord", "มีบอททดสอบ"],
+    "route": "/games/sheriff-of-nottingham/",
+    "openRoute": "/games/sheriff-of-nottingham/",
+    "thumbnail": "/games/sheriff-of-nottingham/assets/cover.webp",
+    "status": "playable",
+    "description": "สวมบทพ่อค้าขนสินค้าเข้าเมืองหรือนายอำเภอด่านตรวจ! ครบทุกกติกา 2nd Edition: การ์ด 204 ใบ + Royal Goods 12 ใบ + ตลาดมืด Black Market + โหมด 6 คนรองนายอำเภอ 2 คน (Deputies & Booty), ถาดสินบนเรียลไทม์ และเสียงประกอบ Medieval Tavern"
+  },
+  {
     "id": "custom-slot-1",
     "title": "เกมถัดไปของคุณ",
     "subtitle": "พื้นที่พร้อมเพิ่มบอร์ดเกมใหม่เข้า Hub",

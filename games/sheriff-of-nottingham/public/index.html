@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sheriff of Nottingham (2nd Edition) — Board Game Hub</title>
+  <link rel="icon" href="./assets/ui/sheriff_badge.webp" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/theme.css" />
+</head>
+<body>
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- =================================================================== -->
+  <!-- SCREEN 1: ENTRY & LOBBY                                             -->
+  <!-- =================================================================== -->
+  <div id="screen-lobby" class="screen active">
+    <div class="lobby-backdrop"></div>
+    <div class="lobby-wrap">
+      <div class="lobby-top-nav">
+        <a href="/" class="btn btn-ghost btn-sm">← Hub</a>
+        <div class="lobby-top-actions">
+          <button id="lobby-btn-rules" class="btn btn-ghost btn-sm" type="button">📜 กติกา</button>
+          <button id="lobby-btn-sound" class="btn btn-ghost btn-sm" type="button">🔊 เสียง</button>
+        </div>
+      </div>
+
+      <header class="lobby-hero">
+        <img src="./assets/ui/sheriff_badge.webp" alt="Sheriff Badge" class="hero-badge" />
+        <div class="hero-titles">
+          <h1 class="font-display">SHERIFF OF NOTTINGHAM</h1>
+          <p class="hero-sub">2nd Edition • 3–6 คน</p>
+        </div>
+      </header>
+
+      <!-- Entry Form -->
+      <section id="lobby-entry-card" class="parchment-panel entry-panel">
+        <div class="entry-grid">
+          <div class="entry-col">
+            <label class="field-label" for="input-player-name">ชื่อผู้เล่น</label>
+            <input id="input-player-name" class="medieval-input" type="text" maxlength="20" placeholder="ใส่ชื่อเล่น..." autocomplete="off" />
+
+            <label class="field-label" style="margin-top:14px;">สีถุงผ้า</label>
+            <div id="entry-color-picker" class="bag-color-picker"></div>
+          </div>
+
+          <div class="entry-col entry-actions-col">
+            <div class="entry-box">
+              <button id="btn-create-room" class="btn btn-wax btn-lg btn-block" type="button">🏰 สร้างห้องใหม่</button>
+            </div>
+
+            <div class="entry-divider"><span>หรือเข้าห้องเพื่อน</span></div>
+
+            <div class="entry-box">
+              <div class="join-row">
+                <input id="input-room-code" class="medieval-input code-input" type="text" maxlength="12" placeholder="รหัสห้อง" autocomplete="off" />
+                <button id="btn-join-room" class="btn btn-gold" type="button">เข้าร่วม</button>
+              </div>
+              <div id="room-preview-box" class="room-preview hidden"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Room Waiting Area -->
+      <section id="lobby-room-card" class="parchment-panel room-lobby-panel hidden">
+        <div class="room-lobby-header">
+          <div class="room-code-row">
+            <strong id="lobby-room-code" class="room-code-value font-display">----</strong>
+            <button id="btn-copy-invite" class="btn btn-gold btn-sm" type="button">🔗 คัดลอกลิงก์</button>
+            <span id="lobby-mode-banner" class="mode-chip"></span>
+          </div>
+          <div class="room-header-btns">
+            <button id="btn-leave-room" class="btn btn-ghost btn-sm" type="button">ออก</button>
+            <button id="btn-close-room" class="btn btn-danger btn-sm hidden" type="button">ปิดห้อง</button>
+          </div>
+        </div>
+
+        <div class="room-lobby-body">
+          <!-- Players List -->
+          <div class="lobby-players-col">
+            <div class="col-head">
+              <h2 class="section-title">ผู้เล่น (<span id="lobby-player-count">0</span>/6)</h2>
+              <button id="btn-add-bot" class="btn btn-outline-gold btn-sm hidden" type="button">🤖 + บอท</button>
+            </div>
+            <div id="lobby-players-list" class="lobby-players-grid"></div>
+
+            <div class="lobby-color-bar">
+              <span class="small-label">สีถุงของคุณ</span>
+              <div id="lobby-color-picker" class="bag-color-picker compact"></div>
+            </div>
+          </div>
+
+          <!-- Compact Room Settings -->
+          <div class="lobby-settings-col">
+            <h2 class="section-title">⚙️ ตัวเลือก</h2>
+            <div id="lobby-settings-form" class="settings-list">
+              <label class="setting-row">
+                <strong>👑 Royal Goods (+12)</strong>
+                <input type="checkbox" id="opt-royal" />
+              </label>
+
+              <label class="setting-row">
+                <strong>🕶️ ตลาดมืด (Black Market)</strong>
+                <input type="checkbox" id="opt-black-market" />
+              </label>
+
+              <div class="setting-row">
+                <strong>📦 กองทิ้ง</strong>
+                <select id="opt-market-mode" class="medieval-select">
+                  <option value="2nd_ed_single">2nd Ed (1 กอง)</option>
+                  <option value="1st_ed_dual">1st Ed (2 กอง)</option>
+                </select>
+              </div>
+
+              <div class="setting-row">
+                <strong>🃏 การ์ดในมือ</strong>
+                <select id="opt-hand-size" class="medieval-select">
+                  <option value="6">6 ใบ</option>
+                  <option value="7">7 ใบ</option>
+                </select>
+              </div>
+
+              <label class="setting-row">
+                <strong>⏱️ จับเวลาตรวจค้น</strong>
+                <input type="checkbox" id="opt-timer" />
+              </label>
+
+              <label class="setting-row">
+                <strong>🎲 สุ่มคัดออก 10 ใบ</strong>
+                <input type="checkbox" id="opt-anti-count" />
+              </label>
+
+              <label class="setting-row sandbox-row">
+                <strong>🧪 โหมดทดสอบ (สลับดูมือได้)</strong>
+                <input type="checkbox" id="opt-sandbox" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="room-lobby-footer">
+          <div id="lobby-status-hint" class="muted-note">ต้องมี 3–6 คน</div>
+          <div class="lobby-footer-btns">
+            <button id="btn-toggle-ready" class="btn btn-gold btn-lg hidden" type="button">✅ พร้อม</button>
+            <button id="btn-start-game" class="btn btn-wax btn-lg hidden" type="button">⚔️ เริ่มเกม</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- SCREEN 2: MAIN GAMEPLAY TABLE (4-ZONE CLEAN LAYOUT)                 -->
+  <!-- =================================================================== -->
+  <div id="screen-game" class="screen">
+    <!-- ZONE 1: TOP BAR -->
+    <header id="top-bar" class="top-bar">
+      <div class="top-left">
+        <a href="/" class="btn btn-ghost btn-xs" title="กลับหน้า Hub">🏠</a>
+        <button id="top-room-code" class="room-pill-btn" type="button" title="คลิกคัดลอกลิงก์ชวนเพื่อน">
+          <strong id="top-code-text">----</strong>
+        </button>
+        <div class="round-pill">
+          <span id="top-round-text">รอบ 1/8</span>
+        </div>
+        <div id="top-phase-badge" class="phase-pill">ตลาด</div>
+        <div id="top-timer-badge" class="timer-pill hidden">⏱️ 03:00</div>
+      </div>
+
+      <div class="top-center">
+        <div class="pile-chip" title="กองจั่ว">
+          <img src="./assets/cards/card_back.webp" alt="Deck" class="pile-mini-img" />
+          <strong id="top-draw-count">0</strong>
+        </div>
+        <button id="btn-inspect-discard" class="pile-chip clickable" type="button" title="ดูกองทิ้ง">
+          <div id="top-discard-thumb" class="pile-mini-thumb">📦</div>
+          <strong id="top-discard-count">0</strong>
+        </button>
+        <div id="top-bm-piles" class="bm-piles-strip hidden"></div>
+      </div>
+
+      <div class="top-right">
+        <div id="sandbox-controls" class="sandbox-bar hidden">
+          <select id="sandbox-view-select" class="medieval-select compact-select" title="สลับมุมมอง"></select>
+        </div>
+        <button id="btn-bots-pause" class="btn btn-ghost btn-xs hidden" type="button">⏸️ บอท</button>
+        <button id="btn-game-rules" class="btn btn-ghost btn-xs" type="button" title="คู่มือกติกา">📜 กติกา</button>
+        <button id="btn-game-sound" class="btn btn-ghost btn-xs" type="button" title="เสียง">🔊</button>
+        <button id="btn-game-leave" class="btn btn-ghost btn-xs" type="button">ออก</button>
+      </div>
+    </header>
+
+    <!-- MAIN BODY: CENTER TABLE + RIGHT SIDEBAR -->
+    <div class="game-main-grid">
+      <!-- ZONE 2: CENTER INSPECTION TABLE -->
+      <main id="center-table" class="center-table">
+        <section id="players-ring" class="players-ring" aria-label="แผงร้านค้าผู้เล่น"></section>
+
+        <section id="checkpoint-stage" class="checkpoint-stage">
+          <div id="stage-banner" class="stage-banner"></div>
+          <div id="stage-content" class="stage-content"></div>
+        </section>
+
+        <div id="reveal-overlay" class="reveal-overlay hidden"></div>
+      </main>
+
+      <!-- ZONE 3: RIGHT SIDEBAR (BRIBE TRAY & LOG) -->
+      <aside id="right-sidebar" class="right-sidebar">
+        <section id="bribe-tray-panel" class="sidebar-panel bribe-panel">
+          <div class="panel-header">
+            <h3>⚖️ สินบน &amp; ตรวจค้น</h3>
+            <span id="bribe-target-pill" class="small-pill">ด่านตรวจ</span>
+          </div>
+          <div id="bribe-tray-content" class="bribe-tray-content"></div>
+        </section>
+
+        <section class="sidebar-panel log-panel">
+          <div class="panel-header">
+            <h3>📜 บันทึก</h3>
+          </div>
+          <div id="event-log-list" class="event-log-list"></div>
+        </section>
+      </aside>
+    </div>
+
+    <!-- ZONE 4: BOTTOM PERSONAL DOCK -->
+    <footer id="bottom-dock" class="bottom-dock">
+      <div class="dock-stand-box">
+        <div class="dock-identity">
+          <img id="self-bag-icon" src="./assets/ui/bag_red.webp" alt="Your Bag" class="dock-bag-thumb" />
+          <div>
+            <div class="dock-name-row">
+              <strong id="self-name">พ่อค้า</strong>
+              <span id="self-role-badge" class="role-badge">พ่อค้า</span>
+            </div>
+            <div class="dock-gold-row">
+              <img src="./assets/ui/gold_coin.webp" alt="Gold" class="coin-icon-sm" />
+              <strong id="self-gold">50</strong>
+            </div>
+          </div>
+        </div>
+
+        <div id="self-stand-summary" class="self-stand-summary"></div>
+
+        <div class="dock-stand-actions">
+          <button id="btn-view-my-contraband" class="btn btn-outline-gold btn-xs" type="button">
+            👁️ ของลับ (<span id="self-cb-count">0</span>)
+          </button>
+          <div id="self-bm-claim-btns" class="bm-claim-btns"></div>
+        </div>
+      </div>
+
+      <div class="dock-hand-zone">
+        <div class="hand-toolbar">
+          <div id="hand-instruction" class="hand-instruction">มือของคุณ</div>
+          <div id="hand-action-controls" class="hand-action-controls"></div>
+        </div>
+        <div id="hand-fan" class="hand-fan" aria-label="การ์ดในมือ"></div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MODALS                                                              -->
+  <!-- =================================================================== -->
+  <div id="modal-backdrop" class="modal-backdrop hidden"></div>
+
+  <div id="modal-my-stand" class="modal-box hidden" role="dialog" aria-modal="true">
+    <div class="modal-header">
+      <h2 class="font-display">🗡️ ของลับของคุณ</h2>
+      <button class="modal-close" data-close-modal="modal-my-stand" type="button">✕</button>
+    </div>
+    <div id="modal-my-stand-body" class="modal-body"></div>
+  </div>
+
+  <div id="modal-discard" class="modal-box hidden" role="dialog" aria-modal="true">
+    <div class="modal-header">
+      <h2 class="font-display">📦 กองทิ้ง</h2>
+      <button class="modal-close" data-close-modal="modal-discard" type="button">✕</button>
+    </div>
+    <div id="modal-discard-body" class="modal-body"></div>
+  </div>
+
+  <div id="modal-debt" class="modal-box modal-urgent hidden" role="dialog" aria-modal="true">
+    <div class="modal-header">
+      <h2 class="font-display">⚖️ ชดใช้ค่าปรับด้วยสินค้า</h2>
+    </div>
+    <div id="modal-debt-body" class="modal-body"></div>
+  </div>
+
+  <div id="modal-booty" class="modal-box modal-urgent hidden" role="dialog" aria-modal="true">
+    <div class="modal-header">
+      <h2 class="font-display">🪙 แบ่งเศษ Booty</h2>
+    </div>
+    <div id="modal-booty-body" class="modal-body"></div>
+  </div>
+
+  <div id="modal-rules" class="modal-box modal-wide hidden" role="dialog" aria-modal="true">
+    <div class="modal-header">
+      <h2 class="font-display">📜 กติกา &amp; ตารางการ์ด</h2>
+      <button class="modal-close" data-close-modal="modal-rules" type="button">✕</button>
+    </div>
+    <div id="modal-rules-body" class="modal-body"></div>
+  </div>
+
+  <div id="modal-finale" class="modal-box modal-finale hidden" role="dialog" aria-modal="true">
+    <div class="modal-header finale-header">
+      <h2 class="font-display">🏆 สรุปคะแนน</h2>
+    </div>
+    <div id="modal-finale-body" class="modal-body"></div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

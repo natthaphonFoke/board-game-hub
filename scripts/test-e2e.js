@@ -208,6 +208,17 @@ async function runLiveTests() {
       '/games/skull/app.js',
       '/games/skull/engine/skullEngine.js',
       '/games/skull/assets/skull-calavera.jpg',
+      '/games/sheriff-of-nottingham/',
+      '/games/sheriff-of-nottingham/css/theme.css',
+      '/games/sheriff-of-nottingham/js/app.js',
+      '/games/sheriff-of-nottingham/js/ui.js',
+      '/games/sheriff-of-nottingham/js/cardRenderer.js',
+      '/games/sheriff-of-nottingham/js/audio.js',
+      '/games/sheriff-of-nottingham/assets/cover.webp',
+      '/games/sheriff-of-nottingham/assets/cards/apple.webp',
+      '/games/sheriff-of-nottingham/assets/ui/sheriff_badge.webp',
+      '/games/sheriff-of-nottingham/api/health',
+      '/games/sheriff-of-nottingham/api/data',
       '/api/health',
       '/api/games',
       '/api/manifest',
@@ -229,15 +240,20 @@ async function runLiveTests() {
     });
     assert.strictEqual(blockedHost, 403, '/api/host/status MUST block tunneled requests with 403');
 
-    // Verify /games/skull without trailing slash redirects cleanly preserving query string
+    // Verify sub-games without trailing slash redirect cleanly preserving query string
     const skullRedirect = await httpGet('/games/skull?room=ABC123');
     assert.strictEqual(skullRedirect.status, 302, '/games/skull should redirect to trailing slash');
     assert.strictEqual(skullRedirect.headers.location, '/games/skull/?room=ABC123');
 
-    // Verify Hub registry lists both I'm the Boss! and SKULL as playable
+    const sheriffRedirect = await httpGet('/games/sheriff-of-nottingham?room=SHRF');
+    assert.strictEqual(sheriffRedirect.status, 302, '/games/sheriff-of-nottingham should redirect to trailing slash');
+    assert.strictEqual(sheriffRedirect.headers.location, '/games/sheriff-of-nottingham/?room=SHRF');
+
+    // Verify Hub registry lists I'm the Boss!, SKULL, and Sheriff of Nottingham as playable
     const gamesRes = JSON.parse((await httpGet('/api/games')).body);
     assert.strictEqual(gamesRes.some((g) => g.id === 'im-the-boss' && g.status === 'playable'), true);
     assert.strictEqual(gamesRes.some((g) => g.id === 'skull' && g.status === 'playable'), true);
+    assert.strictEqual(gamesRes.some((g) => g.id === 'sheriff-of-nottingham' && g.status === 'playable'), true);
 
     const alice = await connectClient();
     const bob = await connectClient();
@@ -389,13 +405,30 @@ async function runLiveTests() {
     assert.strictEqual(stateFull.unchanged, false, 'GET /state returns full state when since=0');
     assert.ok(stateFull.state && stateFull.state.game, 'GET /state includes sanitized game state');
 
+    // Verify Sheriff of Nottingham live Socket.IO namespace + Hub room listing
+    const sheriffSocket = io(`${BASE_URL}/sheriff-of-nottingham`, { transports: ['websocket'] });
+    await new Promise((resolve, reject) => {
+      sheriffSocket.on('connect', resolve);
+      sheriffSocket.on('connect_error', reject);
+    });
+    clients.push({ sock: sheriffSocket });
+    const shCreate = await emitAck(sheriffSocket, 'room:create', { name: 'Robin', color: 'red', roomCode: 'SHRF' });
+    assert.strictEqual(shCreate.ok, true, 'Sheriff room:create should succeed');
+    assert.strictEqual(shCreate.roomCode, 'SHRF');
+    assert.strictEqual((await emitAck(sheriffSocket, 'room:add_bot', {})).ok, true, 'Sheriff add bot #1');
+    assert.strictEqual((await emitAck(sheriffSocket, 'room:add_bot', {})).ok, true, 'Sheriff add bot #2');
+    assert.strictEqual((await emitAck(sheriffSocket, 'room:start', {})).ok, true, 'Sheriff room:start with 3 players');
+
     const hubRooms = JSON.parse((await httpGet('/api/rooms')).body);
     assert.strictEqual(hubRooms.some((r) => r.gameId === 'im-the-boss' && r.roomId === roomId), true, 'Hub lists active I\'m the Boss! room');
     const skullHubEntry = hubRooms.find((r) => r.gameId === 'skull' && r.roomId === 'SKHUB1');
     assert.ok(skullHubEntry, 'Hub lists active Skull room');
     assert.strictEqual(skullHubEntry.route, '/games/skull/?room=SKHUB1');
+    const sheriffHubEntry = hubRooms.find((r) => r.gameId === 'sheriff-of-nottingham' && r.roomId === 'SHRF');
+    assert.ok(sheriffHubEntry, 'Hub lists active Sheriff room');
+    assert.strictEqual(sheriffHubEntry.route, '/games/sheriff-of-nottingham/?room=SHRF');
 
-    console.log('  ✓ All Live Hub + I\'m the Boss! + Skull integration tests passed!');
+    console.log('  ✓ All Live Hub + I\'m the Boss! + Skull + Sheriff integration tests passed!');
     console.log('\n✅ ALL UNIFIED BOARD GAME HUB TESTS PASSED!');
   } finally {
     for (const c of clients) c.sock.disconnect();
