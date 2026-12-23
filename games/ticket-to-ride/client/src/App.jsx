@@ -363,80 +363,76 @@ export default function App() {
     );
   }
 
-  // Build Top-Center Turn Status Banner text
+  // Short, scannable Top-Center Turn Status Banner
   const currentPlayer = gameState.players.find((p) => p.id === gameState.currentPlayerId);
   let turnBanner = '';
   let bannerTone = 'bg-[#261b12]/95 border-amber-500/40 text-amber-100';
 
   if (gameState.phase === 'INITIAL_TICKETS') {
-    turnBanner = `🎟️ ช่วงเลือกตั๋วเริ่มต้น (${gameState.initialTicketProgress?.readyCount || 0}/${gameState.initialTicketProgress?.totalCount || 0} คนพร้อมแล้ว)`;
+    turnBanner = `🎟️ เลือกตั๋วเริ่มต้น (${gameState.initialTicketProgress?.readyCount || 0}/${gameState.initialTicketProgress?.totalCount || 0})`;
   } else if (gameState.phase === 'FINISHED') {
-    turnBanner = '🏆 จบเกมแล้ว — กำลังสรุปคะแนนสุดท้าย';
+    turnBanner = '🏆 จบเกม';
     bannerTone = 'bg-amber-500/25 border-amber-300 text-amber-100';
   } else if (gameState.isMyTurn) {
-    bannerTone = 'bg-gradient-to-r from-amber-500/30 via-yellow-500/25 to-amber-500/30 border-amber-300 text-amber-100 shadow-[0_0_20px_rgba(251,191,36,0.3)]';
+    bannerTone =
+      'bg-gradient-to-r from-amber-500/30 via-yellow-500/25 to-amber-500/30 border-amber-300 text-amber-100 shadow-[0_0_16px_rgba(251,191,36,0.28)]';
     if (gameState.turnSubState === 'DRAWING_SECOND_CARD') {
-      turnBanner = '✨ ตาของคุณ — เหลือจั่วการ์ดรถไฟอีก 1 ใบ (ห้ามเลือกหัวรถจักรสีรุ้งจากแถวหงาย)';
+      turnBanner = '✨ จั่วการ์ดอีก 1 ใบ';
     } else if (gameState.turnSubState === 'CHOOSING_TICKETS') {
-      turnBanner = '🎟️ ตาของคุณ — เลือกเก็บตั๋วภารกิจอย่างน้อย 1 ใบ';
+      turnBanner = '🎟️ เลือกเก็บตั๋ว ≥ 1 ใบ';
     } else if (gameState.canPassForced) {
-      turnBanner = '⚠️ ตาของคุณ — ไม่มีแอ็กชันที่ทำได้ กรุณากดผ่านเทิร์นด้านล่างขวา';
+      turnBanner = '⏭️ กดผ่านเทิร์น';
     } else {
-      turnBanner = '🚂 ตาของคุณ — เลือกจั่วการ์ดรถไฟ, คลิกเส้นทางบนแผนที่เพื่อยึด หรือจั่วตั๋วภารกิจ';
+      turnBanner = '🚂 ตาของคุณ';
     }
   } else {
-    turnBanner = `⏳ กำลังรอ ${currentPlayer?.name || 'ผู้เล่น'} ตัดสินใจ...`;
+    turnBanner = `⏳ รอ ${currentPlayer?.name || '...'}`;
   }
 
   return (
-    <div className="h-screen w-screen overflow-hidden flex flex-col p-2.5 gap-2.5 bg-[#120d09]">
-      {/* Top Bar: Branding, Room Code, Turn Banner, Mute, Leave/Close Room */}
+    <div className="h-screen w-screen overflow-hidden flex flex-col p-2 gap-2 bg-[#120d09]">
+      {/* Compact Top Bar */}
       <header className="flex items-center justify-between gap-2 shrink-0">
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0">
           <a
             href="/"
-            title="กลับหน้า Board Game Hub"
+            title="Board Game Hub"
             className="px-2.5 py-1.5 rounded-xl brass-panel hover:border-amber-300 text-xs font-extrabold text-amber-200 transition"
           >
             🎲 Hub
           </a>
-          <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl brass-panel">
-            <span className="font-display font-bold text-sm text-amber-200 tracking-wide">
-              TICKET TO RIDE
-            </span>
-            <span className="font-mono text-xs px-2 py-0.5 rounded bg-black/50 text-amber-300 border border-amber-500/30">
-              #{gameState.roomCode}
-            </span>
-          </div>
+          <span className="hidden sm:inline-flex font-mono text-xs px-2.5 py-1.5 rounded-xl brass-panel text-amber-300 font-bold">
+            #{gameState.roomCode}
+          </span>
         </div>
 
-        {/* Center Status Banner */}
+        {/* Center Status Pill */}
         <div
           className={[
-            'flex-1 max-w-2xl px-4 py-1.5 rounded-xl border text-center text-xs sm:text-sm font-extrabold truncate transition-all',
+            'px-4 py-1.5 rounded-xl border text-center text-xs sm:text-sm font-extrabold truncate transition-all',
             bannerTone,
           ].join(' ')}
         >
           {gameState.isFinalRound && gameState.phase === 'PLAYING' && (
             <span className="mr-2 px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-black animate-pulse">
-              🚨 รอบสุดท้าย!
+              🚨 รอบสุดท้าย
             </span>
           )}
           {turnBanner}
         </div>
 
-        {/* Right Utility Controls: Sound Mute + Leave / Close Room */}
+        {/* Right Utility Controls */}
         <div className="flex items-center gap-1.5 shrink-0">
           {!connected && (
             <span className="px-2 py-1 rounded-lg bg-red-900/80 text-red-200 text-[11px] font-bold animate-pulse">
-              กำลังเชื่อมต่อใหม่...
+              ออฟไลน์
             </span>
           )}
 
           <button
             type="button"
             onClick={() => setMuted(sound.toggleMute())}
-            title={muted ? 'เปิดเสียงแจ้งเตือน' : 'ปิดเสียงแจ้งเตือน'}
+            title={muted ? 'เปิดเสียง' : 'ปิดเสียง'}
             className="px-2.5 py-1.5 rounded-xl brass-panel hover:border-amber-300 text-xs font-bold text-amber-200 cursor-pointer"
           >
             {muted ? '🔇' : '🔊'}
@@ -446,8 +442,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setConfirmCloseGame(true)}
-              title="ปิดห้องนี้ (Host)"
-              className="px-3 py-1.5 rounded-xl bg-red-950/85 hover:bg-red-900 border border-red-500/50 text-red-200 text-xs font-extrabold cursor-pointer"
+              className="px-2.5 py-1.5 rounded-xl bg-red-950/85 hover:bg-red-900 border border-red-500/50 text-red-200 text-xs font-extrabold cursor-pointer"
             >
               🗑️ ปิดห้อง
             </button>
@@ -456,7 +451,6 @@ export default function App() {
           <button
             type="button"
             onClick={handleLeaveRoom}
-            title="ออกจากห้อง"
             className="px-2.5 py-1.5 rounded-xl brass-panel hover:border-amber-300 text-xs font-bold text-stone-300 cursor-pointer"
           >
             ออก
@@ -466,7 +460,7 @@ export default function App() {
 
       {/* Error Toast */}
       {errorMsg && (
-        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-red-950/95 border border-red-400 text-red-100 text-xs sm:text-sm font-bold shadow-2xl flex items-center gap-3">
+        <div className="fixed top-14 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-red-950/95 border border-red-400 text-red-100 text-xs font-bold shadow-2xl flex items-center gap-3">
           <span>⚠️ {errorMsg}</span>
           <button
             type="button"
@@ -478,14 +472,12 @@ export default function App() {
         </div>
       )}
 
-      {/* Main 3-Column Board Area (Zone B | Zone A | Zone C) */}
-      <main className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[235px_minmax(0,1fr)_245px] gap-2.5">
-        {/* Zone B: Left Sidebar */}
+      {/* Main 3-Column Board Area */}
+      <main className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[215px_minmax(0,1fr)_185px] gap-2">
         <div className="hidden lg:block min-h-0">
           <LeftSidebar gameState={gameState} />
         </div>
 
-        {/* Zone A: Interactive SVG Map (~68% width on desktop) */}
         <div className="min-h-0 h-full">
           <MapBoard
             mapData={mapData}
@@ -497,7 +489,6 @@ export default function App() {
           />
         </div>
 
-        {/* Zone C: Right Sidebar */}
         <div className="min-h-0">
           <RightSidebar
             gameState={gameState}
@@ -510,7 +501,7 @@ export default function App() {
         </div>
       </main>
 
-      {/* Zone D: Bottom Dock */}
+      {/* Bottom Dock */}
       <div className="shrink-0">
         <BottomDock
           gameState={gameState}
@@ -570,19 +561,15 @@ export default function App() {
         />
       )}
 
-      {/* Confirm Close Room Modal (in-game) */}
       {confirmCloseGame && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-sm brass-panel rounded-2xl p-5 space-y-4">
-            <h3 className="text-lg font-extrabold text-amber-100">ยืนยันการปิดห้อง?</h3>
-            <p className="text-sm text-stone-300">
-              เกมในห้อง <span className="font-mono font-bold text-amber-300">#{gameState.roomCode}</span> จะถูกยุติทันที และผู้เล่นทุกคนจะถูกนำออกจากห้อง
-            </p>
-            <div className="flex justify-end gap-2">
+          <div className="w-full max-w-xs brass-panel rounded-2xl p-5 space-y-4 text-center">
+            <h3 className="text-base font-extrabold text-amber-100">ปิดห้อง #{gameState.roomCode}?</h3>
+            <div className="flex justify-center gap-2">
               <button
                 type="button"
                 onClick={() => setConfirmCloseGame(false)}
-                className="px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 text-sm font-bold cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-bold cursor-pointer"
               >
                 ยกเลิก
               </button>
@@ -592,9 +579,9 @@ export default function App() {
                   setConfirmCloseGame(false);
                   handleCloseRoom();
                 }}
-                className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-extrabold cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-extrabold cursor-pointer"
               >
-                ยืนยันปิดห้อง
+                ปิดห้อง
               </button>
             </div>
           </div>

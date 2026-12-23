@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { CARD_TYPE_MAP, ROUTE_SCORES, TRAIN_CARD_TYPES } from '../constants/cards';
-import { CarriageSvg } from './TrainCardBadge';
+import { CARD_IMAGES, ROUTE_SCORES, TRAIN_CARD_TYPES } from '../constants/cards';
+import { TrainCardThumb } from './TrainCardBadge';
 
 const NORMAL_COLORS = TRAIN_CARD_TYPES.filter((c) => c.id !== 'wild');
 
@@ -15,18 +15,21 @@ export default function ClaimRouteModal({
   const len = route?.length || 0;
   const wildsHave = handCounts?.wild || 0;
 
-  // Build all valid color options for this route
   const colorOptions = useMemo(() => {
     if (!route) return [];
     if (route.color !== 'gray') {
       const have = handCounts?.[route.color] || 0;
       if (have + wildsHave < len) return [];
-      const minWild = Math.max(0, len - have);
-      const maxWild = Math.min(len, wildsHave);
-      return [{ color: route.color, have, minWild, maxWild }];
+      return [
+        {
+          color: route.color,
+          have,
+          minWild: Math.max(0, len - have),
+          maxWild: Math.min(len, wildsHave),
+        },
+      ];
     }
 
-    // Gray route: any single normal color with have > 0 that can afford it, plus pure wild if wildsHave >= len
     const opts = [];
     for (const c of NORMAL_COLORS) {
       const have = handCounts?.[c.id] || 0;
@@ -42,7 +45,6 @@ export default function ClaimRouteModal({
     if (wildsHave >= len && opts.length === 0) {
       opts.push({ color: 'wild', have: 0, minWild: len, maxWild: len });
     }
-    // Sort by fewest wilds needed, then most cards in hand
     opts.sort((a, b) => a.minWild - b.minWild || b.have - a.have);
     return opts;
   }, [route, handCounts, wildsHave, len]);
@@ -79,104 +81,58 @@ export default function ClaimRouteModal({
         className="w-full max-w-md brass-panel rounded-2xl overflow-hidden shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-5 py-4 border-b border-amber-500/25 bg-[#241911] flex items-center justify-between">
-          <div>
-            <div className="text-[11px] uppercase tracking-wider font-extrabold text-amber-400">
-              วางรถไฟยึดเส้นทาง
-            </div>
-            <h3 className="text-lg font-extrabold text-amber-100 mt-0.5">
-              {cityAName} – {cityBName}
-            </h3>
-          </div>
-          <div className="px-3 py-1 rounded-xl bg-amber-500/20 border border-amber-400/45 text-amber-200 font-black text-sm">
-            +{pts} pts
-          </div>
+        <div className="px-5 py-3.5 border-b border-amber-500/25 bg-[#241911] flex items-center justify-between gap-2">
+          <h3 className="text-base font-extrabold text-amber-100 truncate">
+            {cityAName} – {cityBName}
+          </h3>
+          <span className="px-2.5 py-0.5 rounded-lg bg-amber-500/20 border border-amber-400/45 text-amber-200 font-black text-xs shrink-0">
+            {len} ช่อง • +{pts}
+          </span>
         </div>
 
-        <div className="p-5 space-y-4">
-          <div className="text-xs text-stone-300 flex items-center justify-between bg-black/35 px-3 py-2 rounded-xl border border-amber-500/20">
-            <span>ความยาวเส้นทาง: <strong className="text-amber-200">{len} ตู้รถไฟ</strong></span>
-            <span>
-              สีราง:{' '}
-              <strong className="text-amber-200">
-                {route.color === 'gray' ? 'สีเทา (เลือกได้ 1 สี)' : CARD_TYPE_MAP[route.color]?.labelTh}
-              </strong>
-            </span>
-          </div>
-
+        <div className="p-4 space-y-4">
           {colorOptions.length === 0 ? (
-            <div className="text-sm text-red-300 text-center py-4">
-              การ์ดในมือไม่เพียงพอสำหรับยึดเส้นทางนี้
-            </div>
+            <div className="text-sm text-red-300 text-center py-3">การ์ดไม่พอ</div>
           ) : (
             <>
-              {/* Gray Route Color Picker (or Colored Route summary) */}
-              <div>
-                <div className="text-xs font-bold text-amber-300/90 mb-2">
-                  {route.color === 'gray' ? 'เลือกชุดการ์ดสีที่จะจ่าย (ห้ามผสมสี):' : 'ชุดการ์ดสีที่ต้องจ่าย:'}
-                </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                  {colorOptions.map((opt) => {
-                    const info = CARD_TYPE_MAP[opt.color];
-                    const isSelected = activeOpt?.color === opt.color;
-                    return (
-                      <button
-                        key={opt.color}
-                        type="button"
-                        onClick={() => handleSelectColor(opt)}
-                        style={{
-                          background:
-                            opt.color === 'wild'
-                              ? info.fill
-                              : `linear-gradient(135deg, ${info.fill} 0%, ${info.dark} 100%)`,
-                          color: info.text,
-                        }}
-                        className={[
-                          'px-2.5 py-2 rounded-xl border-2 flex items-center gap-2 text-left transition cursor-pointer',
-                          isSelected
-                            ? 'border-amber-300 ring-2 ring-amber-300/60 scale-[1.02]'
-                            : 'border-white/25 opacity-75 hover:opacity-100',
-                        ].join(' ')}
-                      >
-                        <span className="font-black text-sm">{info.symbol}</span>
-                        <div className="min-w-0">
-                          <div className="text-xs font-extrabold leading-tight truncate">{info.labelTh}</div>
-                          <div className="text-[10px] opacity-90">
-                            {opt.color === 'wild' ? `มี ${wildsHave}` : `มี ${opt.have} ใบ`}
-                          </div>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
+              {/* Visual Card Picker */}
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+                {colorOptions.map((opt) => (
+                  <TrainCardThumb
+                    key={opt.color}
+                    colorId={opt.color}
+                    count={opt.color === 'wild' ? wildsHave : opt.have}
+                    selected={activeOpt?.color === opt.color}
+                    onClick={() => handleSelectColor(opt)}
+                    size="sm"
+                  />
+                ))}
               </div>
 
-              {/* Locomotive (+/-) Mix Adjuster */}
+              {/* Wild Adjuster */}
               {activeOpt && activeOpt.color !== 'wild' && activeOpt.maxWild > activeOpt.minWild && (
-                <div className="p-3 rounded-xl bg-black/40 border border-amber-500/25 flex items-center justify-between gap-3">
-                  <div>
-                    <div className="text-xs font-bold text-amber-100">ผสมการ์ดหัวรถจักรสีรุ้ง (Wild)</div>
-                    <div className="text-[11px] text-stone-400">
-                      มีในมือ {wildsHave} ใบ (ใช้ได้ {activeOpt.minWild}–{activeOpt.maxWild} ใบ)
-                    </div>
+                <div className="px-3 py-2 rounded-xl bg-black/40 border border-amber-500/25 flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <img src={CARD_IMAGES.wild} alt="Wild" className="w-10 h-7 rounded object-cover" />
+                    <span className="text-xs font-bold text-amber-100">ใช้ Wild</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
                       disabled={wildCount <= activeOpt.minWild}
                       onClick={() => setWildCount((w) => Math.max(activeOpt.minWild, w - 1))}
-                      className="w-8 h-8 rounded-lg bg-stone-800 hover:bg-stone-700 disabled:opacity-35 font-black text-base text-amber-200 cursor-pointer"
+                      className="w-7 h-7 rounded-lg bg-stone-800 hover:bg-stone-700 disabled:opacity-35 font-black text-amber-200 cursor-pointer"
                     >
                       −
                     </button>
-                    <span className="font-mono text-base font-black text-amber-200 w-6 text-center">
+                    <span className="font-mono text-sm font-black text-amber-200 w-5 text-center">
                       {wildCount}
                     </span>
                     <button
                       type="button"
                       disabled={wildCount >= activeOpt.maxWild}
                       onClick={() => setWildCount((w) => Math.min(activeOpt.maxWild, w + 1))}
-                      className="w-8 h-8 rounded-lg bg-stone-800 hover:bg-stone-700 disabled:opacity-35 font-black text-base text-amber-200 cursor-pointer"
+                      className="w-7 h-7 rounded-lg bg-stone-800 hover:bg-stone-700 disabled:opacity-35 font-black text-amber-200 cursor-pointer"
                     >
                       +
                     </button>
@@ -184,23 +140,23 @@ export default function ClaimRouteModal({
                 </div>
               )}
 
-              {/* Payment Breakdown Preview */}
+              {/* Payment Summary */}
               {activeOpt && (
-                <div className="p-3 rounded-xl bg-amber-950/35 border border-amber-500/35 flex items-center justify-center gap-3 flex-wrap">
+                <div className="flex items-center justify-center gap-3 py-1">
                   {colorUsedCount > 0 && activeOpt.color !== 'wild' && (
-                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-black/50 border border-white/15">
-                      <CarriageSvg colorId={activeOpt.color} className="w-7 h-4" />
-                      <span className="text-xs font-extrabold text-stone-100">
-                        {CARD_TYPE_MAP[activeOpt.color]?.labelTh} × {colorUsedCount}
-                      </span>
+                    <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-black/45 border border-white/15">
+                      <img
+                        src={CARD_IMAGES[activeOpt.color]}
+                        alt={activeOpt.color}
+                        className="w-9 h-6 rounded object-cover"
+                      />
+                      <span className="font-mono text-xs font-black text-amber-100">×{colorUsedCount}</span>
                     </div>
                   )}
                   {wildCount > 0 && (
-                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-black/50 border border-amber-400/40">
-                      <CarriageSvg colorId="wild" className="w-7 h-4" />
-                      <span className="text-xs font-extrabold text-amber-200">
-                        สีรุ้ง × {wildCount}
-                      </span>
+                    <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-black/45 border border-amber-400/40">
+                      <img src={CARD_IMAGES.wild} alt="wild" className="w-9 h-6 rounded object-cover" />
+                      <span className="font-mono text-xs font-black text-amber-200">×{wildCount}</span>
                     </div>
                   )}
                 </div>
@@ -208,11 +164,11 @@ export default function ClaimRouteModal({
             </>
           )}
 
-          <div className="flex items-center justify-end gap-2.5 pt-2">
+          <div className="flex items-center justify-end gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 text-sm font-bold cursor-pointer"
+              className="px-3.5 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-bold cursor-pointer"
             >
               ยกเลิก
             </button>
@@ -226,9 +182,9 @@ export default function ClaimRouteModal({
                   wildCount,
                 })
               }
-              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:brightness-110 disabled:opacity-40 text-stone-950 font-extrabold text-sm shadow-lg cursor-pointer"
+              className="px-5 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:brightness-110 disabled:opacity-40 text-stone-950 font-extrabold text-xs shadow-lg cursor-pointer"
             >
-              🚂 ยืนยันยึดเส้นทาง (+{pts})
+              🚂 ยึดเส้นทาง (+{pts})
             </button>
           </div>
         </div>

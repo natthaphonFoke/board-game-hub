@@ -47,7 +47,7 @@
     "tags": ["วางแผน", "สร้างเส้นทาง", "คลาสสิก", "Discord"],
     "route": "/games/ticket-to-ride/",
     "openRoute": "/games/ticket-to-ride/",
-    "thumbnail": "/games/ticket-to-ride/assets/cover.svg",
+    "thumbnail": "/games/ticket-to-ride/assets/cover.webp",
     "status": "playable",
     "description": "บอร์ดเกมรถไฟระดับตำนานภาคหลัก USA 2004 ครบทุกกติกาทางการ: แผนที่ 36 เมือง 100 รางย่อย, การ์ดรถไฟ 110 ใบ, ตั๋วภารกิจ 30 ใบ, กฎล้างแผง 3 หัวรถจักร และโบนัสเส้นทางต่อเนื่องยาวที่สุด +10 คะแนน"
   },
