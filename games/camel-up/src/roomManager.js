@@ -79,6 +79,13 @@ class RoomManager {
     return this.rooms.size;
   }
 
+  deleteRoom(rawCode) {
+    const code = normalizeRoomCode(rawCode);
+    if (!code || !this.rooms.has(code)) return false;
+    this.rooms.delete(code);
+    return true;
+  }
+
   listHubRooms() {
     const list = [];
     for (const room of this.rooms.values()) {
@@ -90,6 +97,7 @@ class RoomManager {
         gameTitle: 'Camel Up (2nd Ed)',
         roomId: room.roomCode,
         playerCount: players.length,
+        connectedCount,
         maxPlayers: MAX_PLAYERS,
         phase: room.game ? room.game.phase : PHASES.LOBBY,
         route: `/games/camel-up/?room=${encodeURIComponent(room.roomCode)}`,

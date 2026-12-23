@@ -1486,10 +1486,29 @@ function createCsFilesModule(options = {}) {
     return list;
   }
 
+  function closeRoom(rawCode, reason = 'ห้องนี้ถูกปิดจากหน้า Board Game Hub แล้ว') {
+    const code = normalizeRoomCode(rawCode);
+    const room = rooms.get(code);
+    if (!room) return false;
+    stopSpeechTimer(room);
+    for (const [sid, meta] of [...socketMeta.entries()]) {
+      if (meta.roomCode !== code) continue;
+      const sock = nsp.sockets.get(sid);
+      if (sock) {
+        sock.emit('kicked', { message: reason });
+        sock.leave(code);
+      }
+      socketMeta.delete(sid);
+    }
+    rooms.delete(code);
+    return true;
+  }
+
   return {
     router,
     rooms,
     listHubRooms,
+    closeRoom,
     getActiveRoomCount: () => {
       let count = 0;
       for (const r of rooms.values()) {

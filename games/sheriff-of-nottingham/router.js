@@ -1013,10 +1013,19 @@ function createSheriffModule(options = {}) {
     return list;
   }
 
+  function closeRoomByCode(rawCode, reason = 'ห้องนี้ถูกปิดจากหน้า Board Game Hub แล้ว') {
+    const code = normalizeRoomCode(rawCode);
+    const room = rooms.get(code);
+    if (!room) return false;
+    closeRoom(room, reason);
+    return true;
+  }
+
   return {
     router,
     rooms,
     listHubRooms,
+    closeRoom: closeRoomByCode,
     getActiveRoomCount: () => rooms.size,
   };
 }

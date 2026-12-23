@@ -329,8 +329,27 @@ function attachSocketHandlers(nsp, roomManager) {
   }, 15 * 60 * 1000);
   if (cleanupInterval.unref) cleanupInterval.unref();
 
+  function closeRoom(rawCode, reason = 'ห้องนี้ถูกปิดจากหน้า Board Game Hub แล้ว') {
+    const room = roomManager.getRoom(rawCode);
+    if (!room) return false;
+    const code = room.roomCode;
+    clearBotTimer(code);
+    roomLocks.delete(code);
+    for (const [sid, sMeta] of [...socketMeta.entries()]) {
+      if (sMeta.roomCode !== code) continue;
+      const sock = nsp.sockets.get(sid);
+      if (sock) {
+        sock.emit('room:kicked', { reason });
+        sock.leave(code);
+      }
+      socketMeta.delete(sid);
+    }
+    return roomManager.deleteRoom(code);
+  }
+
   return {
     broadcastRoom,
+    closeRoom,
     clearAllTimers() {
       for (const code of botTimers.keys()) clearBotTimer(code);
       clearInterval(cleanupInterval);

@@ -16,6 +16,7 @@
       --accent: #f59e0b;
       --accent-soft: rgba(245, 158, 11, 0.14);
       --emerald: #10b981;
+      --danger: #ef4444;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -90,9 +91,12 @@
       color: var(--text);
       font-size: 0.85rem;
       outline: none;
-      transition: border-color 0.15s;
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
-    .field-input:focus { border-color: var(--accent); }
+    .field-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.12);
+    }
     .field-input::placeholder { color: #64748b; }
 
     .btn {
@@ -112,21 +116,38 @@
       text-decoration: none;
       transition: all 0.15s ease;
     }
-    .btn:hover { background: rgba(51, 65, 85, 0.9); border-color: rgba(255,255,255,0.2); }
-    .btn:active { transform: scale(0.97); }
+    .btn:hover:not(:disabled) { background: rgba(51, 65, 85, 0.9); border-color: rgba(255,255,255,0.2); }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary {
       background: linear-gradient(135deg, #fbbf24, #f59e0b);
       border-color: transparent;
       color: #0f172a;
       font-weight: 800;
     }
-    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.06); }
     .btn-join {
       background: rgba(16, 185, 129, 0.18);
       border-color: rgba(16, 185, 129, 0.45);
       color: #6ee7b7;
     }
-    .btn-join:hover { background: rgba(16, 185, 129, 0.3); }
+    .btn-join:hover:not(:disabled) { background: rgba(16, 185, 129, 0.3); }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: rgba(239, 68, 68, 0.34);
+      border-color: rgba(239, 68, 68, 0.75);
+      color: #fee2e2;
+    }
+    .btn-danger-sm {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 9px;
+      font-size: 0.76rem;
+    }
 
     /* Live Rooms Strip (only visible when rooms exist) */
     .live-section {
@@ -138,8 +159,10 @@
 
     .section-head {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
     }
     .section-label {
       font-size: 0.82rem;
@@ -150,6 +173,17 @@
       display: flex;
       align-items: center;
       gap: 8px;
+    }
+    .section-count {
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0;
+      text-transform: none;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--muted);
     }
     .pulse-dot {
       width: 8px;
@@ -166,19 +200,24 @@
     }
     .room-pill {
       display: inline-flex;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 14px;
+      align-items: stretch;
       background: var(--surface);
       border: 1px solid rgba(16, 185, 129, 0.3);
       border-radius: 14px;
-      text-decoration: none;
-      color: var(--text);
+      overflow: hidden;
       transition: transform 0.15s, border-color 0.15s;
     }
     .room-pill:hover {
       transform: translateY(-2px);
       border-color: var(--emerald);
+    }
+    .room-pill-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px 10px 14px;
+      text-decoration: none;
+      color: var(--text);
     }
     .room-pill-code {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -195,12 +234,106 @@
       font-weight: 800;
       color: #6ee7b7;
     }
+    .room-pill-close {
+      border: none;
+      border-left: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      padding: 0 12px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .room-pill-close:hover {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
+    }
+    .room-pill-close:active {
+      background: rgba(239, 68, 68, 0.34);
+    }
+
+    /* Game Search Box */
+    .search-box {
+      position: relative;
+      width: 290px;
+      max-width: 100%;
+    }
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 15px;
+      height: 15px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .search-input {
+      width: 100%;
+      padding: 0 34px 0 36px;
+      background: var(--surface);
+      border-color: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(12px);
+    }
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(148, 163, 184, 0.16);
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, color 0.15s;
+    }
+    .search-clear.visible { display: inline-flex; }
+    .search-clear:hover {
+      background: rgba(148, 163, 184, 0.3);
+      color: var(--text);
+    }
 
     /* Visual-First Games Grid */
     .games-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
       gap: 22px;
+    }
+
+    .games-empty {
+      grid-column: 1 / -1;
+      padding: 48px 20px;
+      border-radius: 20px;
+      border: 1px dashed rgba(148, 163, 184, 0.22);
+      background: rgba(17, 24, 39, 0.4);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 12px;
+      color: var(--muted);
+    }
+    .games-empty-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .games-empty-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
     }
 
     .game-card {
@@ -336,6 +469,80 @@
       font-weight: 700;
       color: #64748b;
     }
+
+    /* Confirm Close Room Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(4, 8, 15, 0.76);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 390px;
+      background: #111827;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--text);
+    }
+    .modal-desc {
+      font-size: 0.86rem;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    /* Toast */
+    .hub-toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 120;
+      padding: 11px 16px;
+      border-radius: 12px;
+      background: rgba(17, 24, 39, 0.94);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #d1fae5;
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .hub-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .hub-toast.error {
+      border-color: rgba(239, 68, 68, 0.55);
+      color: #fecaca;
+    }
+
+    @media (max-width: 600px) {
+      .search-box { width: 100%; }
+    }
   </style>
 </head>
 <body>
@@ -359,7 +566,9 @@
         <div class="section-label">
           <span class="pulse-dot"></span>
           <span>ห้องที่กำลังเล่นอยู่</span>
+          <span class="section-count" id="rooms-count">0 ห้อง</span>
         </div>
+        <button type="button" class="btn btn-danger btn-danger-sm" id="btn-close-all-rooms" style="display:none;">ปิดทุกห้อง</button>
       </div>
       <div class="rooms-row" id="rooms-row"></div>
     </section>
@@ -367,15 +576,61 @@
     <!-- Games Grid -->
     <section style="display:flex;flex-direction:column;gap:14px;">
       <div class="section-head">
-        <div class="section-label">คลังเกม</div>
+        <div class="section-label">
+          <span>คลังเกม</span>
+          <span class="section-count" id="games-count"></span>
+        </div>
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            class="field-input search-input"
+            id="hub-game-search"
+            type="text"
+            autocomplete="off"
+            placeholder="ค้นหาชื่อเกม..."
+            aria-label="ค้นหาชื่อเกม"
+          />
+          <button type="button" class="search-clear" id="btn-clear-search" title="ล้างคำค้นหา" aria-label="ล้างคำค้นหา">✕</button>
+        </div>
       </div>
       <div class="games-grid" id="games-grid"></div>
     </section>
   </div>
 
+  <!-- Close Room Confirmation Modal -->
+  <div class="modal-backdrop" id="close-room-modal" role="dialog" aria-modal="true" aria-labelledby="close-modal-title">
+    <div class="modal-card">
+      <div class="modal-title" id="close-modal-title">ยืนยันการปิดห้อง</div>
+      <div class="modal-desc" id="close-modal-desc"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="btn-cancel-close">ยกเลิก</button>
+        <button type="button" class="btn btn-danger" id="btn-confirm-close">ปิดห้อง</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="hub-toast" id="hub-toast" role="status" aria-live="polite"></div>
+
   <script>
     const nameInput = document.getElementById('hub-player-name');
     const roomInput = document.getElementById('hub-room-code');
+    const searchInput = document.getElementById('hub-game-search');
+    const clearSearchBtn = document.getElementById('btn-clear-search');
+    const gamesGrid = document.getElementById('games-grid');
+    const gamesCountEl = document.getElementById('games-count');
+    const roomsRow = document.getElementById('rooms-row');
+    const roomsCountEl = document.getElementById('rooms-count');
+    const closeAllBtn = document.getElementById('btn-close-all-rooms');
+    const closeModal = document.getElementById('close-room-modal');
+    const closeModalTitle = document.getElementById('close-modal-title');
+    const closeModalDesc = document.getElementById('close-modal-desc');
+    const cancelCloseBtn = document.getElementById('btn-cancel-close');
+    const confirmCloseBtn = document.getElementById('btn-confirm-close');
+    const toastEl = document.getElementById('hub-toast');
+
     if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
       const hostBtn = document.getElementById('btn-host-panel');
       if (hostBtn) hostBtn.style.display = 'inline-flex';
@@ -395,10 +650,27 @@
     }
 
     function escapeHtml(s) {
-      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    let toastTimer = null;
+    function showToast(message, isError = false) {
+      toastEl.textContent = message;
+      toastEl.classList.toggle('error', Boolean(isError));
+      toastEl.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove('show');
+      }, 2800);
     }
 
     let latestRooms = [];
+    let allGames = [];
+    let pendingCloseAction = null;
 
     function joinByCode() {
       const code = roomInput.value.trim().toUpperCase().replace(/[^A-Z0-9-_]/g, '');
@@ -415,13 +687,49 @@
     document.getElementById('btn-quick-join').addEventListener('click', joinByCode);
     roomInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') joinByCode(); });
 
-    async function loadGames() {
-      const res = await fetch('/api/games');
-      const games = await res.json();
-      const grid = document.getElementById('games-grid');
-      grid.innerHTML = '';
+    function matchesGameQuery(game, rawQuery) {
+      const q = rawQuery.trim().toLowerCase();
+      if (!q) return true;
+      const haystack = [
+        game.title,
+        game.subtitle,
+        game.id,
+        Array.isArray(game.tags) ? game.tags.join(' ') : '',
+      ]
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(q);
+    }
 
-      for (const g of games) {
+    function renderGames() {
+      const query = searchInput.value.trim();
+      clearSearchBtn.classList.toggle('visible', query.length > 0);
+      gamesGrid.innerHTML = '';
+
+      const playableGames = allGames.filter((g) => g.status === 'playable' && g.route);
+      const visibleGames = query
+        ? playableGames.filter((g) => matchesGameQuery(g, query))
+        : allGames;
+
+      if (query) {
+        gamesCountEl.textContent = `พบ ${visibleGames.length} / ${playableGames.length} เกม`;
+      } else {
+        gamesCountEl.textContent = `${playableGames.length} เกม`;
+      }
+
+      if (query && visibleGames.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'games-empty';
+        empty.innerHTML = `
+          <div class="games-empty-title">ไม่พบเกมที่ตรงกับ "${escapeHtml(query)}"</div>
+          <div class="games-empty-sub">ลองค้นหาด้วยชื่อเกมภาษาอังกฤษหรือภาษาไทย เช่น Skull, Camel Up, Sheriff</div>
+          <button type="button" class="btn" data-clear-search>ล้างคำค้นหา</button>
+        `;
+        gamesGrid.appendChild(empty);
+        return;
+      }
+
+      for (const g of visibleGames) {
         const isPlayable = g.status === 'playable' && g.route;
         const card = document.createElement('article');
 
@@ -431,7 +739,7 @@
             <div class="empty-plus">+</div>
             <div class="empty-label">เพิ่มเกมใหม่</div>
           `;
-          grid.appendChild(card);
+          gamesGrid.appendChild(card);
           continue;
         }
 
@@ -456,41 +764,165 @@
             </div>
           </div>
         `;
-        grid.appendChild(card);
+        gamesGrid.appendChild(card);
       }
-
-      grid.addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-new-room]');
-        if (!btn) return;
-        if (nameInput.value.trim()) localStorage.setItem('itb_name', nameInput.value.trim());
-        window.location.href = `${btn.dataset.newRoom}?room=${encodeURIComponent(generateRoomCode())}`;
-      });
     }
+
+    gamesGrid.addEventListener('click', (e) => {
+      const clearBtn = e.target.closest('[data-clear-search]');
+      if (clearBtn) {
+        searchInput.value = '';
+        renderGames();
+        searchInput.focus();
+        return;
+      }
+      const btn = e.target.closest('[data-new-room]');
+      if (!btn) return;
+      if (nameInput.value.trim()) localStorage.setItem('itb_name', nameInput.value.trim());
+      window.location.href = `${btn.dataset.newRoom}?room=${encodeURIComponent(generateRoomCode())}`;
+    });
+
+    searchInput.addEventListener('input', renderGames);
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && searchInput.value) {
+        searchInput.value = '';
+        renderGames();
+      }
+    });
+    clearSearchBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      renderGames();
+      searchInput.focus();
+    });
+
+    async function loadGames() {
+      const res = await fetch('/api/games');
+      const games = await res.json();
+      allGames = Array.isArray(games) ? games : [];
+      renderGames();
+    }
+
+    function openCloseModal(action) {
+      pendingCloseAction = action;
+      if (action.type === 'all') {
+        closeModalTitle.textContent = `ปิดทุกห้องที่เปิดอยู่ (${latestRooms.length} ห้อง)?`;
+        closeModalDesc.textContent = 'ห้องที่กำลังเปิดอยู่ทั้งหมดจะถูกปิดทันที และผู้เล่นที่อยู่ในห้องจะถูกนำออกจากห้อง';
+        confirmCloseBtn.textContent = 'ปิดทุกห้อง';
+      } else {
+        closeModalTitle.textContent = `ปิดห้อง #${action.roomId}?`;
+        closeModalDesc.textContent = `ต้องการปิดห้อง #${action.roomId} (${action.gameTitle}) ใช่หรือไม่? ผู้เล่นที่อยู่ในห้องจะถูกนำออกจากห้องทันที`;
+        confirmCloseBtn.textContent = 'ปิดห้อง';
+      }
+      confirmCloseBtn.disabled = false;
+      closeModal.classList.add('open');
+    }
+
+    function dismissCloseModal() {
+      pendingCloseAction = null;
+      closeModal.classList.remove('open');
+    }
+
+    cancelCloseBtn.addEventListener('click', dismissCloseModal);
+    closeModal.addEventListener('click', (e) => {
+      if (e.target === closeModal) dismissCloseModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && closeModal.classList.contains('open')) {
+        dismissCloseModal();
+      }
+    });
+
+    confirmCloseBtn.addEventListener('click', async () => {
+      if (!pendingCloseAction) return;
+      const action = pendingCloseAction;
+      confirmCloseBtn.disabled = true;
+      confirmCloseBtn.textContent = 'กำลังปิด...';
+      try {
+        if (action.type === 'all') {
+          const res = await fetch('/api/rooms/close-all', { method: 'POST' });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) {
+            throw new Error(data.error || 'ไม่สามารถปิดห้องทั้งหมดได้');
+          }
+          dismissCloseModal();
+          showToast(`ปิดห้องทั้งหมดแล้ว (${data.closedCount || 0} ห้อง)`);
+        } else {
+          const res = await fetch(
+            `/api/rooms/${encodeURIComponent(action.gameId)}/${encodeURIComponent(action.roomId)}/close`,
+            { method: 'POST' },
+          );
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) {
+            throw new Error(data.error || 'ไม่สามารถปิดห้องนี้ได้');
+          }
+          dismissCloseModal();
+          showToast(`ปิดห้อง #${action.roomId} เรียบร้อยแล้ว`);
+        }
+        await loadRooms();
+      } catch (err) {
+        dismissCloseModal();
+        showToast(err?.message || 'เกิดข้อผิดพลาดในการปิดห้อง', true);
+        await loadRooms();
+      }
+    });
+
+    roomsRow.addEventListener('click', (e) => {
+      const closeBtn = e.target.closest('[data-close-room]');
+      if (!closeBtn) return;
+      e.preventDefault();
+      e.stopPropagation();
+      openCloseModal({
+        type: 'single',
+        gameId: closeBtn.dataset.gameId,
+        roomId: closeBtn.dataset.roomId,
+        gameTitle: closeBtn.dataset.gameTitle,
+      });
+    });
+
+    closeAllBtn.addEventListener('click', () => {
+      if (!latestRooms.length) return;
+      openCloseModal({ type: 'all' });
+    });
 
     async function loadRooms() {
       try {
-        const res = await fetch('/api/rooms');
+        const res = await fetch('/api/rooms', { cache: 'no-store' });
         const rooms = await res.json();
         latestRooms = Array.isArray(rooms) ? rooms : [];
         const section = document.getElementById('live-section');
-        const row = document.getElementById('rooms-row');
 
         if (!latestRooms.length) {
           section.classList.remove('has-rooms');
+          closeAllBtn.style.display = 'none';
+          roomsRow.innerHTML = '';
           return;
         }
         section.classList.add('has-rooms');
-        row.innerHTML = '';
+        roomsCountEl.textContent = `${latestRooms.length} ห้อง`;
+        closeAllBtn.style.display = latestRooms.length > 1 ? 'inline-flex' : 'none';
+        roomsRow.innerHTML = '';
         for (const r of latestRooms) {
-          const a = document.createElement('a');
-          a.className = 'room-pill';
-          a.href = r.route;
-          a.innerHTML = `
-            <span class="room-pill-code">#${escapeHtml(r.roomId)}</span>
-            <span class="room-pill-meta">${escapeHtml(r.gameTitle)} • ${r.connectedCount}/${r.maxPlayers}</span>
-            <span class="room-pill-go">เข้าร่วม →</span>
+          const count = r.connectedCount ?? r.playerCount ?? 0;
+          const pill = document.createElement('div');
+          pill.className = 'room-pill';
+          pill.innerHTML = `
+            <a class="room-pill-link" href="${escapeHtml(r.route)}">
+              <span class="room-pill-code">#${escapeHtml(r.roomId)}</span>
+              <span class="room-pill-meta">${escapeHtml(r.gameTitle)} • ${count}/${r.maxPlayers}</span>
+              <span class="room-pill-go">เข้าร่วม →</span>
+            </a>
+            <button
+              type="button"
+              class="room-pill-close"
+              data-close-room
+              data-game-id="${escapeHtml(r.gameId)}"
+              data-room-id="${escapeHtml(r.roomId)}"
+              data-game-title="${escapeHtml(r.gameTitle)}"
+              title="ปิดห้อง #${escapeHtml(r.roomId)}"
+              aria-label="ปิดห้อง #${escapeHtml(r.roomId)}"
+            >✕</button>
           `;
-          row.appendChild(a);
+          roomsRow.appendChild(pill);
         }
       } catch {}
     }

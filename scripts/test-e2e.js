@@ -21,6 +21,18 @@ function httpGet(urlPath) {
   });
 }
 
+function httpDelete(urlPath) {
+  return new Promise((resolve, reject) => {
+    const req = http.request(BASE_URL + urlPath, { method: 'DELETE' }, (res) => {
+      let body = '';
+      res.on('data', (c) => (body += c));
+      res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body }));
+    });
+    req.on('error', reject);
+    req.end();
+  });
+}
+
 function connectClient() {
   return new Promise((resolve, reject) => {
     const sock = io(BASE_URL, { transports: ['websocket'], forceNew: true });
@@ -460,6 +472,39 @@ async function runLiveTests() {
     const camelHubEntry = hubRooms.find((r) => r.gameId === 'camel-up' && r.roomId === 'CML1');
     assert.ok(camelHubEntry, 'Hub lists active Camel Up room');
     assert.strictEqual(camelHubEntry.route, '/games/camel-up/?room=CML1');
+    assert.strictEqual(camelHubEntry.connectedCount, 3, 'Camel Up Hub entry includes connectedCount');
+
+    // Verify closing rooms from Hub API (single + missing + close all)
+    let camelKicked = false;
+    camelSocket.once('room:kicked', () => { camelKicked = true; });
+    const closeCamel = await httpDelete('/api/rooms/camel-up/CML1');
+    assert.strictEqual(closeCamel.status, 200, 'DELETE /api/rooms/camel-up/CML1 succeeds');
+    await sleep(60);
+    assert.strictEqual(camelKicked, true, 'Closing Camel Up room from Hub notifies connected client');
+
+    const closeMissing = await httpDelete('/api/rooms/camel-up/NOPE');
+    assert.strictEqual(closeMissing.status, 404, 'DELETE non-existent room returns 404');
+
+    const closeSkull = await httpDelete('/api/rooms/skull/SKHUB1');
+    assert.strictEqual(closeSkull.status, 200, 'DELETE /api/rooms/skull/SKHUB1 succeeds');
+
+    const closeItb = await httpDelete(`/api/rooms/im-the-boss/${encodeURIComponent(roomId)}`);
+    assert.strictEqual(closeItb.status, 200, 'DELETE /api/rooms/im-the-boss/:roomId succeeds');
+
+    const roomsAfterSingle = JSON.parse((await httpGet('/api/rooms')).body);
+    assert.strictEqual(roomsAfterSingle.some((r) => r.roomId === 'CML1'), false, 'Camel Up room removed after close');
+    assert.strictEqual(roomsAfterSingle.some((r) => r.roomId === 'SKHUB1'), false, 'Skull room removed after close');
+    assert.strictEqual(roomsAfterSingle.some((r) => r.roomId === roomId), false, 'I\'m the Boss room removed after close');
+    assert.strictEqual(roomsAfterSingle.some((r) => r.roomId === 'SHRF'), true, 'Sheriff room still open before close-all');
+
+    const closeAll = await httpDelete('/api/rooms');
+    assert.strictEqual(closeAll.status, 200, 'DELETE /api/rooms succeeds');
+    const closeAllJson = JSON.parse(closeAll.body);
+    assert.strictEqual(closeAllJson.ok, true);
+    assert.ok(closeAllJson.closedCount >= 1, 'DELETE /api/rooms closed remaining open rooms');
+
+    const roomsAfterAll = JSON.parse((await httpGet('/api/rooms')).body);
+    assert.strictEqual(roomsAfterAll.length, 0, 'Hub room list is empty after closing all rooms');
 
     console.log('  ✓ All Live Hub + I\'m the Boss! + Skull + Sheriff + Camel Up integration tests passed!');
     console.log('\n✅ ALL UNIFIED BOARD GAME HUB TESTS PASSED!');

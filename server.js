@@ -144,7 +144,7 @@ app.get('/api/games', (_req, res) => {
 
 const EMPTY_ROOM_TTL_MS = Number(process.env.EMPTY_ROOM_TTL_MS) || 20000;
 
-app.get('/api/rooms', (_req, res) => {
+function listAllHubRooms() {
   const list = [];
   for (const [roomId, entry] of rooms.entries()) {
     const s = entry.state;
@@ -178,8 +178,82 @@ app.get('/api/rooms', (_req, res) => {
   if (camelUpModule) {
     list.push(...camelUpModule.listHubRooms());
   }
-  res.json(list);
+  return list;
+}
+
+function closeImTheBossRoom(roomId, closedBy = 'Board Game Hub', message = null) {
+  const cleanId = sanitizeRoomId(roomId);
+  const entry = rooms.get(cleanId);
+  if (!entry) return false;
+  io.to(cleanId).emit('room:closed', {
+    roomId: cleanId,
+    closedBy,
+    message: message || `🚪 ห้อง #${cleanId} ถูกปิดจากหน้า Board Game Hub แล้ว กำลังกลับหน้าหลัก...`,
+  });
+  const roomSockets = io.sockets.adapter.rooms.get(cleanId);
+  if (roomSockets) {
+    for (const sid of Array.from(roomSockets)) {
+      const s = io.sockets.sockets.get(sid);
+      if (s) {
+        s.leave(cleanId);
+        s.data.roomId = null;
+        s.data.playerId = null;
+      }
+    }
+  }
+  destroyRoom(cleanId);
+  return true;
+}
+
+function closeHubRoom(gameId, roomId) {
+  switch (String(gameId || '').trim().toLowerCase()) {
+    case 'im-the-boss':
+      return closeImTheBossRoom(roomId);
+    case 'skull':
+      return skullModule ? skullModule.closeRoom(roomId) : false;
+    case 'cs-files':
+      return csFilesModule ? csFilesModule.closeRoom(roomId) : false;
+    case 'ticket-to-ride':
+      return ticketToRideModule ? ticketToRideModule.closeRoom(roomId) : false;
+    case 'sheriff-of-nottingham':
+      return sheriffModule ? sheriffModule.closeRoom(roomId) : false;
+    case 'camel-up':
+      return camelUpModule ? camelUpModule.closeRoom(roomId) : false;
+    default:
+      return false;
+  }
+}
+
+app.get('/api/rooms', (_req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json(listAllHubRooms());
 });
+
+function handleCloseSingleRoom(req, res) {
+  const gameId = String(req.params.gameId || '').trim();
+  const roomId = String(req.params.roomId || '').trim();
+  const closed = closeHubRoom(gameId, roomId);
+  if (!closed) {
+    return res.status(404).json({ ok: false, error: 'ไม่พบห้องที่ต้องการปิด' });
+  }
+  res.json({ ok: true, closed: true, gameId, roomId });
+}
+
+function handleCloseAllRooms(_req, res) {
+  const openRooms = listAllHubRooms();
+  let closedCount = 0;
+  for (const r of openRooms) {
+    if (closeHubRoom(r.gameId, r.roomId)) {
+      closedCount += 1;
+    }
+  }
+  res.json({ ok: true, closedCount });
+}
+
+app.delete('/api/rooms/:gameId/:roomId', handleCloseSingleRoom);
+app.post('/api/rooms/:gameId/:roomId/close', handleCloseSingleRoom);
+app.delete('/api/rooms', handleCloseAllRooms);
+app.post('/api/rooms/close-all', handleCloseAllRooms);
 
 app.get('/api/manifest', (_req, res) => {
   try {

@@ -186,5 +186,6 @@ export function createSkullModule(options = {}) {
     router,
     roomManager,
     listHubRooms: () => roomManager.listPublicRooms(),
+    closeRoom: (roomId) => roomManager.closeRoom(roomId),
   };
 }

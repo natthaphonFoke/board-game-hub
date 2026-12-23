@@ -136,6 +136,15 @@ export class RoomManager {
     return this.rooms.get(code) || null;
   }
 
+  closeRoom(roomId) {
+    const room = this.getRoom(roomId);
+    if (!room) return false;
+    this.clearBotTimer(room);
+    room.subscribers.clear();
+    this.rooms.delete(room.roomId);
+    return true;
+  }
+
   createOrJoinRoom(rawRoomId, rawName, existingToken = null) {
     this.cleanupStaleRooms();
     const code = normalizeRoomCode(rawRoomId) || generateRoomCode();

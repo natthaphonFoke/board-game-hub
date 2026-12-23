@@ -14,7 +14,7 @@ function createCamelUpModule(options = {}) {
   const nsp = ioServer.of('/camel-up');
 
   const roomManager = new RoomManager();
-  attachSocketHandlers(nsp, roomManager);
+  const socketCtrl = attachSocketHandlers(nsp, roomManager);
 
   const router = express.Router();
 
@@ -59,6 +59,7 @@ function createCamelUpModule(options = {}) {
     roomManager,
     getActiveRoomCount: () => roomManager.getActiveRoomCount(),
     listHubRooms: () => roomManager.listHubRooms(),
+    closeRoom: (roomCode, reason) => socketCtrl.closeRoom(roomCode, reason),
   };
 }
 
