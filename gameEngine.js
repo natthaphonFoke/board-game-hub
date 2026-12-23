@@ -20,33 +20,141 @@ const DRAW_PER_OPTION_A = 3;
 const STARTING_HAND_SIZE = 5;
 const RECRUITMENT_SET_SIZE = 3;
 
-// Start position just outside Space 1 (bottom-left corner) so 1st roll counts Space 1 as step 1!
-const START_POS = { x: 27.2, y: 89.2, label: 'จุดเริ่มต้น (หน้าช่องที่ 1)' };
+// Spacious 1760x680 Executive Boardroom Stage:
+// Col 1 (0..10.5%): Deck / Deal Stack / Discard Rail
+// Col 2 (11.14..44.09%): 580x580 Main Game Board (NEVER covered by played cards!)
+// Col 3 (45.5..81.5%): Huge Dedicated Negotiation Card Arena (up to 20 spacious non-overlapping slots!)
+// Col 4 (82.7..98.8%): 2x3 Large Clan Market Panel
+const STAGE_W = 1760;
+const STAGE_H = 680;
+const BOARD_RECT = {
+  leftPct: (196 / STAGE_W) * 100,   // 11.1364%
+  topPct: (24 / STAGE_H) * 100,     // 3.5294%
+  widthPct: (580 / STAGE_W) * 100,  // 32.9545%
+  heightPct: (580 / STAGE_H) * 100, // 85.2941%
+};
 
-// 16 clockwise spaces around the centered 600x600 board inside the 1280x700 stage
+function boardUVToStage(u, v) {
+  return {
+    u,
+    v,
+    x: Number((BOARD_RECT.leftPct + u * BOARD_RECT.widthPct).toFixed(2)),
+    y: Number((BOARD_RECT.topPct + v * BOARD_RECT.heightPct).toFixed(2)),
+  };
+}
+
+// Start position just outside Space 1 (bottom-left corner) so 1st roll counts Space 1 as step 1!
+const START_POS = { ...boardUVToStage(0.03, 0.96), label: 'จุดเริ่มต้น (หน้าช่องที่ 1)' };
+
+// 16 clockwise spaces around the 580x580 Main Board (left-center column)
 const BOARD_SPACES = [
-  { idx: 0,  spaceNumber: 1,  label: 'ช่อง 1 (มุมซ้ายล่าง)',  x: 32.65, y: 80.21, shares: 6, totalClans: 5, reqSummary: 'บังคับ A เหลือง + B ฟ้า + C แดง + เลือก 2 จาก [D ชมพู / E เขียว / F ส้ม]' },
-  { idx: 1,  spaceNumber: 2,  label: 'ช่อง 2 (ซ้ายล่าง)',     x: 32.65, y: 64.36, shares: 4, totalClans: 3, reqSummary: 'บังคับ A เหลือง + เลือก 1 [D/E] + เลือก 1 [B/C]' },
-  { idx: 2,  spaceNumber: 3,  label: 'ช่อง 3 (ซ้ายกลาง)',     x: 32.65, y: 48.50, shares: 3, totalClans: 2, reqSummary: 'บังคับ D ชมพู + F ส้ม' },
-  { idx: 3,  spaceNumber: 4,  label: 'ช่อง 4 (ซ้ายบน)',       x: 32.65, y: 32.64, shares: 4, totalClans: 3, reqSummary: 'เลือก 3 จาก [A เหลือง / C แดง / D ชมพู / F ส้ม]' },
-  { idx: 4,  spaceNumber: 5,  label: 'ช่อง 5 (มุมซ้ายบน)',    x: 32.65, y: 16.78, shares: 6, totalClans: 5, reqSummary: 'บังคับ B ฟ้า + C แดง + เลือก 3 จาก [A เหลือง / D ชมพู / E เขียว / F ส้ม]' },
-  { idx: 5,  spaceNumber: 6,  label: 'ช่อง 6 (บนซ้าย)',       x: 41.33, y: 16.78, shares: 5, totalClans: 4, reqSummary: 'เลือก 4 จากทุกตระกูล (A/B/C/D/E/F)' },
-  { idx: 6,  spaceNumber: 7,  label: 'ช่อง 7 (บนกลาง)',       x: 50.00, y: 16.78, shares: 4, totalClans: 3, reqSummary: 'บังคับ B ฟ้า + C แดง + F ส้ม' },
-  { idx: 7,  spaceNumber: 8,  label: 'ช่อง 8 (บนขวา)',        x: 58.67, y: 16.78, shares: 5, totalClans: 4, reqSummary: 'เลือก 2 [B/C/E] + เลือก 2 [A/D/F]' },
-  { idx: 8,  spaceNumber: 9,  label: 'ช่อง 9 (มุมขวาบน)',     x: 67.35, y: 16.78, shares: 6, totalClans: 5, reqSummary: 'บังคับ D ชมพู + E เขียว + เลือก 3 จาก [A เหลือง / B ฟ้า / C แดง / F ส้ม]' },
-  { idx: 9,  spaceNumber: 10, label: 'ช่อง 10 (ขวาบน)',       x: 67.35, y: 32.64, shares: 4, totalClans: 3, reqSummary: 'บังคับ D ชมพู + E เขียว + เลือก 1 [A/B]' },
-  { idx: 10, spaceNumber: 11, label: 'ช่อง 11 (ขวากลาง)',     x: 67.35, y: 48.50, shares: 4, totalClans: 3, reqSummary: 'เลือก 1 [E/F] + เลือก 1 [C/D] + เลือก 1 [A/B]' },
-  { idx: 11, spaceNumber: 12, label: 'ช่อง 12 (ขวาล่าง)',     x: 67.35, y: 64.36, shares: 3, totalClans: 2, reqSummary: 'บังคับ A เหลือง + E เขียว' },
-  { idx: 12, spaceNumber: 13, label: 'ช่อง 13 (มุมขวาล่าง)',  x: 67.35, y: 80.21, shares: 6, totalClans: 5, reqSummary: 'บังคับ B ฟ้า + เลือก 4 จาก [A เหลือง / C แดง / D ชมพู / E เขียว / F ส้ม]' },
-  { idx: 13, spaceNumber: 14, label: 'ช่อง 14 (ล่างขวา)',     x: 58.67, y: 80.21, shares: 3, totalClans: 2, reqSummary: 'บังคับ C แดง + F ส้ม' },
-  { idx: 14, spaceNumber: 15, label: 'ช่อง 15 (ล่างกลาง)',    x: 50.00, y: 80.21, shares: 5, totalClans: 4, reqSummary: 'เลือก 4 จาก [A เหลือง / C แดง / D ชมพู / E เขียว / F ส้ม]' },
-  { idx: 15, spaceNumber: 16, label: 'ช่อง 16 (ล่างซ้าย)',    x: 41.33, y: 80.21, shares: 4, totalClans: 3, reqSummary: 'เลือก 2 [A/B/F] + เลือก 1 [D/E]' },
+  { idx: 0,  spaceNumber: 1,  label: 'ช่อง 1 (มุมซ้ายล่าง)',  ...boardUVToStage(0.13, 0.87), shares: 6, totalClans: 5, reqSummary: 'บังคับ A เหลือง + B ฟ้า + C แดง + เลือก 2 จาก [D ชมพู / E เขียว / F ส้ม]', req: { mandatory: ['A', 'B', 'C'], choices: [{ count: 2, pool: ['D', 'E', 'F'] }] } },
+  { idx: 1,  spaceNumber: 2,  label: 'ช่อง 2 (ซ้ายล่าง)',     ...boardUVToStage(0.13, 0.685), shares: 4, totalClans: 3, reqSummary: 'บังคับ A เหลือง + เลือก 1 [D/E] + เลือก 1 [B/C]', req: { mandatory: ['A'], choices: [{ count: 1, pool: ['D', 'E'] }, { count: 1, pool: ['B', 'C'] }] } },
+  { idx: 2,  spaceNumber: 3,  label: 'ช่อง 3 (ซ้ายกลาง)',     ...boardUVToStage(0.13, 0.50), shares: 3, totalClans: 2, reqSummary: 'บังคับ D ชมพู + F ส้ม', req: { mandatory: ['D', 'F'], choices: [] } },
+  { idx: 3,  spaceNumber: 4,  label: 'ช่อง 4 (ซ้ายบน)',       ...boardUVToStage(0.13, 0.315), shares: 4, totalClans: 3, reqSummary: 'เลือก 3 จาก [A เหลือง / C แดง / D ชมพู / F ส้ม]', req: { mandatory: [], choices: [{ count: 3, pool: ['A', 'C', 'D', 'F'] }] } },
+  { idx: 4,  spaceNumber: 5,  label: 'ช่อง 5 (มุมซ้ายบน)',    ...boardUVToStage(0.13, 0.13), shares: 6, totalClans: 5, reqSummary: 'บังคับ B ฟ้า + C แดง + เลือก 3 จาก [A เหลือง / D ชมพู / E เขียว / F ส้ม]', req: { mandatory: ['B', 'C'], choices: [{ count: 3, pool: ['A', 'D', 'E', 'F'] }] } },
+  { idx: 5,  spaceNumber: 6,  label: 'ช่อง 6 (บนซ้าย)',       ...boardUVToStage(0.315, 0.13), shares: 5, totalClans: 4, reqSummary: 'เลือก 4 จากทุกตระกูล (A/B/C/D/E/F)', req: { mandatory: [], choices: [{ count: 4, pool: ['A', 'B', 'C', 'D', 'E', 'F'] }] } },
+  { idx: 6,  spaceNumber: 7,  label: 'ช่อง 7 (บนกลาง)',       ...boardUVToStage(0.50, 0.13), shares: 4, totalClans: 3, reqSummary: 'บังคับ B ฟ้า + C แดง + F ส้ม', req: { mandatory: ['B', 'C', 'F'], choices: [] } },
+  { idx: 7,  spaceNumber: 8,  label: 'ช่อง 8 (บนขวา)',        ...boardUVToStage(0.685, 0.13), shares: 5, totalClans: 4, reqSummary: 'เลือก 2 [B/C/E] + เลือก 2 [A/D/F]', req: { mandatory: [], choices: [{ count: 2, pool: ['B', 'C', 'E'] }, { count: 2, pool: ['A', 'D', 'F'] }] } },
+  { idx: 8,  spaceNumber: 9,  label: 'ช่อง 9 (มุมขวาบน)',     ...boardUVToStage(0.87, 0.13), shares: 6, totalClans: 5, reqSummary: 'บังคับ D ชมพู + E เขียว + เลือก 3 จาก [A เหลือง / B ฟ้า / C แดง / F ส้ม]', req: { mandatory: ['D', 'E'], choices: [{ count: 3, pool: ['A', 'B', 'C', 'F'] }] } },
+  { idx: 9,  spaceNumber: 10, label: 'ช่อง 10 (ขวาบน)',       ...boardUVToStage(0.87, 0.315), shares: 4, totalClans: 3, reqSummary: 'บังคับ D ชมพู + E เขียว + เลือก 1 [A/B]', req: { mandatory: ['D', 'E'], choices: [{ count: 1, pool: ['A', 'B'] }] } },
+  { idx: 10, spaceNumber: 11, label: 'ช่อง 11 (ขวากลาง)',     ...boardUVToStage(0.87, 0.50), shares: 4, totalClans: 3, reqSummary: 'เลือก 1 [E/F] + เลือก 1 [C/D] + เลือก 1 [A/B]', req: { mandatory: [], choices: [{ count: 1, pool: ['E', 'F'] }, { count: 1, pool: ['C', 'D'] }, { count: 1, pool: ['A', 'B'] }] } },
+  { idx: 11, spaceNumber: 12, label: 'ช่อง 12 (ขวาล่าง)',     ...boardUVToStage(0.87, 0.685), shares: 3, totalClans: 2, reqSummary: 'บังคับ A เหลือง + E เขียว', req: { mandatory: ['A', 'E'], choices: [] } },
+  { idx: 12, spaceNumber: 13, label: 'ช่อง 13 (มุมขวาล่าง)',  ...boardUVToStage(0.87, 0.87), shares: 6, totalClans: 5, reqSummary: 'บังคับ B ฟ้า + เลือก 4 จาก [A เหลือง / C แดง / D ชมพู / E เขียว / F ส้ม]', req: { mandatory: ['B'], choices: [{ count: 4, pool: ['A', 'C', 'D', 'E', 'F'] }] } },
+  { idx: 13, spaceNumber: 14, label: 'ช่อง 14 (ล่างขวา)',     ...boardUVToStage(0.685, 0.87), shares: 3, totalClans: 2, reqSummary: 'บังคับ C แดง + F ส้ม', req: { mandatory: ['C', 'F'], choices: [] } },
+  { idx: 14, spaceNumber: 15, label: 'ช่อง 15 (ล่างกลาง)',    ...boardUVToStage(0.50, 0.87), shares: 5, totalClans: 4, reqSummary: 'เลือก 4 จาก [A เหลือง / C แดง / D ชมพู / E เขียว / F ส้ม]', req: { mandatory: [], choices: [{ count: 4, pool: ['A', 'C', 'D', 'E', 'F'] }] } },
+  { idx: 15, spaceNumber: 16, label: 'ช่อง 16 (ล่างซ้าย)',    ...boardUVToStage(0.315, 0.87), shares: 4, totalClans: 3, reqSummary: 'เลือก 2 [A/B/F] + เลือก 1 [D/E]', req: { mandatory: [], choices: [{ count: 2, pool: ['A', 'B', 'F'] }, { count: 1, pool: ['D', 'E'] }] } },
 ];
 
-// Discard, Deck, and Deal Stack zones (% coordinates) on the outer wings
-const DECK_ZONE = { x: 8.5, y: 27, w: 12, h: 25 };
-const DISCARD_ZONE = { x: 8.5, y: 71, w: 12, h: 25 };
-const DEAL_STACK_POS = { x: 90.5, y: 22 };
+// Utility rail zones (% coordinates) on far left + spacious Play Arena in center-right
+const DECK_ZONE = { x: 5.45, y: 18, w: 8.8, h: 24 };
+const DEAL_STACK_POS = { x: 5.45, y: 52.5 };
+const DISCARD_ZONE = { x: 5.45, y: 84, w: 8.8, h: 24 };
+const PLAY_ARENA_ZONE = { x: 63.5, y: 50, w: 36, h: 94 };
+
+// Clean non-overlapping grid slots inside the spacious 636x644px Negotiation Arena!
+const ARENA_COLS = [49.4, 56.3, 63.2, 70.1, 77.0];
+const ARENA_STAGE_ROWS = [22.1, 41.5];  // Top half: Staged (waiting) + Shown Investor Tiles
+const ARENA_ACTIVE_ROWS = [66.2, 85.6]; // Bottom half: Activated / Committed & STOP! Cards
+
+function buildSlotList(rows) {
+  const slots = [];
+  for (const y of rows) {
+    for (const x of ARENA_COLS) slots.push({ x, y });
+  }
+  return slots;
+}
+
+/**
+ * Finds the first open non-overlapping slot in the spacious Negotiation Arena.
+ * kind: 'staged' | 'investor' | 'active'
+ */
+function findOpenArenaSlot(state, kind = 'staged', excludeIds = []) {
+  const excludeSet = new Set(excludeIds);
+  const occupied = Object.values(state.objects || []).filter(
+    (o) =>
+      o.zone === 'table' &&
+      (o.type === 'card' || o.type === 'investor') &&
+      !excludeSet.has(o.id)
+  );
+
+  const primarySlots =
+    kind === 'active'
+      ? [...buildSlotList(ARENA_ACTIVE_ROWS), ...buildSlotList(ARENA_STAGE_ROWS)]
+      : [...buildSlotList(ARENA_STAGE_ROWS), ...buildSlotList(ARENA_ACTIVE_ROWS)];
+
+  for (const slot of primarySlots) {
+    const clash = occupied.some(
+      (o) => Math.abs((o.x || 0) - slot.x) < 4.2 && Math.abs((o.y || 0) - slot.y) < 11.5
+    );
+    if (!clash) return { x: slot.x, y: slot.y };
+  }
+
+  // Fallback slight stagger if >20 cards on the felt at once
+  const overflowIdx = occupied.length % ARENA_COLS.length;
+  const yBase = kind === 'active' ? 74 : 31;
+  return {
+    x: Number((ARENA_COLS[overflowIdx] + 1.4).toFixed(2)),
+    y: Number((yBase + ((occupied.length % 3) * 2.5)).toFixed(2)),
+  };
+}
+
+/**
+ * Neatly auto-arranges all tabletop Investor tiles, Staged cards, and Activated cards
+ * into crisp non-overlapping rows inside the Negotiation Arena!
+ */
+function tidyArenaObjects(state) {
+  const tableObjs = Object.values(state.objects || []).filter(
+    (o) => o.zone === 'table' && (o.type === 'card' || o.type === 'investor')
+  );
+  const investors = tableObjs.filter((o) => o.type === 'investor').sort((a, b) => String(a.code || '').localeCompare(String(b.code || '')));
+  const staged = tableObjs.filter((o) => o.type === 'card' && !o.used).sort((a, b) => (a.zIndex || 0) - (b.zIndex || 0));
+  const active = tableObjs.filter((o) => o.type === 'card' && o.used).sort((a, b) => (a.zIndex || 0) - (b.zIndex || 0));
+
+  const topSlots = buildSlotList(ARENA_STAGE_ROWS);
+  const bottomSlots = buildSlotList(ARENA_ACTIVE_ROWS);
+  const allTop = [...investors, ...staged];
+
+  allTop.forEach((o, i) => {
+    const slot = topSlots[i % topSlots.length];
+    const extraRow = Math.floor(i / topSlots.length);
+    o.x = Number((slot.x + extraRow * 1.4).toFixed(2));
+    o.y = Number((slot.y + extraRow * 2.4).toFixed(2));
+    state.maxZIndex += 1;
+    o.zIndex = state.maxZIndex;
+  });
+
+  active.forEach((o, i) => {
+    const slot = bottomSlots[i % bottomSlots.length];
+    const extraRow = Math.floor(i / bottomSlots.length);
+    o.x = Number((slot.x + extraRow * 1.4).toFixed(2));
+    o.y = Number((slot.y + extraRow * 2.4).toFixed(2));
+    state.maxZIndex += 1;
+    o.zIndex = state.maxZIndex;
+  });
+
+  return tableObjs.length;
+}
 
 function findNearestBoardSpace(x, y) {
   let best = 0;
@@ -81,6 +189,16 @@ function shuffleArray(arr) {
 function formatServerTime(date = new Date()) {
   const pad = (n) => String(n).padStart(2, '0');
   return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+}
+
+function formatBahtM(amountM) {
+  const n = Math.max(0, Math.round(Number(amountM) || 0));
+  return `${n.toLocaleString('en-US')} ล้านบาท`;
+}
+
+function formatBahtFull(amountM) {
+  const n = Math.max(0, Math.round(Number(amountM) || 0));
+  return `฿${(n * 1_000_000).toLocaleString('en-US')}`;
 }
 
 function addLog(state, message, type = 'info') {
@@ -173,14 +291,139 @@ function buildInfluenceDeck(manifest) {
 function createDefaultTurnState() {
   return {
     phase: 'choose_turn', // 'choose_turn' | 'discard_excess' | 'negotiation' | 'fail_pending' | 'endgame_check' | 'game_over'
+    initialBossId: null,
     currentBossId: null,
     bossHistory: [],
     travelingClans: [], // investorIds currently on Travel (attached to Clan Tile, NOT player!)
+    manualTravelingClans: [], // optional manual toggles (fallback)
+    initialInvestorOwners: null, // snapshot at start of deal for deterministic Recruitment STOP! undo/redo
+    hostOwnerOverrides: {}, // { [investorId]: ownerId }
+    actionStack: [], // Ordered list of activated Influence actions in current deal
+    actionSeq: 0,
+    hadDeclaredFail: false,
     lastRecruitment: null, // { investorId, prevOwnerId, newOwnerId }
     closedDealNumber: null,
     endgameCheckPending: false,
     discardRequired: 0,
   };
+}
+
+function resetCardTransientState(card) {
+  if (!card) return;
+  card.used = false;
+  card.stagedBy = null;
+  card.actionId = null;
+  card.actionActive = null;
+  card.stoppedByActionId = null;
+  card.targetInvestorId = null;
+  card.targetInvestorCode = null;
+  card.targetSummary = null;
+}
+
+/**
+ * Deterministic LIFO / Targeted STOP! Resolution Engine:
+ * Recomputes which actions in turnState.actionStack are currently active vs cancelled,
+ * then derives currentBossId, travelingClans, investorOwners, and card visual flags!
+ * Supports unlimited STOP! chains (STOP on Travel -> Travel cancelled & usable;
+ * STOP on STOP -> Travel reactivated; STOP on Boss -> Boss reverted; STOP on Rec -> Tile returned!).
+ */
+function recomputeDealEffects(state) {
+  const ts = state.turnState;
+  if (!ts) return;
+  if (!Array.isArray(ts.actionStack)) ts.actionStack = [];
+  if (!Array.isArray(ts.manualTravelingClans)) ts.manualTravelingClans = [];
+
+  const stack = ts.actionStack;
+  for (const act of stack) {
+    act.isActive = true;
+    act.cancelledByActionId = null;
+  }
+
+  const byId = Object.fromEntries(stack.map((a) => [a.id, a]));
+  // Evaluate newest -> oldest so STOP on STOP cancels the earlier STOP before it can cancel its target!
+  for (let i = stack.length - 1; i >= 0; i--) {
+    const act = stack[i];
+    if (act.type === 'STOP' && act.isActive && act.targetActionId) {
+      const target = byId[act.targetActionId];
+      if (target && target.isActive) {
+        target.isActive = false;
+        target.cancelledByActionId = act.id;
+      }
+    }
+  }
+
+  // Sync visual status onto played card objects
+  for (const act of stack) {
+    for (const cid of act.cardIds || []) {
+      const card = state.objects[cid];
+      if (card) {
+        card.actionId = act.id;
+        card.actionActive = act.isActive;
+        card.stoppedByActionId = act.cancelledByActionId || null;
+        if (act.targetInvestorCode) card.targetInvestorCode = act.targetInvestorCode;
+        if (act.targetInvestorId) card.targetInvestorId = act.targetInvestorId;
+        if (act.targetSummary) card.targetSummary = act.targetSummary;
+      }
+    }
+  }
+
+  // 1. Recompute Boss & fail_pending rescue state
+  let bossId = ts.initialBossId || ts.currentBossId || null;
+  const history = [];
+  let hasActiveFailRescue = false;
+  for (const act of stack) {
+    if (act.type === 'IM_THE_BOSS' && act.isActive) {
+      if (bossId) history.push(bossId);
+      bossId = act.actorId;
+      if (act.wasFailPending) hasActiveFailRescue = true;
+    }
+  }
+  ts.currentBossId = bossId;
+  ts.bossHistory = history;
+
+  if (ts.hadDeclaredFail && (ts.phase === 'negotiation' || ts.phase === 'fail_pending')) {
+    ts.phase = hasActiveFailRescue ? 'negotiation' : 'fail_pending';
+  }
+
+  // 2. Recompute Traveling Clans
+  const traveling = new Set(ts.manualTravelingClans);
+  for (const act of stack) {
+    if ((act.type === 'TRAVEL_SPECIFIC' || act.type === 'TRAVEL_WILD') && act.isActive && act.targetInvestorId) {
+      traveling.add(act.targetInvestorId);
+    }
+  }
+  ts.travelingClans = Array.from(traveling);
+
+  // Recall any Investor tile currently on the table if it just became Traveling
+  for (const invId of ts.travelingClans) {
+    if (state.objects[invId] && state.objects[invId].type === 'investor' && state.objects[invId].zone === 'table') {
+      delete state.objects[invId];
+    }
+  }
+
+  // 3. Recompute Investor Ownership (handles STOP! & counter-STOP! on Recruitment x3 cleanly!)
+  if (ts.initialInvestorOwners) {
+    const owners = { ...ts.initialInvestorOwners };
+    let lastRec = null;
+    for (const act of stack) {
+      if (act.type === 'RECRUITMENT' && act.isActive && act.targetInvestorId) {
+        owners[act.targetInvestorId] = act.actorId;
+        lastRec = { investorId: act.targetInvestorId, prevOwnerId: act.prevOwnerId, newOwnerId: act.actorId };
+      }
+    }
+    if (ts.hostOwnerOverrides) {
+      for (const [invId, ownerId] of Object.entries(ts.hostOwnerOverrides)) {
+        owners[invId] = ownerId;
+      }
+    }
+    for (const [invId, newOwnerId] of Object.entries(owners)) {
+      if (state.objects[invId] && state.objects[invId].type === 'investor' && state.objects[invId].ownerId !== newOwnerId) {
+        delete state.objects[invId];
+      }
+    }
+    state.investorOwners = owners;
+    ts.lastRecruitment = lastRec;
+  }
 }
 
 function createInitialRoomState(roomId) {
@@ -235,7 +478,7 @@ function createInitialRoomState(roomId) {
   const deckOrder = shuffleArray(cards.map((c) => c.id));
 
   const state = {
-    schemaVersion: 4,
+    schemaVersion: 5,
     roomId,
     createdAt: Date.now(),
     maxZIndex: 505,
@@ -333,7 +576,7 @@ function drawCardsForPlayer(state, playerId, count = DRAW_PER_OPTION_A) {
             c.zone = 'deck';
             c.ownerId = null;
             c.lastOwnerId = null;
-            c.used = false;
+            resetCardTransientState(c);
             c.faceUp = false;
             c.lockedBy = null;
             c.x = DECK_ZONE.x;
@@ -356,7 +599,7 @@ function drawCardsForPlayer(state, playerId, count = DRAW_PER_OPTION_A) {
       card.zone = 'hand';
       card.ownerId = playerId;
       card.lastOwnerId = playerId;
-      card.used = false;
+      resetCardTransientState(card);
       card.faceUp = false;
       card.lockedBy = null;
       drawn++;
@@ -442,7 +685,7 @@ function runAutoSetup(state, actorName) {
     c.zone = 'deck';
     c.ownerId = null;
     c.lastOwnerId = null;
-    c.used = false;
+    resetCardTransientState(c);
     c.faceUp = false;
     c.x = DECK_ZONE.x;
     c.y = DECK_ZONE.y;
@@ -502,9 +745,9 @@ function finalizeGameAndComputeWinners(state) {
 
   const names = state.winners.map((w) => w.name).join(' และ ');
   if (state.winners.length > 1) {
-    addLog(state, `🏆 จบเกม! ครองแชมป์ร่วมกัน: ${names} (คนละ $${topCash}M)!`, 'reveal');
+    addLog(state, `🏆 จบเกม! ครองแชมป์ร่วมกัน: ${names} (คนละ ${formatBahtM(topCash)} / ${formatBahtFull(topCash)})!`, 'reveal');
   } else if (state.winners.length === 1) {
-    addLog(state, `🏆 จบเกม! ผู้ชนะคือ 👑 ${names} ด้วยมูลค่าเงินรวม $${topCash}M!`, 'reveal');
+    addLog(state, `🏆 จบเกม! ผู้ชนะคือ 👑 ${names} ด้วยมูลค่าเงินรวม ${formatBahtM(topCash)} (${formatBahtFull(topCash)})!`, 'reveal');
   }
   return standings;
 }
@@ -518,6 +761,7 @@ function filterStateForPlayer(state, viewerId) {
   const myHand = [];
   const handCounts = {};
   const travelingSet = new Set(state.turnState?.travelingClans || []);
+  const activeTableClanSet = new Set();
 
   for (const pid of state.playerOrder) handCounts[pid] = 0;
 
@@ -526,6 +770,8 @@ function filterStateForPlayer(state, viewerId) {
       if (obj.zone === 'table') {
         const ownerId = (state.investorOwners && state.investorOwners[obj.id]) || obj.ownerId || null;
         const owner = ownerId ? state.players[ownerId] : null;
+        const isTrav = travelingSet.has(obj.id);
+        if (!isTrav && obj.code) activeTableClanSet.add(obj.code);
         visibleObjects[obj.id] = {
           id: obj.id,
           type: 'investor',
@@ -535,7 +781,7 @@ function filterStateForPlayer(state, viewerId) {
           ownerId,
           ownerName: owner ? owner.name : null,
           ownerColor: owner ? owner.color : null,
-          isTraveling: travelingSet.has(obj.id),
+          isTraveling: isTrav,
           zone: 'table',
           x: obj.x,
           y: obj.y,
@@ -585,17 +831,32 @@ function filterStateForPlayer(state, viewerId) {
         }
         continue;
       }
-      // zone === 'table' (all cards played during negotiation are face-up & permanently committed!)
+      // zone === 'table' (either STAGED waiting for manual activation, or USED/COMMITTED & possibly STOPPED!)
+      const isUsed = Boolean(obj.used);
+      const isActionActive = isUsed ? obj.actionActive !== false : null;
+      if (isUsed && isActionActive && obj.cardType === 'CLAN' && obj.investorCode) {
+        activeTableClanSet.add(obj.investorCode);
+      }
+      const ownerRefId = isUsed ? obj.lastOwnerId : (obj.stagedBy || obj.lastOwnerId);
       visibleObjects[obj.id] = {
         id: obj.id,
         type: 'card',
         cardType: obj.cardType,
         title: obj.title,
+        investorCode: obj.investorCode || null,
+        investorId: obj.investorId || null,
+        targetInvestorCode: obj.targetInvestorCode || null,
+        targetInvestorId: obj.targetInvestorId || null,
+        targetSummary: obj.targetSummary || null,
         frontImage: obj.frontImage,
         backImage: obj.backImage,
         lastOwnerId: obj.lastOwnerId || null,
-        lastOwnerName: obj.lastOwnerId && state.players[obj.lastOwnerId] ? state.players[obj.lastOwnerId].name : null,
-        used: true,
+        lastOwnerName: ownerRefId && state.players[ownerRefId] ? state.players[ownerRefId].name : null,
+        stagedBy: isUsed ? null : (obj.stagedBy || obj.lastOwnerId || null),
+        used: isUsed,
+        actionId: obj.actionId || null,
+        actionActive: isActionActive,
+        stoppedByActionId: obj.stoppedByActionId || null,
         zone: 'table',
         x: obj.x,
         y: obj.y,
@@ -609,7 +870,7 @@ function filterStateForPlayer(state, viewerId) {
         type: 'deal',
         dealNumber: obj.dealNumber,
         shareValue: obj.shareValue,
-        title: obj.faceUp ? obj.title : `Deal #${obj.dealNumber} (ปิดแล้ว)`,
+        title: obj.faceUp ? `ดีล #${obj.dealNumber} (${formatBahtM(obj.shareValue)}/หุ้น)` : `ดีล #${obj.dealNumber} (ปิดแล้ว)`,
         imageUrl: obj.faceUp ? obj.frontImage : obj.backImage,
         zone: 'table',
         x: obj.x,
@@ -701,8 +962,25 @@ function filterStateForPlayer(state, viewerId) {
       : null;
   const nextDeal = getNextOpenDeal(state);
 
+  const actionStackView = (ts.actionStack || []).map((a) => ({
+    id: a.id,
+    seq: a.seq,
+    type: a.type,
+    cardIds: [...(a.cardIds || [])],
+    actorId: a.actorId,
+    actorName: a.actorName,
+    label: a.label,
+    targetInvestorId: a.targetInvestorId || null,
+    targetInvestorCode: a.targetInvestorCode || null,
+    targetActionId: a.targetActionId || null,
+    targetSummary: a.targetSummary || null,
+    cancelledByActionId: a.cancelledByActionId || null,
+    isActive: a.isActive !== false,
+  }));
+
   return {
-    schemaVersion: 3,
+    schemaVersion: 5,
+    stageSize: { w: STAGE_W, h: STAGE_H },
     roomId: state.roomId,
     viewerId,
     isHost: Boolean(me && me.isHost),
@@ -730,6 +1008,8 @@ function filterStateForPlayer(state, viewerId) {
       closedDealNumber: ts.closedDealNumber || null,
       endgameCheckPending: Boolean(ts.endgameCheckPending),
       discardRequired: ts.discardRequired || 0,
+      actionStack: actionStackView,
+      activeTableClans: Array.from(activeTableClanSet),
     },
     boardImage: manifest.board.path,
     cardBackImage: manifest.cardBack.path,
@@ -747,6 +1027,7 @@ function filterStateForPlayer(state, viewerId) {
       deck: DECK_ZONE,
       discard: DISCARD_ZONE,
       dealStack: DEAL_STACK_POS,
+      arena: PLAY_ARENA_ZONE,
     },
   };
 }
@@ -796,6 +1077,9 @@ function applyUndoSnapshot(state, snapshotStr) {
 }
 
 module.exports = {
+  STAGE_W,
+  STAGE_H,
+  BOARD_RECT,
   PLAYER_COLORS,
   MAX_HAND_SIZE,
   DRAW_PER_OPTION_A,
@@ -806,6 +1090,9 @@ module.exports = {
   DISCARD_ZONE,
   DECK_ZONE,
   DEAL_STACK_POS,
+  PLAY_ARENA_ZONE,
+  findOpenArenaSlot,
+  tidyArenaObjects,
   findNearestBoardSpace,
   isSpaceClosed,
   moveBossPawnSkippingClosed,
@@ -814,8 +1101,12 @@ module.exports = {
   getNextOpenDeal,
   getManifest,
   shuffleArray,
+  formatBahtM,
+  formatBahtFull,
   addLog,
   addCashOptimal,
+  resetCardTransientState,
+  recomputeDealEffects,
   createDefaultTurnState,
   createInitialRoomState,
   runAutoSetup,

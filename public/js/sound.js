@@ -105,6 +105,23 @@
             setTimeout(() => playTone(f, 0.22, 'triangle', 0.08), idx * 90);
           });
           break;
+        case 'stop':
+          playTone(340, 0.14, 'sawtooth', 0.08, 130);
+          setTimeout(() => playTone(160, 0.18, 'square', 0.07, 95), 90);
+          break;
+        case 'boss_steal':
+          [392, 523.25, 659.25, 783.99].forEach((f, idx) => {
+            setTimeout(() => playTone(f, 0.16, 'triangle', 0.08), idx * 65);
+          });
+          break;
+        case 'travel':
+          playNoiseBurst(0.18, 0.07);
+          playTone(280, 0.22, 'sine', 0.06, 680);
+          break;
+        case 'activate':
+          playNoiseBurst(0.04, 0.06);
+          playTone(520, 0.09, 'triangle', 0.06, 780);
+          break;
         default:
           break;
       }

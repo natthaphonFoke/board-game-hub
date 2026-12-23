@@ -224,11 +224,15 @@ function removePlayerFromRoom(state, playerId) {
 
   for (const obj of Object.values(state.objects || {})) {
     if (obj.lockedBy === playerId) obj.lockedBy = null;
-    if (obj.type === 'card' && obj.zone === 'hand' && obj.ownerId === playerId) {
+    if (
+      obj.type === 'card' &&
+      ((obj.zone === 'hand' && obj.ownerId === playerId) ||
+        (obj.zone === 'table' && !obj.used && obj.stagedBy === playerId))
+    ) {
       obj.zone = 'deck';
       obj.ownerId = null;
       obj.faceUp = false;
-      obj.used = false;
+      engine.resetCardTransientState(obj);
       obj.x = engine.DECK_ZONE.x;
       obj.y = engine.DECK_ZONE.y;
       if (!state.deckOrder.includes(obj.id)) {
@@ -283,7 +287,7 @@ function removePlayerFromRoom(state, playerId) {
 function getOrCreateRoom(roomId) {
   if (rooms.has(roomId)) return rooms.get(roomId);
   let state = db.loadRoom(roomId);
-  if (!state || state.schemaVersion !== 4) {
+  if (!state || state.schemaVersion !== 5) {
     state = engine.createInitialRoomState(roomId);
     db.saveRoomImmediate(roomId, state);
   } else {
@@ -342,20 +346,41 @@ function ensureTurnState(state) {
   }
   if (!Array.isArray(state.turnState.bossHistory)) state.turnState.bossHistory = [];
   if (!Array.isArray(state.turnState.travelingClans)) state.turnState.travelingClans = [];
+  if (!Array.isArray(state.turnState.manualTravelingClans)) state.turnState.manualTravelingClans = [];
+  if (!Array.isArray(state.turnState.actionStack)) state.turnState.actionStack = [];
+  if (!Number.isInteger(state.turnState.actionSeq)) state.turnState.actionSeq = state.turnState.actionStack.length;
+  if (!state.turnState.hostOwnerOverrides || typeof state.turnState.hostOwnerOverrides !== 'object') {
+    state.turnState.hostOwnerOverrides = {};
+  }
   return state.turnState;
 }
 
 /**
- * Sweep ALL Influence cards on the tabletop into Discard & clear all Travel statuses & recall placed Investors.
- * Rule 6 & Edge Case #6: Played cards ALWAYS go to Discard, NEVER return to hand!
+ * Sweep ALL ACTIVATED Influence cards on the tabletop into Discard,
+ * return any UNACTIVATED staged cards safely back to their owners' hands,
+ * clear all Travel statuses & recall placed Investors.
+ * Rule 6 & Edge Case #6: Activated cards ALWAYS go to Discard, NEVER return to hand!
  */
 function sweepDealTableAndClearTravel(state) {
   let discardedCount = 0;
+  let returnedStagedCount = 0;
   for (const obj of Object.values(state.objects)) {
     if (obj.type === 'card' && obj.zone === 'table') {
+      if (!obj.used && obj.stagedBy && state.players[obj.stagedBy]) {
+        const returnOwner = obj.stagedBy;
+        obj.zone = 'hand';
+        obj.ownerId = returnOwner;
+        obj.lastOwnerId = returnOwner;
+        obj.faceUp = false;
+        obj.lockedBy = null;
+        engine.resetCardTransientState(obj);
+        returnedStagedCount++;
+        continue;
+      }
       obj.zone = 'discard';
       obj.ownerId = null;
       obj.faceUp = true;
+      engine.resetCardTransientState(obj);
       obj.used = true;
       obj.lockedBy = null;
       obj.x = engine.DISCARD_ZONE.x;
@@ -373,9 +398,16 @@ function sweepDealTableAndClearTravel(state) {
   }
   const ts = ensureTurnState(state);
   ts.travelingClans = [];
+  ts.manualTravelingClans = [];
+  ts.actionStack = [];
+  ts.actionSeq = 0;
+  ts.initialBossId = null;
+  ts.initialInvestorOwners = null;
+  ts.hostOwnerOverrides = {};
+  ts.hadDeclaredFail = false;
   ts.lastRecruitment = null;
   ts.bossHistory = [];
-  return discardedCount;
+  return { discardedCount, returnedStagedCount };
 }
 
 /**
@@ -649,14 +681,22 @@ io.on('connection', (socket) => {
     };
 
     ts.phase = 'negotiation';
+    ts.initialBossId = playerId;
     ts.currentBossId = playerId; // Active Player automatically becomes initial Current Boss!
     ts.bossHistory = [];
     ts.travelingClans = [];
+    ts.manualTravelingClans = [];
+    ts.initialInvestorOwners = { ...(state.investorOwners || {}) };
+    ts.hostOwnerOverrides = {};
+    ts.actionStack = [];
+    ts.actionSeq = 0;
+    ts.hadDeclaredFail = false;
     ts.lastRecruitment = null;
 
+    const totalPotM = sp.shares * nextDeal.shareValue;
     engine.addLog(
       state,
-      `🎲 ${player.name} เลือกทางเลือก B: ทอยได้ ${value} → เดินข้ามช่องปิดไปตกที่ ${sp.label} (${sp.shares} หุ้น × $${nextDeal.shareValue}M = $${sp.shares * nextDeal.shareValue}M) — 👑 ${player.name} เป็นบอสเปิดเจรจา!`,
+      `🎲 ${player.name} เลือกทางเลือก B: ทอยได้ ${value} → เดินข้ามช่องปิดไปตกที่ ${sp.label} (${sp.shares} หุ้น × ${engine.formatBahtM(nextDeal.shareValue)} = ${engine.formatBahtM(totalPotM)} / ${engine.formatBahtFull(totalPotM)}) — 👑 ${player.name} เป็นบอสเปิดเจรจา!`,
       'dice'
     );
 
@@ -769,11 +809,28 @@ io.on('connection', (socket) => {
       return;
     }
 
-    // CRITICAL RULE 6 & EDGE CASE #6: Played Influence cards NEVER return to hand!
+    // Staged (not yet activated) cards CAN return to owner's hand; ACTIVATED cards NEVER return to hand!
     if (obj.type === 'card' && toZone === 'hand') {
+      if (!obj.used && (obj.stagedBy === playerId || (player && player.isHost))) {
+        const returnOwnerId = obj.stagedBy || playerId;
+        if (state.players[returnOwnerId]) {
+          pushUndo(roomEntry, preSnap);
+          obj.zone = 'hand';
+          obj.ownerId = returnOwnerId;
+          obj.lastOwnerId = returnOwnerId;
+          obj.faceUp = false;
+          obj.lockedBy = null;
+          engine.resetCardTransientState(obj);
+          engine.addLog(state, `↩ ${actorName} เก็บการ์ด ${obj.title} (ยังไม่กดใช้) กลับขึ้นมือ`, 'card');
+          db.saveRoomDebounced(roomId, state);
+          broadcastRoomState(roomId, 'card_draw');
+          if (typeof ack === 'function') ack({ ok: true, returnedToHand: true });
+          return;
+        }
+      }
       broadcastRoomState(roomId);
       if (typeof ack === 'function') {
-        ack({ ok: false, error: '🔒 กฎเหล็ก: การ์ดอิทธิพลที่ลงโต๊ะแล้วห้ามเก็บกลับเข้ามือเด็ดขาด! (ต้องทิ้งลงกองทิ้งเท่านั้น)' });
+        ack({ ok: false, error: '🔒 กฎเหล็ก: การ์ดอิทธิพลที่กดใช้แล้วห้ามเก็บกลับเข้ามือเด็ดขาด! (ทิ้งลงกองทิ้งเมื่อจบดีล)' });
       }
       return;
     }
@@ -784,6 +841,7 @@ io.on('connection', (socket) => {
       obj.zone = 'discard';
       obj.ownerId = null;
       obj.faceUp = true;
+      engine.resetCardTransientState(obj);
       obj.used = true;
       obj.x = engine.DISCARD_ZONE.x;
       obj.y = engine.DISCARD_ZONE.y;
@@ -805,8 +863,340 @@ io.on('connection', (socket) => {
     if (typeof ack === 'function') ack({ ok: true });
   });
 
-  // ==================== PLAY INFLUENCE CARD FROM HAND (SECTION 6) ====================
-  socket.on('hand:playCard', ({ cardId, x, y, toDiscard } = {}, ack) => {
+  // ==================== SHARED CARD ACTIVATION ENGINE (REAL STOP!, TRAVEL WILD, REC×3) ====================
+  function activateTableCard(roomId, roomEntry, state, playerId, card, options = {}) {
+    const player = state.players[playerId];
+    const actorName = player ? player.name : 'Player';
+    const ts = ensureTurnState(state);
+    const manifest = engine.getManifest();
+
+    if (ts.phase === 'fail_pending') {
+      if (card.cardType !== 'IM_THE_BOSS' && card.cardType !== 'STOP') {
+        return { ok: false, error: "ช่วงดีลกำลังล่ม กดใช้ได้เฉพาะการ์ด I'm the Boss! (ชิงบอสทำต่อ) หรือ STOP! ซ้อนเท่านั้น" };
+      }
+    } else if (ts.phase !== 'negotiation') {
+      return { ok: false, error: '🔒 กดใช้การ์ดอิทธิพลได้เฉพาะในช่วงเจรจาดีลเท่านั้น!' };
+    }
+
+    if (card.cardType === 'IM_THE_BOSS') {
+      if (ts.currentBossId === playerId) {
+        return { ok: false, error: 'คุณเป็นบอสคนปัจจุบันของดีลนี้อยู่แล้ว!' };
+      }
+      const wasFailPending = ts.phase === 'fail_pending';
+      pushUndo(roomEntry);
+      card.zone = 'table';
+      card.ownerId = null;
+      card.lastOwnerId = playerId;
+      card.stagedBy = null;
+      card.used = true;
+      card.faceUp = true;
+      card.lockedBy = null;
+      state.maxZIndex += 1;
+      card.zIndex = state.maxZIndex;
+
+      const act = {
+        id: `act_${++ts.actionSeq}`,
+        seq: ts.actionSeq,
+        type: 'IM_THE_BOSS',
+        cardIds: [card.id],
+        actorId: playerId,
+        actorName,
+        label: `👑 I'm the BOSS!`,
+        wasFailPending,
+      };
+      ts.actionStack.push(act);
+      engine.recomputeDealEffects(state);
+
+      const logMsg = wasFailPending
+        ? `👑 ${actorName} กดใช้ I'm the BOSS! ชิงตำแหน่งบอสก่อนดีลล่มสำเร็จ! เปิดเจรจาต่อได้เลย`
+        : `👑 ${actorName} กดใช้ I'm the BOSS! แย่งตำแหน่งบอสทันที! (ลง STOP! ขัดได้ • เทิร์นถัดไปยังคงตามเจ้าของเทิร์นเดิม)`;
+      engine.addLog(state, logMsg, 'play');
+      io.to(roomId).emit('room:alert', {
+        kind: 'boss_steal',
+        message: `👑 ${actorName} ใช้ I'm the BOSS! แย่งตำแหน่งบอสแล้ว!`,
+      });
+      return { ok: true, action: act, sound: 'boss_steal' };
+    }
+
+    if (card.cardType === 'TRAVEL_SPECIFIC') {
+      const inv = manifest.investors.find((i) => i.id === card.investorId);
+      pushUndo(roomEntry);
+      card.zone = 'table';
+      card.ownerId = null;
+      card.lastOwnerId = playerId;
+      card.stagedBy = null;
+      card.used = true;
+      card.faceUp = true;
+      card.lockedBy = null;
+      state.maxZIndex += 1;
+      card.zIndex = state.maxZIndex;
+
+      const code = inv ? inv.code : card.investorCode || '?';
+      const act = {
+        id: `act_${++ts.actionSeq}`,
+        seq: ts.actionSeq,
+        type: 'TRAVEL_SPECIFIC',
+        cardIds: [card.id],
+        actorId: playerId,
+        actorName,
+        label: `✈️ เครื่องบินตระกูล ${code}`,
+        targetInvestorId: card.investorId,
+        targetInvestorCode: code,
+      };
+      ts.actionStack.push(act);
+      engine.recomputeDealEffects(state);
+
+      engine.addLog(
+        state,
+        `✈️ ${actorName} กดใช้ ${card.title} — ส่งป้ายตระกูล ${code} ไปเที่ยวแล้ว! (ใช้ STOP! ยกเลิกให้กลับมาใช้งานได้ทันที)`,
+        'play'
+      );
+      io.to(roomId).emit('room:alert', {
+        kind: 'travel',
+        message: `✈️ ${actorName} ส่งป้ายตระกูล ${code} ไปเที่ยว! (ลง STOP! ยกเลิกได้)`,
+      });
+      return { ok: true, action: act, sound: 'travel' };
+    }
+
+    if (card.cardType === 'TRAVEL_WILD') {
+      const targetInv = manifest.investors.find((i) => i.id === options.targetInvestorId);
+      if (!targetInv) {
+        return { ok: false, needTarget: 'travel_wild', error: 'กรุณาเลือกตระกูลเป้าหมาย (A–F) ที่จะส่งไปเที่ยว' };
+      }
+      pushUndo(roomEntry);
+      card.zone = 'table';
+      card.ownerId = null;
+      card.lastOwnerId = playerId;
+      card.stagedBy = null;
+      card.used = true;
+      card.faceUp = true;
+      card.lockedBy = null;
+      state.maxZIndex += 1;
+      card.zIndex = state.maxZIndex;
+
+      const act = {
+        id: `act_${++ts.actionSeq}`,
+        seq: ts.actionSeq,
+        type: 'TRAVEL_WILD',
+        cardIds: [card.id],
+        actorId: playerId,
+        actorName,
+        label: `✈️ เครื่องบิน Wild → ${targetInv.code}`,
+        targetInvestorId: targetInv.id,
+        targetInvestorCode: targetInv.code,
+      };
+      ts.actionStack.push(act);
+      engine.recomputeDealEffects(state);
+
+      engine.addLog(
+        state,
+        `✈️ ${actorName} กดใช้ Travel Wild (?) ส่งป้ายตระกูล ${targetInv.code} (${targetInv.name}) ไปเที่ยวแล้ว! (ใช้ STOP! ยกเลิกได้)`,
+        'play'
+      );
+      io.to(roomId).emit('room:alert', {
+        kind: 'travel',
+        message: `✈️ ${actorName} ใช้ Travel Wild ส่งตระกูล ${targetInv.code} ไปเที่ยว!`,
+      });
+      return { ok: true, action: act, sound: 'travel' };
+    }
+
+    if (card.cardType === 'CLAN') {
+      pushUndo(roomEntry);
+      card.zone = 'table';
+      card.ownerId = null;
+      card.lastOwnerId = playerId;
+      card.stagedBy = null;
+      card.used = true;
+      card.faceUp = true;
+      card.lockedBy = null;
+      state.maxZIndex += 1;
+      card.zIndex = state.maxZIndex;
+
+      const code = card.investorCode || '?';
+      const act = {
+        id: `act_${++ts.actionSeq}`,
+        seq: ts.actionSeq,
+        type: 'CLAN',
+        cardIds: [card.id],
+        actorId: playerId,
+        actorName,
+        label: `🃏 ญาติตระกูล ${code}`,
+        targetInvestorId: card.investorId || null,
+        targetInvestorCode: code,
+      };
+      ts.actionStack.push(act);
+      engine.recomputeDealEffects(state);
+
+      engine.addLog(state, `🃏 ${actorName} กดใช้การ์ดญาติตระกูล ${code} เข้าร่วมดีลนี้แล้ว! (ใช้ STOP! ขัดได้)`, 'play');
+      return { ok: true, action: act, sound: 'activate' };
+    }
+
+    if (card.cardType === 'RECRUITMENT') {
+      const targetInv = manifest.investors.find((i) => i.id === options.targetInvestorId);
+      if (!targetInv) {
+        return { ok: false, needTarget: 'recruit', error: 'กรุณาเลือกป้ายตระกูล (A–F) ที่ต้องการดึงด้วย Recruitment ×3' };
+      }
+      if (state.investorOwners[targetInv.id] === playerId) {
+        return { ok: false, error: 'คุณถือครองป้ายตระกูลนี้อยู่แล้ว' };
+      }
+
+      // Gather 3 Recruitment cards (prefer this card + other staged Rec cards + hand Rec cards)
+      const candidates = [];
+      const seen = new Set();
+      const addIfValid = (c) => {
+        if (!c || c.type !== 'card' || c.cardType !== 'RECRUITMENT' || c.used || seen.has(c.id)) return;
+        const ownedByPlayer = (c.zone === 'hand' && c.ownerId === playerId) || (c.zone === 'table' && c.stagedBy === playerId);
+        if (ownedByPlayer) {
+          seen.add(c.id);
+          candidates.push(c);
+        }
+      };
+      addIfValid(card);
+      for (const o of Object.values(state.objects)) {
+        if (o.zone === 'table' && o.stagedBy === playerId) addIfValid(o);
+      }
+      for (const o of Object.values(state.objects)) {
+        if (o.zone === 'hand' && o.ownerId === playerId) addIfValid(o);
+      }
+
+      if (candidates.length < engine.RECRUITMENT_SET_SIZE) {
+        return {
+          ok: false,
+          error: `ต้องมีการ์ด Recruitment ครบ 3 ใบจึงจะดึงตัวได้ (ตอนนี้มี ${candidates.length} ใบ)`,
+        };
+      }
+
+      const chosen3 = candidates.slice(0, engine.RECRUITMENT_SET_SIZE);
+      const prevOwnerId = state.investorOwners[targetInv.id] || null;
+      const slot = engine.findOpenArenaSlot(state, 'active', chosen3.map((c) => c.id));
+      const baseX = Math.min(73.5, Math.max(48.5, slot.x));
+      const baseY = slot.y;
+
+      pushUndo(roomEntry);
+      chosen3.forEach((c, idx) => {
+        c.zone = 'table';
+        c.ownerId = null;
+        c.lastOwnerId = playerId;
+        c.stagedBy = null;
+        c.faceUp = true;
+        c.used = true;
+        c.lockedBy = null;
+        c.x = Number(Math.min(79.5, baseX + idx * 2.1).toFixed(2));
+        c.y = baseY;
+        state.maxZIndex += 1;
+        c.zIndex = state.maxZIndex;
+      });
+
+      const act = {
+        id: `act_${++ts.actionSeq}`,
+        seq: ts.actionSeq,
+        type: 'RECRUITMENT',
+        cardIds: chosen3.map((c) => c.id),
+        actorId: playerId,
+        actorName,
+        label: `🤝 Recruitment ×3 → ${targetInv.code}`,
+        targetInvestorId: targetInv.id,
+        targetInvestorCode: targetInv.code,
+        prevOwnerId,
+      };
+      ts.actionStack.push(act);
+      engine.recomputeDealEffects(state);
+
+      const stillTraveling = ts.travelingClans.includes(targetInv.id);
+      const prevOwner = prevOwnerId ? state.players[prevOwnerId] : null;
+      const fromText = prevOwner ? `จาก ${prevOwner.name}` : 'จากป้ายว่างกลางโต๊ะ';
+      const travelWarn = stillTraveling ? ' (⚠️ ป้ายนี้ยังติดสถานะ Travel อยู่จนจบดีลนี้!)' : '';
+
+      engine.addLog(state, `🤝 ${actorName} ลงชุด Recruitment 3 ใบ ดึงป้าย ${targetInv.code} (${targetInv.name}) ${fromText} ถาวร!${travelWarn}`, 'play');
+      io.to(roomId).emit('room:alert', {
+        kind: prevOwner ? 'steal' : 'buy',
+        buyerId: playerId,
+        victimId: prevOwner ? prevOwner.id : null,
+        message: `🤝 ${actorName} ใช้ Recruitment ×3 ดึงป้าย ${targetInv.code} ${fromText}!${travelWarn}`,
+        victimMessage: prevOwner ? `⚠️ ${actorName} ใช้ Recruitment ×3 ดึงป้าย ${targetInv.code} ของคุณไป! (ลง STOP! ขัดได้)` : null,
+      });
+      return { ok: true, action: act, sound: 'activate' };
+    }
+
+    if (card.cardType === 'STOP') {
+      const eligibleTargets = (ts.actionStack || []).filter((a) => {
+        if (!a.isActive) return false;
+        if (ts.phase === 'fail_pending') return a.type === 'STOP';
+        return true;
+      });
+      if (eligibleTargets.length === 0) {
+        return { ok: false, error: 'ไม่มีการ์ดอิทธิพลที่กำลังทำงานอยู่บนโต๊ะให้ STOP!' };
+      }
+
+      let targetAct = null;
+      if (options.targetActionId) {
+        targetAct = eligibleTargets.find((a) => a.id === options.targetActionId) || null;
+        if (!targetAct) {
+          return { ok: false, error: 'การ์ดเป้าหมายไม่ได้กำลังทำงานอยู่แล้ว (อาจถูก STOP ไปก่อนหน้า)' };
+        }
+      } else {
+        targetAct = eligibleTargets[eligibleTargets.length - 1];
+      }
+
+      pushUndo(roomEntry);
+      card.zone = 'table';
+      card.ownerId = null;
+      card.lastOwnerId = playerId;
+      card.stagedBy = null;
+      card.used = true;
+      card.faceUp = true;
+      card.lockedBy = null;
+      state.maxZIndex += 1;
+      card.zIndex = state.maxZIndex;
+
+      const stopAct = {
+        id: `act_${++ts.actionSeq}`,
+        seq: ts.actionSeq,
+        type: 'STOP',
+        cardIds: [card.id],
+        actorId: playerId,
+        actorName,
+        label: `🛑 STOP! (${targetAct.label})`,
+        targetActionId: targetAct.id,
+        targetSummary: `${targetAct.label} โดย ${targetAct.actorName}`,
+      };
+      ts.actionStack.push(stopAct);
+      engine.recomputeDealEffects(state);
+
+      let outcomeMsg = '';
+      if (targetAct.type === 'TRAVEL_SPECIFIC' || targetAct.type === 'TRAVEL_WILD') {
+        const stillTrav = ts.travelingClans.includes(targetAct.targetInvestorId);
+        outcomeMsg = stillTrav
+          ? `🛑 ${actorName} ใช้ STOP! ยกเลิกเครื่องบิน ${targetAct.targetInvestorCode} ของ ${targetAct.actorName} (ยังมีเครื่องบินใบอื่นค้างอยู่)`
+          : `🛑 ${actorName} ใช้ STOP! ยกเลิกเครื่องบินตระกูล ${targetAct.targetInvestorCode} สำเร็จ! ตระกูล ${targetAct.targetInvestorCode} กลับมาใช้งานได้ทันที!`;
+      } else if (targetAct.type === 'IM_THE_BOSS') {
+        const curBoss = ts.currentBossId && state.players[ts.currentBossId] ? state.players[ts.currentBossId].name : 'บอสเดิม';
+        outcomeMsg = `🛑 ${actorName} ใช้ STOP! ยกเลิก I'm the BOSS! ของ ${targetAct.actorName} — ตำแหน่งบอสกลับไปที่ 👑 ${curBoss}!`;
+      } else if (targetAct.type === 'RECRUITMENT') {
+        const restoredOwnerId = state.investorOwners[targetAct.targetInvestorId];
+        const restoredName = restoredOwnerId && state.players[restoredOwnerId] ? state.players[restoredOwnerId].name : 'ป้ายว่างกลางโต๊ะ';
+        outcomeMsg = `🛑 ${actorName} ใช้ STOP! ยกเลิก Recruitment ×3 ของ ${targetAct.actorName} — คืนป้ายตระกูล ${targetAct.targetInvestorCode} ให้ ${restoredName}!`;
+      } else if (targetAct.type === 'CLAN') {
+        outcomeMsg = `🛑 ${actorName} ใช้ STOP! ยกเลิกการ์ดญาติตระกูล ${targetAct.targetInvestorCode} ของ ${targetAct.actorName} แล้ว!`;
+      } else if (targetAct.type === 'STOP') {
+        outcomeMsg = `🛑 ${actorName} ซ้อน STOP! ยกเลิก STOP! ของ ${targetAct.actorName} — เอฟเฟกต์ก่อนหน้ากลับมาทำงานอีกครั้ง!`;
+      } else {
+        outcomeMsg = `🛑 ${actorName} ใช้ STOP! ยกเลิก ${targetAct.label} ของ ${targetAct.actorName} แล้ว!`;
+      }
+
+      engine.addLog(state, outcomeMsg, 'play');
+      io.to(roomId).emit('room:alert', {
+        kind: 'stop',
+        message: outcomeMsg,
+      });
+      return { ok: true, action: stopAct, sound: 'stop' };
+    }
+
+    return { ok: false, error: 'ไม่รู้จักชนิดการ์ดนี้' };
+  }
+
+  // ==================== STAGE / PLAY INFLUENCE CARD FROM HAND (SECTION 6) ====================
+  socket.on('hand:playCard', ({ cardId, x, y, toDiscard, activate = false, targetInvestorId, targetActionId } = {}, ack) => {
     const { roomId, playerId } = socket.data;
     if (!roomId || !playerId || !cardId) return;
     const roomEntry = rooms.get(roomId);
@@ -818,9 +1208,11 @@ io.on('connection', (socket) => {
     const player = state.players[playerId];
     const actorName = player ? player.name : 'Player';
     const ts = ensureTurnState(state);
-    const nx = Math.max(2, Math.min(98, Number(x) || 50));
-    const ny = Math.max(2, Math.min(98, Number(y) || 50));
-    const dropOnDiscard = Boolean(toDiscard) || isInsideZone(nx, ny, engine.DISCARD_ZONE);
+    const hasCoords = Number.isFinite(Number(x)) && Number.isFinite(Number(y)) && x !== null && y !== null;
+    const autoSlot = !hasCoords ? engine.findOpenArenaSlot(state, activate ? 'active' : 'staged') : null;
+    const nx = Math.max(2, Math.min(98, hasCoords ? Number(x) : autoSlot.x));
+    const ny = Math.max(2, Math.min(98, hasCoords ? Number(y) : autoSlot.y));
+    const dropOnDiscard = Boolean(toDiscard) || (hasCoords && isInsideZone(nx, ny, engine.DISCARD_ZONE));
 
     // Case 1: Discarding excess cards (Hand Cycling > 12)
     if (ts.phase === 'discard_excess') {
@@ -836,6 +1228,7 @@ io.on('connection', (socket) => {
       pushUndo(roomEntry);
       card.zone = 'discard';
       card.ownerId = null;
+      engine.resetCardTransientState(card);
       card.used = true;
       card.faceUp = true;
       card.x = engine.DISCARD_ZONE.x;
@@ -858,165 +1251,175 @@ io.on('connection', (socket) => {
       return;
     }
 
-    // Case 2: Last-Chance Boss Steal during fail_pending (Critical Edge Case #3!)
-    if (ts.phase === 'fail_pending') {
-      if (card.cardType !== 'IM_THE_BOSS') {
-        if (typeof ack === 'function') {
-          ack({ ok: false, error: "ช่วงดีลกำลังล่ม ลงได้เฉพาะการ์ด I'm the Boss! เพื่อชิงตำแหน่งบอสทำดีลต่อเท่านั้น" });
-        }
-        return;
-      }
-      if (ts.currentBossId === playerId) {
-        if (typeof ack === 'function') ack({ ok: false, error: 'คุณเป็นบอสคนปัจจุบันอยู่แล้ว' });
+    // Case 2: Discard drop during negotiation
+    if (dropOnDiscard) {
+      if (ts.phase !== 'negotiation') {
+        if (typeof ack === 'function') ack({ ok: false, error: 'ทิ้งการ์ดได้เฉพาะตอนทิ้งการ์ดเกินลิมิตหรือช่วงเจรจาเท่านั้น' });
         return;
       }
       pushUndo(roomEntry);
-      card.zone = 'table';
+      card.zone = 'discard';
       card.ownerId = null;
       card.lastOwnerId = playerId;
+      engine.resetCardTransientState(card);
       card.used = true;
       card.faceUp = true;
-      card.x = nx;
-      card.y = ny;
+      card.x = engine.DISCARD_ZONE.x;
+      card.y = engine.DISCARD_ZONE.y;
       state.maxZIndex += 1;
       card.zIndex = state.maxZIndex;
-
-      if (ts.currentBossId) ts.bossHistory.push(ts.currentBossId);
-      ts.currentBossId = playerId;
-      ts.phase = 'negotiation';
-
-      engine.addLog(state, `👑 ${actorName} ลง I'm the BOSS! ชิงตำแหน่งบอสก่อนดีลล่มสำเร็จ! เปิดเจรจาต่อได้เลย (ลำดับเทิร์นถัดไปยังคงตามเจ้าของเทิร์นเดิม)`, 'play');
-      io.to(roomId).emit('room:alert', {
-        kind: 'boss_steal',
-        message: `👑 ${actorName} ลง I'm the BOSS! ชิงบอสทำดีลต่อแล้ว!`,
-      });
+      state.discardOrder.push(card.id);
+      engine.addLog(state, `${actorName} ทิ้งการ์ด ${card.title} ลงกองทิ้ง`, 'discard');
       db.saveRoomDebounced(roomId, state);
       broadcastRoomState(roomId, 'card_place');
       if (typeof ack === 'function') ack({ ok: true });
       return;
     }
 
-    // Case 3: Play Window Check (ONLY during negotiation!)
-    if (ts.phase !== 'negotiation') {
+    // Case 3: Play Window Check
+    if (ts.phase === 'fail_pending') {
+      if (card.cardType !== 'IM_THE_BOSS' && card.cardType !== 'STOP') {
+        if (typeof ack === 'function') {
+          ack({ ok: false, error: "ช่วงดีลกำลังล่ม วางได้เฉพาะการ์ด I'm the Boss! (ชิงบอสทำต่อ) หรือ STOP! ซ้อนเท่านั้น" });
+        }
+        return;
+      }
+    } else if (ts.phase !== 'negotiation') {
       if (typeof ack === 'function') {
         ack({ ok: false, error: '🔒 กฎเกม: ลงการ์ดอิทธิพลได้เฉพาะในช่วงเจรจาดีล (หลังทอยเต๋าเปิดดีล) เท่านั้น!' });
       }
       return;
     }
 
-    // Recruitment requires 3 cards as a set! Guide player to use the Rec×3 button on Investor Market
-    if (card.cardType === 'RECRUITMENT' && !dropOnDiscard) {
-      if (typeof ack === 'function') {
-        ack({ ok: false, error: 'การ์ด Recruitment ต้องลงพร้อมกัน 3 ใบ! กดปุ่ม "ดึงตัว Rec×3" ที่ป้ายตระกูลฝั่งขวาได้เลย' });
+    // Option A: Immediate activation (when player explicitly clicks "ลงและใช้ทันที")
+    if (activate === true) {
+      card.x = nx;
+      card.y = ny;
+      const res = activateTableCard(roomId, roomEntry, state, playerId, card, { targetInvestorId, targetActionId });
+      if (!res.ok) {
+        if (typeof ack === 'function') ack(res);
+        return;
       }
+      db.saveRoomDebounced(roomId, state);
+      broadcastRoomState(roomId, res.sound || 'card_place');
+      if (typeof ack === 'function') ack({ ok: true, activated: true, actionId: res.action?.id });
       return;
     }
 
-    if (card.cardType === 'IM_THE_BOSS' && !dropOnDiscard && ts.currentBossId === playerId) {
-      if (typeof ack === 'function') ack({ ok: false, error: 'คุณเป็นบอสคนปัจจุบันของดีลนี้อยู่แล้ว!' });
+    // Option B (DEFAULT): Stage card on table face-up so player manually presses "ใช้การ์ด" or takes it back to hand!
+    pushUndo(roomEntry);
+    state.maxZIndex += 1;
+    card.zone = 'table';
+    card.ownerId = null;
+    card.lastOwnerId = playerId;
+    card.lockedBy = null;
+    card.faceUp = true;
+    engine.resetCardTransientState(card);
+    card.used = false;
+    card.stagedBy = playerId;
+    card.x = nx;
+    card.y = ny;
+    card.zIndex = state.maxZIndex;
+
+    engine.addLog(state, `📋 ${actorName} วางการ์ด ${card.title} โชว์บนโต๊ะ (รอกด "ใช้การ์ด" หรือเก็บขึ้นมือได้)`, 'card');
+    db.saveRoomDebounced(roomId, state);
+    broadcastRoomState(roomId, 'card_place');
+    if (typeof ack === 'function') ack({ ok: true, staged: true });
+  });
+
+  // ==================== MANUAL CARD ACTIVATION, RETURN TO HAND & AUTO-TIDY ====================
+  socket.on('card:activate', ({ cardId, targetInvestorId, targetActionId } = {}, ack) => {
+    const { roomId, playerId } = socket.data;
+    if (!roomId || !playerId || !cardId) return;
+    const roomEntry = rooms.get(roomId);
+    if (!roomEntry) return;
+    const { state } = roomEntry;
+    const card = state.objects[cardId];
+    if (!card || card.type !== 'card' || card.zone !== 'table') {
+      if (typeof ack === 'function') ack({ ok: false, error: 'ไม่พบการ์ดบนโต๊ะ' });
+      return;
+    }
+    if (card.used) {
+      if (typeof ack === 'function') ack({ ok: false, error: 'การ์ดใบนี้ถูกกดใช้ไปแล้ว' });
+      return;
+    }
+    const player = state.players[playerId];
+    if (card.stagedBy !== playerId && !(player && player.isHost)) {
+      if (typeof ack === 'function') ack({ ok: false, error: 'กดใช้ได้เฉพาะการ์ดที่ตัวเองวางไว้เท่านั้น' });
+      return;
+    }
+
+    const ownerPid = card.stagedBy || playerId;
+    const res = activateTableCard(roomId, roomEntry, state, ownerPid, card, { targetInvestorId, targetActionId });
+    if (!res.ok) {
+      if (typeof ack === 'function') ack(res);
+      return;
+    }
+    // If the activated non-Recruitment card was sitting in the top staging area, move it cleanly to the Active Arena row!
+    if (card.cardType !== 'RECRUITMENT' && card.y < 53 && card.x >= 44 && card.x <= 83) {
+      const slot = engine.findOpenArenaSlot(state, 'active', [card.id]);
+      card.x = slot.x;
+      card.y = slot.y;
+    }
+    db.saveRoomDebounced(roomId, state);
+    broadcastRoomState(roomId, res.sound || 'activate');
+    if (typeof ack === 'function') ack({ ok: true, actionId: res.action?.id });
+  });
+
+  socket.on('card:returnToHand', ({ cardId } = {}, ack) => {
+    const { roomId, playerId } = socket.data;
+    if (!roomId || !playerId || !cardId) return;
+    const roomEntry = rooms.get(roomId);
+    if (!roomEntry) return;
+    const { state } = roomEntry;
+    const card = state.objects[cardId];
+    if (!card || card.type !== 'card' || card.zone !== 'table') {
+      if (typeof ack === 'function') ack({ ok: false, error: 'ไม่พบการ์ดบนโต๊ะ' });
+      return;
+    }
+    if (card.used) {
+      if (typeof ack === 'function') ack({ ok: false, error: '🔒 การ์ดที่กดใช้แล้วห้ามเก็บขึ้นมือเด็ดขาด!' });
+      return;
+    }
+    const player = state.players[playerId];
+    if (card.stagedBy !== playerId && !(player && player.isHost)) {
+      if (typeof ack === 'function') ack({ ok: false, error: 'เก็บขึ้นมือได้เฉพาะการ์ดที่ตัวเองวางไว้เท่านั้น' });
+      return;
+    }
+    const returnOwnerId = card.stagedBy || playerId;
+    if (!state.players[returnOwnerId]) {
+      if (typeof ack === 'function') ack({ ok: false, error: 'ไม่พบเจ้าของการ์ด' });
       return;
     }
 
     pushUndo(roomEntry);
-    state.maxZIndex += 1;
-    card.zIndex = state.maxZIndex;
-    card.lastOwnerId = playerId;
-    card.ownerId = null;
+    card.zone = 'hand';
+    card.ownerId = returnOwnerId;
+    card.lastOwnerId = returnOwnerId;
+    card.faceUp = false;
     card.lockedBy = null;
-    card.faceUp = true;
-    card.used = true; // ALWAYS committed — never returns to hand!
+    engine.resetCardTransientState(card);
 
-    if (dropOnDiscard) {
-      card.zone = 'discard';
-      card.x = engine.DISCARD_ZONE.x;
-      card.y = engine.DISCARD_ZONE.y;
-      state.discardOrder.push(card.id);
-      engine.addLog(state, `${actorName} ทิ้งการ์ด ${card.title} ลงกองทิ้ง`, 'discard');
-    } else {
-      card.zone = 'table';
-      card.x = nx;
-      card.y = ny;
-
-      if (card.cardType === 'IM_THE_BOSS') {
-        if (ts.currentBossId) ts.bossHistory.push(ts.currentBossId);
-        ts.currentBossId = playerId;
-        engine.addLog(
-          state,
-          `👑 ${actorName} ลง I'm the BOSS! แย่งตำแหน่งบอสทันที! (หากโดน STOP! กดปุ่มคืนบอสได้ — เทิร์นถัดไปยังคงตามเจ้าของเทิร์นเดิม)`,
-          'play'
-        );
-        io.to(roomId).emit('room:alert', {
-          kind: 'boss_steal',
-          message: `👑 ${actorName} ลง I'm the BOSS! แย่งตำแหน่งบอสแล้ว!`,
-        });
-      } else if (card.cardType === 'TRAVEL_SPECIFIC' && card.investorId) {
-        if (!ts.travelingClans.includes(card.investorId)) {
-          ts.travelingClans.push(card.investorId);
-        }
-        engine.addLog(
-          state,
-          `✈️ ${actorName} ลง ${card.title} — ติดสถานะไปเที่ยวที่ป้ายตระกูล ${card.investorCode} แล้ว! (ไม่หยุดการ์ดญาติ • หากโดน STOP! กดปลดได้ที่แผงตระกูล)`,
-          'play'
-        );
-        io.to(roomId).emit('room:alert', {
-          kind: 'travel',
-          message: `✈️ ${actorName} ส่งป้ายตระกูล ${card.investorCode} ไปเที่ยว (Travel)!`,
-        });
-      } else if (card.cardType === 'TRAVEL_WILD') {
-        engine.addLog(
-          state,
-          `✈️ ${actorName} ลง Travel Wild (?) — คลิกปุ่ม ✈️ ที่ป้ายตระกูลเป้าหมายฝั่งขวาเพื่อติดสถานะไปเที่ยว!`,
-          'play'
-        );
-        io.to(roomId).emit('room:alert', {
-          kind: 'travel',
-          message: `✈️ ${actorName} ลง Travel Wild (?) — เลือกป้ายเป้าหมายฝั่งขวาได้เลย`,
-        });
-      } else if (card.cardType === 'STOP') {
-        engine.addLog(
-          state,
-          `🛑 ${actorName} ลง STOP! ยกเลิกการ์ดอิทธิพลล่าสุดบนโต๊ะ (ซ้อน STOP! ยกเลิก STOP! ได้เรื่อยๆ • ทุกใบถูกทิ้งเมื่อจบดีล)`,
-          'play'
-        );
-        io.to(roomId).emit('room:alert', {
-          kind: 'stop',
-          message: `🛑 ${actorName} ลงการ์ด STOP!`,
-        });
-      } else {
-        engine.addLog(state, `🃏 ${actorName} ลงการ์ด ${card.title} บนโต๊ะ (ล็อกแล้ว — ทิ้งกองทิ้งเมื่อจบดีล)`, 'play');
-      }
-    }
-
+    engine.addLog(state, `↩ ${player ? player.name : 'Player'} เก็บการ์ด ${card.title} กลับขึ้นมือ`, 'card');
     db.saveRoomDebounced(roomId, state);
-    broadcastRoomState(roomId, 'card_place');
+    broadcastRoomState(roomId, 'card_draw');
     if (typeof ack === 'function') ack({ ok: true });
   });
 
-  // ==================== STOP! RESOLUTION HELPERS FOR DISCORD PLAY ====================
-  // Revert Boss change when an I'm the Boss! card was STOPped (keeps ALL played cards on table -> Discard!)
-  socket.on('boss:revertStop', (_payload, ack) => {
+  socket.on('table:tidy', (_payload, ack) => {
     const { roomId, playerId } = socket.data;
     if (!roomId || !playerId) return;
     const roomEntry = rooms.get(roomId);
     if (!roomEntry) return;
     const { state } = roomEntry;
-    const ts = ensureTurnState(state);
-    if (!ts.bossHistory || ts.bossHistory.length === 0) {
-      if (typeof ack === 'function') ack({ ok: false, error: 'ไม่มีประวัติการแย่งบอสให้ยกเลิก' });
-      return;
-    }
     pushUndo(roomEntry);
-    const prevBossId = ts.bossHistory.pop();
-    ts.currentBossId = prevBossId;
-    const actor = state.players[playerId];
-    const prevBoss = state.players[prevBossId];
-    engine.addLog(state, `🛑 ${actor?.name || 'Player'} ยืนยัน STOP! คืนตำแหน่งบอสให้ ${prevBoss?.name || 'บอสเดิม'} (การ์ดบนโต๊ะยังถูกทิ้งเมื่อจบดีล)`, 'play');
+    const count = engine.tidyArenaObjects(state);
     db.saveRoomDebounced(roomId, state);
     broadcastRoomState(roomId, 'card_flip');
-    if (typeof ack === 'function') ack({ ok: true });
+    if (typeof ack === 'function') ack({ ok: true, count });
   });
 
-  // Toggle Travel status on a Clan Tile (for Travel Wild target OR removing Travel when STOPped!)
+  // ==================== MANUAL TRAVEL TOGGLE (HOST / EMERGENCY OVERRIDE) ====================
   socket.on('investor:toggleTravel', ({ investorId } = {}, ack) => {
     const { roomId, playerId } = socket.data;
     if (!roomId || !playerId || !investorId) return;
@@ -1031,45 +1434,28 @@ io.on('connection', (socket) => {
     const inv = engine.getManifest().investors.find((i) => i.id === investorId);
     if (!inv) return;
 
-    pushUndo(roomEntry);
-    const idx = ts.travelingClans.indexOf(investorId);
-    const actor = state.players[playerId];
-    if (idx === -1) {
-      ts.travelingClans.push(investorId);
-      engine.addLog(state, `✈️ ${actor?.name || 'Player'} ติดสถานะ Travel ให้ป้ายตระกูล ${inv.code} (ไปเที่ยวในดีลนี้)`, 'play');
-    } else {
-      ts.travelingClans.splice(idx, 1);
-      engine.addLog(state, `🛑 ${actor?.name || 'Player'} ปลดสถานะ Travel ป้ายตระกูล ${inv.code} (โดน STOP!)`, 'play');
-    }
-    db.saveRoomDebounced(roomId, state);
-    broadcastRoomState(roomId, 'card_flip');
-    if (typeof ack === 'function') ack({ ok: true });
-  });
-
-  // Revert last Recruitment tile transfer if STOPped (all 3 Recruitment cards STAY on table -> Discard!)
-  socket.on('investor:revertStopRecruitment', (_payload, ack) => {
-    const { roomId, playerId } = socket.data;
-    if (!roomId || !playerId) return;
-    const roomEntry = rooms.get(roomId);
-    if (!roomEntry) return;
-    const { state } = roomEntry;
-    const ts = ensureTurnState(state);
-    if (!ts.lastRecruitment) {
-      if (typeof ack === 'function') ack({ ok: false, error: 'ไม่มีรายการ Recruitment ล่าสุดให้ยกเลิก' });
+    const isFromAction = (ts.actionStack || []).some(
+      (a) => (a.type === 'TRAVEL_SPECIFIC' || a.type === 'TRAVEL_WILD') && a.isActive && a.targetInvestorId === investorId
+    );
+    const player = state.players[playerId];
+    if (isFromAction) {
+      if (typeof ack === 'function') {
+        ack({ ok: false, error: `ป้ายตระกูล ${inv.code} ติด Travel จากการ์ดเครื่องบิน — ใช้การ์ด 🛑 STOP! เพื่อยกเลิกได้เลย!` });
+      }
       return;
     }
+
     pushUndo(roomEntry);
-    const { investorId, prevOwnerId } = ts.lastRecruitment;
-    state.investorOwners[investorId] = prevOwnerId || null;
-    ts.lastRecruitment = null;
-    const inv = engine.getManifest().investors.find((i) => i.id === investorId);
-    const prevOwner = prevOwnerId ? state.players[prevOwnerId] : null;
-    const actor = state.players[playerId];
-    engine.addLog(
-      state,
-      `🛑 ${actor?.name || 'Player'} ยืนยัน STOP! ยกเลิก Recruitment — คืนป้าย ${inv?.code || investorId} ให้ ${prevOwner ? prevOwner.name : 'ป้ายว่างกลางโต๊ะ'} (การ์ด Recruitment ทั้ง 3 ใบยังถูกทิ้งลงกองทิ้ง!)`,
-      'play'
-    );
+    const idx = ts.manualTravelingClans.indexOf(investorId);
+    const actor = player;
+    if (idx === -1) {
+      ts.manualTravelingClans.push(investorId);
+      engine.addLog(state, `✈️ ${actor?.name || 'Player'} ติดสถานะ Travel ให้ป้ายตระกูล ${inv.code} (ไปเที่ยวในดีลนี้)`, 'play');
+    } else {
+      ts.manualTravelingClans.splice(idx, 1);
+      engine.addLog(state, `✅ ${actor?.name || 'Player'} ปลดสถานะ Travel ป้ายตระกูล ${inv.code}`, 'play');
+    }
+    engine.recomputeDealEffects(state);
     db.saveRoomDebounced(roomId, state);
     broadcastRoomState(roomId, 'card_flip');
     if (typeof ack === 'function') ack({ ok: true });
@@ -1088,12 +1474,14 @@ io.on('connection', (socket) => {
     }
     const ts = ensureTurnState(state);
     if (ts.travelingClans.includes(investorId)) {
-      if (typeof ack === 'function') ack({ ok: false, error: '✈️ ป้ายตระกูลนี้ติดสถานะ Travel (ไปเที่ยว) ร่วมดีลปัจจุบันไม่ได้!' });
+      if (typeof ack === 'function') ack({ ok: false, error: '✈️ ป้ายตระกูลนี้ติดสถานะ Travel (ไปเที่ยว) ร่วมดีลปัจจุบันไม่ได้! (ใช้ STOP! ยกเลิกเครื่องบินก่อน)' });
       return;
     }
     const inv = engine.getManifest().investors.find((i) => i.id === investorId);
     if (!inv) return;
 
+    const hasCoords = Number.isFinite(Number(x)) && Number.isFinite(Number(y)) && x !== null && y !== null;
+    const slot = !hasCoords ? engine.findOpenArenaSlot(state, 'investor', [inv.id]) : null;
     pushUndo(roomEntry);
     state.maxZIndex += 1;
     state.objects[inv.id] = {
@@ -1106,8 +1494,8 @@ io.on('connection', (socket) => {
       ownerId: playerId,
       zone: 'table',
       faceUp: true,
-      x: Math.max(4, Math.min(96, Number(x) || 50)),
-      y: Math.max(6, Math.min(94, Number(y) || 50)),
+      x: Math.max(4, Math.min(96, hasCoords ? Number(x) : slot.x)),
+      y: Math.max(6, Math.min(94, hasCoords ? Number(y) : slot.y)),
       zIndex: state.maxZIndex,
       lockedBy: null,
     };
@@ -1118,7 +1506,7 @@ io.on('connection', (socket) => {
     if (typeof ack === 'function') ack({ ok: true });
   });
 
-  // Recruitment ×3 (STRICT: Play Window = negotiation only; preserves Travel status on the tile!)
+  // Recruitment ×3 (STRICT: Play Window = negotiation only; preserves Travel status on the tile; STOPpable!)
   socket.on('investor:claim', ({ investorId, payRecruitment = true } = {}, ack) => {
     const { roomId, playerId } = socket.data;
     if (!roomId || !playerId || !investorId) return;
@@ -1143,61 +1531,43 @@ io.on('connection', (socket) => {
         if (typeof ack === 'function') ack({ ok: false, error: '🔒 ใช้การ์ด Recruitment ×3 ดึงตัวได้เฉพาะในช่วงเจรจาดีลเท่านั้น!' });
         return;
       }
-      const recCards = Object.values(state.objects).filter(
-        (o) => o.type === 'card' && o.zone === 'hand' && o.ownerId === playerId && o.cardType === 'RECRUITMENT'
+      const anyRec = Object.values(state.objects).find(
+        (o) =>
+          o.type === 'card' &&
+          o.cardType === 'RECRUITMENT' &&
+          !o.used &&
+          ((o.zone === 'table' && o.stagedBy === playerId) || (o.zone === 'hand' && o.ownerId === playerId))
       );
-      if (recCards.length < engine.RECRUITMENT_SET_SIZE) {
-        if (typeof ack === 'function') {
-          ack({ ok: false, error: `ต้องมีการ์ด Recruitment ในมือครบ 3 ใบจึงจะดึงตัวได้ (ตอนนี้มี ${recCards.length} ใบ)` });
-        }
+      if (!anyRec) {
+        if (typeof ack === 'function') ack({ ok: false, error: 'ต้องมีการ์ด Recruitment ครบ 3 ใบจึงจะดึงตัวได้ (ตอนนี้มี 0 ใบ)' });
         return;
       }
-      pushUndo(roomEntry);
-      // Place all 3 Recruitment cards face-up on tabletop (committed -> Discard at end of deal!)
-      for (let i = 0; i < engine.RECRUITMENT_SET_SIZE; i++) {
-        const c = recCards[i];
-        c.zone = 'table';
-        c.ownerId = null;
-        c.lastOwnerId = playerId;
-        c.faceUp = true;
-        c.used = true;
-        c.x = 46 + i * 3.5;
-        c.y = 50;
-        state.maxZIndex += 1;
-        c.zIndex = state.maxZIndex;
+      const res = activateTableCard(roomId, roomEntry, state, playerId, anyRec, { targetInvestorId: investorId });
+      if (!res.ok) {
+        if (typeof ack === 'function') ack(res);
+        return;
       }
-      state.investorOwners[investorId] = playerId;
-      delete state.objects[investorId];
-      ts.lastRecruitment = { investorId, prevOwnerId, newOwnerId: playerId };
-      // CRITICAL EDGE CASE #5: Do NOT remove investorId from ts.travelingClans! Travel stays attached to tile!
-      const stillTraveling = ts.travelingClans.includes(investorId);
-      const prevOwner = prevOwnerId ? state.players[prevOwnerId] : null;
-      const fromText = prevOwner ? `จาก ${prevOwner.name}` : 'จากป้ายว่างกลางโต๊ะ';
-      const travelWarn = stillTraveling ? ' (⚠️ ป้ายนี้ยังติดสถานะ Travel อยู่จนกว่าจะจบดีลนี้!)' : '';
-
-      engine.addLog(state, `🤝 ${actorName} ลงชุด Recruitment 3 ใบ ดึงป้าย ${inv.code} (${inv.name}) ${fromText} ถาวร!${travelWarn}`, 'play');
-      io.to(roomId).emit('room:alert', {
-        kind: prevOwner ? 'steal' : 'buy',
-        buyerId: playerId,
-        victimId: prevOwner ? prevOwner.id : null,
-        message: `🤝 ${actorName} ใช้ Recruitment ×3 ดึงป้าย ${inv.code} ${fromText}!${travelWarn}`,
-        victimMessage: prevOwner ? `⚠️ ${actorName} ใช้ Recruitment ×3 ดึงป้าย ${inv.code} ของคุณไป! (ลง STOP! ขัดได้)` : null,
-      });
-    } else {
-      // Host manual table override
-      pushUndo(roomEntry);
-      state.investorOwners[investorId] = playerId;
-      delete state.objects[investorId];
-      engine.addLog(state, `👑 [Host] ${actorName} จัดสรรป้าย ${inv.code} (${inv.name})`, 'play');
+      db.saveRoomDebounced(roomId, state);
+      broadcastRoomState(roomId, res.sound || 'activate');
+      if (typeof ack === 'function') ack({ ok: true, actionId: res.action?.id });
+      return;
     }
 
+    // Host manual table override
+    pushUndo(roomEntry);
+    state.investorOwners[investorId] = playerId;
+    if (ts.initialInvestorOwners) {
+      ts.hostOwnerOverrides[investorId] = playerId;
+    }
+    delete state.objects[investorId];
+    engine.addLog(state, `👑 [Host] ${actorName} จัดสรรป้าย ${inv.code} (${inv.name})`, 'play');
     db.saveRoomDebounced(roomId, state);
     broadcastRoomState(roomId, 'card_place');
     if (typeof ack === 'function') ack({ ok: true });
   });
 
-  // ==================== CLOSE DEAL WITH INTEGER SHARE PAYOUT (SECTION 5 & 7) ====================
-  socket.on('deal:closeCurrent', ({ shares } = {}, ack) => {
+  // ==================== CLOSE DEAL WITH MILLION-BAHT PAYOUT (SECTION 5 & 7) ====================
+  socket.on('deal:closeCurrent', ({ amountsM, shares } = {}, ack) => {
     const { roomId, playerId } = socket.data;
     if (!roomId || !playerId) return;
     const roomEntry = rooms.get(roomId);
@@ -1229,27 +1599,57 @@ io.on('connection', (socket) => {
       return;
     }
     const sp = engine.BOARD_SPACES[state.bossSpaceIndex];
+    const totalPotM = sp.shares * deal.shareValue;
 
-    // Strict integer share validation (sum MUST equal space.shares; 0 shares allowed!)
-    const rawShares = shares || {};
-    let totalShares = 0;
+    // Validate payout split: accepts either direct `amountsM` (millions of Baht) OR legacy integer `shares`!
     const payoutPlan = [];
-    for (const pid of state.playerOrder) {
-      const val = Number(rawShares[pid] || 0);
-      if (!Number.isInteger(val) || val < 0) {
-        if (typeof ack === 'function') ack({ ok: false, error: 'จำนวนหุ้นต้องเป็นจำนวนเต็มบวกหรือ 0 เท่านั้น (ห้ามแบ่งครึ่ง/ทศนิยม)' });
+    let totalAllocatedM = 0;
+
+    if (amountsM && typeof amountsM === 'object') {
+      for (const pid of state.playerOrder) {
+        const valM = Number(amountsM[pid] || 0);
+        if (!Number.isInteger(valM) || valM < 0) {
+          if (typeof ack === 'function') {
+            ack({ ok: false, error: 'จำนวนเงินต้องเป็นจำนวนเต็มล้านบาท (0, 1, 2, ... ล้านบาท)' });
+          }
+          return;
+        }
+        totalAllocatedM += valM;
+        if (valM > 0 && state.players[pid]) {
+          payoutPlan.push({ player: state.players[pid], amountM: valM });
+        }
+      }
+      if (totalAllocatedM !== totalPotM) {
+        if (typeof ack === 'function') {
+          ack({
+            ok: false,
+            error: `ต้องแบ่งเงินให้ครบ ${engine.formatBahtM(totalPotM)} พอดี (ตอนนี้รวมได้ ${engine.formatBahtM(totalAllocatedM)})`,
+          });
+        }
         return;
       }
-      totalShares += val;
-      if (val > 0 && state.players[pid]) {
-        payoutPlan.push({ player: state.players[pid], shares: val, amountM: val * deal.shareValue });
+    } else {
+      const rawShares = shares || {};
+      let totalShares = 0;
+      for (const pid of state.playerOrder) {
+        const val = Number(rawShares[pid] || 0);
+        if (!Number.isInteger(val) || val < 0) {
+          if (typeof ack === 'function') ack({ ok: false, error: 'จำนวนหุ้นต้องเป็นจำนวนเต็มบวกหรือ 0 เท่านั้น' });
+          return;
+        }
+        totalShares += val;
+        if (val > 0 && state.players[pid]) {
+          const amountM = val * deal.shareValue;
+          totalAllocatedM += amountM;
+          payoutPlan.push({ player: state.players[pid], amountM });
+        }
       }
-    }
-    if (totalShares !== sp.shares) {
-      if (typeof ack === 'function') {
-        ack({ ok: false, error: `ต้องแบ่งหุ้นให้ครบ ${sp.shares} หุ้นพอดี (ตอนนี้รวมได้ ${totalShares} หุ้น)` });
+      if (totalShares !== sp.shares) {
+        if (typeof ack === 'function') {
+          ack({ ok: false, error: `ต้องแบ่งให้ครบ ${engine.formatBahtM(totalPotM)} (${sp.shares} หุ้น)` });
+        }
+        return;
       }
-      return;
     }
 
     pushUndo(roomEntry);
@@ -1258,7 +1658,7 @@ io.on('connection', (socket) => {
     const payoutLogParts = [];
     for (const item of payoutPlan) {
       engine.addCashOptimal(item.player, item.amountM);
-      payoutLogParts.push(`${item.player.name} ${item.shares} หุ้น ($${item.amountM}M)`);
+      payoutLogParts.push(`${item.player.name} ${engine.formatBahtM(item.amountM)}`);
     }
 
     // Step 3: Permanently lock board space with Deal Tile
@@ -1274,14 +1674,14 @@ io.on('connection', (socket) => {
       state.objects['boss_pawn'].zIndex = state.maxZIndex;
     }
 
-    // Step 4: Discard ALL table Influence cards & clear ALL Travel statuses
+    // Step 4: Discard ALL activated table cards, return unactivated staged cards to owners, clear Travel
     const bossName = ts.currentBossId && state.players[ts.currentBossId] ? state.players[ts.currentBossId].name : player.name;
-    const discardedCount = sweepDealTableAndClearTravel(state);
+    const { discardedCount, returnedStagedCount } = sweepDealTableAndClearTravel(state);
     ts.closedDealNumber = deal.dealNumber;
 
     engine.addLog(
       state,
-      `🤝 ปิดดีล #${deal.dealNumber} สำเร็จที่ ${sp.label} (บอส: ${bossName}) — แจกเงินลับ: ${payoutLogParts.join(', ')}${discardedCount ? ` • ทิ้งการ์ด ${discardedCount} ใบ` : ''}`,
+      `🤝 ปิดดีล #${deal.dealNumber} สำเร็จที่ ${sp.label} (บอส: ${bossName} • รวม ${engine.formatBahtM(totalPotM)}) — จ่ายลับ: ${payoutLogParts.join(', ')}${discardedCount ? ` • ทิ้งการ์ดใช้แล้ว ${discardedCount} ใบ` : ''}${returnedStagedCount ? ` • คืนการ์ดยังไม่กดใช้ ${returnedStagedCount} ใบ` : ''}`,
       'deal'
     );
 
@@ -1337,11 +1737,12 @@ io.on('connection', (socket) => {
     }
 
     pushUndo(roomEntry);
+    ts.hadDeclaredFail = true;
     ts.phase = 'fail_pending';
     const bossName = ts.currentBossId && state.players[ts.currentBossId] ? state.players[ts.currentBossId].name : player.name;
     engine.addLog(
       state,
-      `⚠️ บอส ${bossName} ประกาศล้มดีล! (จังหวะสุดท้าย: ใครมีการ์ด I'm the Boss! ลากลงโต๊ะเพื่อชิงบอสทำต่อได้เลย หรือกด "ยืนยันดีลล่ม")`,
+      `⚠️ บอส ${bossName} ประกาศล้มดีล! (จังหวะสุดท้าย: ใครมีการ์ด I'm the Boss! ลงโต๊ะแล้วกดใช้ชิงบอสทำต่อได้เลย หรือกด "ยืนยันดีลล่ม")`,
       'dice'
     );
     io.to(roomId).emit('room:alert', {
@@ -1373,20 +1774,20 @@ io.on('connection', (socket) => {
     }
 
     pushUndo(roomEntry);
-    // CRITICAL RULE 7 Case 2 & Edge Case #6: Discard ALL played Influence cards (NONE returned!), keep space OPEN, keep Deal Card!
-    const discardedCount = sweepDealTableAndClearTravel(state);
+    // CRITICAL RULE 7 Case 2 & Edge Case #6: Discard ALL activated Influence cards (NONE returned!), return unactivated staged cards, keep space OPEN!
+    const { discardedCount, returnedStagedCount } = sweepDealTableAndClearTravel(state);
     const sp = state.bossSpaceIndex >= 0 ? engine.BOARD_SPACES[state.bossSpaceIndex] : null;
 
     engine.addLog(
       state,
-      `💥 ดีลล่มที่ ${sp ? sp.label : 'กระดาน'} — ไม่มีใครได้เงิน, ทิ้งการ์ดทั้งหมด ${discardedCount} ใบ, ช่องยังเปิดอยู่และดีลเดิมยังคงอยู่ (ไม่ทอยเช็คจบเกม)`,
+      `💥 ดีลล่มที่ ${sp ? sp.label : 'กระดาน'} — ไม่มีใครได้เงิน, ทิ้งการ์ดใช้แล้ว ${discardedCount} ใบ${returnedStagedCount ? ` (คืนการ์ดยังไม่กดใช้ ${returnedStagedCount} ใบ)` : ''}, ช่องยังเปิดอยู่และดีลเดิมยังคงอยู่ (ไม่ทอยเช็คจบเกม)`,
       'dice'
     );
 
     checkHandLimitOrAdvanceTurn(roomId, state, '💥 ดีลล่ม');
     db.saveRoomDebounced(roomId, state);
     broadcastRoomState(roomId, 'shuffle');
-    if (typeof ack === 'function') ack({ ok: true, discardedCount });
+    if (typeof ack === 'function') ack({ ok: true, discardedCount, returnedStagedCount });
   });
 
   // ==================== END GAME DICE CHECK (SECTION 8: DEALS #10–#14) ====================

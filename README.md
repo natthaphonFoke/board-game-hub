@@ -14,7 +14,7 @@
 
 ## 💿 วิธีที่ง่ายที่สุด: ตัวติดตั้ง Windows `.exe` (ไม่ต้องลง Node.js หรือโปรแกรมเสริมใดๆ)
 
-1. ดาวน์โหลดไฟล์ **`BoardGameHub-Setup-v1.0.0.exe`** จากหน้า [Releases](https://github.com/natthaphonFoke/board-game-hub/releases)
+1. ดาวน์โหลดไฟล์ **`BoardGameHub-Setup-v1.2.0.exe`** จากหน้า [Releases](https://github.com/natthaphonFoke/board-game-hub/releases)
 2. ดับเบิลคลิกติดตั้ง (ไม่ต้องใช้สิทธิ์ Admin — ติดตั้งลงโฟลเดอร์ผู้ใช้พร้อมไอคอนบน Desktop และ Start Menu)
 3. กดเปิด **Board Game Hub** -> หน้า **Host Control Panel** (`http://localhost:3000/host`) จะเปิดขึ้นอัตโนมัติ:
    - กด **🎲 เปิดหน้า Board Game Hub** เพื่อเข้าเล่นได้ทันที

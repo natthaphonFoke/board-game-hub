@@ -1,6 +1,6 @@
 {
   "name": "board-game-hub",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Self-hosted Board Game Hub combining I'm the Boss! VTT, Skull (Skull & Roses), CS-Files (Deception: Murder in Hong Kong), and Ticket to Ride (USA Classic 2004) on a single port.",
   "main": "server.js",
   "engines": {

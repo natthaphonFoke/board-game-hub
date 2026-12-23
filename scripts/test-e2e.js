@@ -86,6 +86,73 @@ function runUnitTests() {
   st.playerOrder.push('p1', 'p2');
   engine.finalizeGameAndComputeWinners(st);
   assert.strictEqual(st.winners.length, 2, 'Tied top cash -> Co-Champions');
+
+  // 5. Real STOP! & Counter-STOP! Resolution Stack (Travel, Boss, Recruitment)
+  const sr = engine.createInitialRoomState('STOP_CHAIN');
+  sr.players.p1 = { id: 'p1', name: 'Alice', color: '#f00', seatIndex: 0, connected: true, isHost: true, cash: { 1: 0, 2: 0, 5: 0, 10: 0 } };
+  sr.players.p2 = { id: 'p2', name: 'Bob', color: '#0f0', seatIndex: 1, connected: true, isHost: false, cash: { 1: 0, 2: 0, 5: 0, 10: 0 } };
+  sr.players.p3 = { id: 'p3', name: 'Charlie', color: '#00f', seatIndex: 2, connected: true, isHost: false, cash: { 1: 0, 2: 0, 5: 0, 10: 0 } };
+  sr.playerOrder.push('p1', 'p2', 'p3');
+  sr.investorOwners = { investor_W: 'p1', investor_S: 'p2', investor_C: 'p3', investor_D: null, investor_L: null, investor_G: null };
+  sr.turnState = {
+    ...engine.createDefaultTurnState(),
+    phase: 'negotiation',
+    initialBossId: 'p1',
+    currentBossId: 'p1',
+    initialInvestorOwners: { ...sr.investorOwners },
+    actionStack: [
+      { id: 'act_1', seq: 1, type: 'TRAVEL_SPECIFIC', cardIds: [], actorId: 'p2', actorName: 'Bob', label: 'Travel A', targetInvestorId: 'investor_W', targetInvestorCode: 'A' },
+      { id: 'act_2', seq: 2, type: 'IM_THE_BOSS', cardIds: [], actorId: 'p2', actorName: 'Bob', label: 'Boss' },
+      { id: 'act_3', seq: 3, type: 'RECRUITMENT', cardIds: [], actorId: 'p3', actorName: 'Charlie', label: 'Rec A', targetInvestorId: 'investor_W', targetInvestorCode: 'A', prevOwnerId: 'p1' },
+    ],
+    actionSeq: 3,
+  };
+  engine.recomputeDealEffects(sr);
+  assert.strictEqual(sr.turnState.travelingClans.includes('investor_W'), true, 'Travel A active');
+  assert.strictEqual(sr.turnState.currentBossId, 'p2', 'Boss stolen by Bob');
+  assert.strictEqual(sr.investorOwners.investor_W, 'p3', 'Recruitment transferred A to Charlie');
+
+  // STOP Travel A -> A is immediately usable again!
+  sr.turnState.actionStack.push({ id: 'act_4', seq: 4, type: 'STOP', cardIds: [], actorId: 'p1', actorName: 'Alice', label: 'STOP Travel A', targetActionId: 'act_1' });
+  engine.recomputeDealEffects(sr);
+  assert.strictEqual(sr.turnState.travelingClans.includes('investor_W'), false, 'STOP cancels Travel A -> immediately usable!');
+
+  // Counter-STOP the STOP -> Travel A reactivates!
+  sr.turnState.actionStack.push({ id: 'act_5', seq: 5, type: 'STOP', cardIds: [], actorId: 'p2', actorName: 'Bob', label: 'STOP STOP', targetActionId: 'act_4' });
+  engine.recomputeDealEffects(sr);
+  assert.strictEqual(sr.turnState.travelingClans.includes('investor_W'), true, 'Counter-STOP reactivates Travel A!');
+
+  // STOP Boss & STOP Recruitment -> revert Boss to p1 & revert investor_W to p1!
+  sr.turnState.actionStack.push(
+    { id: 'act_6', seq: 6, type: 'STOP', cardIds: [], actorId: 'p1', actorName: 'Alice', label: 'STOP Boss', targetActionId: 'act_2' },
+    { id: 'act_7', seq: 7, type: 'STOP', cardIds: [], actorId: 'p1', actorName: 'Alice', label: 'STOP Rec', targetActionId: 'act_3' }
+  );
+  engine.recomputeDealEffects(sr);
+  assert.strictEqual(sr.turnState.currentBossId, 'p1', 'STOP Boss reverts Boss back to Alice');
+  assert.strictEqual(sr.investorOwners.investor_W, 'p1', 'STOP Recruitment returns tile to Alice');
+
+  // 6. Spacious Play Arena slot allocation & tidyArenaObjects (never overlaps main board!)
+  const arenaRoom = engine.createInitialRoomState('ARENA1');
+  const sampleCards = Object.values(arenaRoom.objects).filter((o) => o.type === 'card').slice(0, 6);
+  sampleCards.forEach((c, idx) => {
+    const slot = engine.findOpenArenaSlot(arenaRoom, idx < 3 ? 'staged' : 'active', [c.id]);
+    c.zone = 'table';
+    c.used = idx >= 3;
+    c.x = slot.x;
+    c.y = slot.y;
+    assert.ok(slot.x >= 45 && slot.x <= 82, 'Card placed inside right-center Play Arena (never on Main Board)');
+  });
+  // Clump cards artificially, then tidy
+  sampleCards.forEach((c) => { c.x = 50; c.y = 50; });
+  const tidiedCount = engine.tidyArenaObjects(arenaRoom);
+  assert.strictEqual(tidiedCount, 6, 'tidyArenaObjects counts all 6 tabletop cards');
+  const stagedCoords = sampleCards.slice(0, 3);
+  const activeCoords = sampleCards.slice(3, 6);
+  assert.ok(stagedCoords.every((c) => c.y < 52), 'Tidied staged cards stay in top Staging sub-zone');
+  assert.ok(activeCoords.every((c) => c.y > 55), 'Tidied active cards stay in bottom Active sub-zone');
+  assert.strictEqual(new Set(stagedCoords.map((c) => `${c.x},${c.y}`)).size, 3, 'Tidied staged cards have distinct non-overlapping slots');
+  assert.strictEqual(new Set(activeCoords.map((c) => `${c.x},${c.y}`)).size, 3, 'Tidied active cards have distinct non-overlapping slots');
+
   console.log('  ✓ All VTT strict unit tests passed!');
 }
 
@@ -203,25 +270,39 @@ async function runLiveTests() {
     await sleep(80);
     assert.notStrictEqual(alice.stateBox.latest.currentTurnPlayerId, p1Id, 'Turn advances after Option A');
 
-    // Option B: Roll & Open Deal -> Play a card -> CANNOT take back to hand -> Declare Fail -> Confirm Fail!
+    // Option B: Roll & Open Deal -> Stage card (can take back to hand!) -> Re-stage & Activate (CANNOT take back!) -> Fail Deal!
     const p2Id = alice.stateBox.latest.currentTurnPlayerId;
     const p2 = byId[p2Id];
     const roll = await emitAck(p2.sock, 'dice:roll', {});
     assert.strictEqual(roll.ok, true, 'Option B roll succeeds');
     await sleep(80);
 
-    // Find a non-Recruitment, non-Boss card in p2's hand to drop on table
-    const playableCard = p2.stateBox.latest.myHand.find((c) => c.cardType !== 'RECRUITMENT' && c.cardType !== 'IM_THE_BOSS');
+    // Find a directly-activatable card (CLAN or TRAVEL_SPECIFIC) in p2's hand
+    const playableCard = p2.stateBox.latest.myHand.find(
+      (c) => c.cardType === 'CLAN' || c.cardType === 'TRAVEL_SPECIFIC'
+    );
     if (playableCard) {
-      const playRes = await emitAck(p2.sock, 'hand:playCard', { cardId: playableCard.id, x: 50, y: 50 });
-      assert.strictEqual(playRes.ok, true, 'Playing card during negotiation succeeds');
+      // 1. Stage card on table (activate: false by default) -> CAN return to hand!
+      const stageRes = await emitAck(p2.sock, 'hand:playCard', { cardId: playableCard.id, x: 50, y: 50 });
+      assert.strictEqual(stageRes.ok && stageRes.staged === true, true, 'Staging card during negotiation succeeds');
+      await sleep(60);
+      const returnRes = await emitAck(p2.sock, 'card:returnToHand', { cardId: playableCard.id });
+      assert.strictEqual(returnRes.ok, true, 'Staged (unactivated) card CAN be returned to hand!');
+      await sleep(60);
+
+      // 2. Re-stage and manually activate -> CANNOT return to hand!
+      const stageAgain = await emitAck(p2.sock, 'hand:playCard', { cardId: playableCard.id, x: 50, y: 50 });
+      assert.strictEqual(stageAgain.ok, true);
+      await sleep(60);
+      const actRes = await emitAck(p2.sock, 'card:activate', { cardId: playableCard.id });
+      assert.strictEqual(actRes.ok, true, 'Manual activation via card:activate succeeds');
       await sleep(60);
       await emitAck(p2.sock, 'object:lock', { objectId: playableCard.id });
       const takeBack = await emitAck(p2.sock, 'object:drop', { objectId: playableCard.id, x: 50, y: 95, toZone: 'hand' });
-      assert.strictEqual(takeBack.ok, false, 'CRITICAL EDGE CASE #6: Played card MUST NOT return to hand!');
+      assert.strictEqual(takeBack.ok, false, 'CRITICAL EDGE CASE #6: Activated card MUST NOT return to hand!');
     }
 
-    // Fail Deal flow: Declare Fail (fail_pending) -> Confirm Fail (discards all, keeps space open!)
+    // Fail Deal flow: Declare Fail (fail_pending) -> Confirm Fail (discards activated, keeps space open!)
     const declFail = await emitAck(p2.sock, 'deal:declareFail', {});
     assert.strictEqual(declFail.ok, true);
     await sleep(60);
@@ -231,23 +312,28 @@ async function runLiveTests() {
     await sleep(80);
     assert.strictEqual(Object.keys(alice.stateBox.latest.closedSpaces).length, 0, 'Failed deal keeps space open');
 
-    // Turn 3: Roll -> Close Deal with exact integer shares -> Secret Cash paid + Space locked!
+    // Turn 3: Roll -> Close Deal with direct Million-Baht split (amountsM, including 1M non-share increment!) -> Secret Cash paid + Space locked!
     const p3Id = alice.stateBox.latest.currentTurnPlayerId;
     const p3 = byId[p3Id];
+    const otherId = [jA.playerId, jB.playerId, jC.playerId].find((id) => id !== p3Id);
+    const otherClient = byId[otherId];
     await emitAck(p3.sock, 'dice:roll', {});
     await sleep(80);
     const sp = p3.stateBox.latest.currentSpace;
-    const shares = { [jA.playerId]: 0, [jB.playerId]: 0, [jC.playerId]: 0 };
-    shares[p3Id] = sp.shares;
-    const closeRes = await emitAck(p3.sock, 'deal:closeCurrent', { shares });
-    assert.strictEqual(closeRes.ok && closeRes.dealNumber === 1, true, 'Close Deal #1 succeeds');
+    const totalPotM = sp.shares * 2;
+    const amountsM = { [jA.playerId]: 0, [jB.playerId]: 0, [jC.playerId]: 0 };
+    amountsM[p3Id] = totalPotM - 1;
+    amountsM[otherId] = 1;
+    const closeRes = await emitAck(p3.sock, 'deal:closeCurrent', { amountsM });
+    assert.strictEqual(closeRes.ok && closeRes.dealNumber === 1, true, 'Close Deal #1 with direct million-Baht split succeeds');
     await sleep(80);
 
     // Verify secret cash privacy & No Side Payments
     const p3Self = p3.stateBox.latest.players.find((p) => p.id === p3Id);
-    const otherClient = byId[[jA.playerId, jB.playerId, jC.playerId].find((id) => id !== p3Id)];
+    const otherSelf = otherClient.stateBox.latest.players.find((p) => p.id === otherId);
     const p3OtherView = otherClient.stateBox.latest.players.find((p) => p.id === p3Id);
-    assert.strictEqual(p3Self.cashTotal, sp.shares * 2, 'Automatic cash payout received');
+    assert.strictEqual(p3Self.cashTotal, totalPotM - 1, 'Boss received exact million-Baht payout');
+    assert.strictEqual(otherSelf.cashTotal, 1, 'Partner received 1M Baht payout');
     assert.strictEqual(p3OtherView.cashTotal, undefined, 'Cash stays secret from others');
     const sidePay = await emitAck(p3.sock, 'bank:action', { action: 'transfer', denom: 1, targetPlayerId: jA.playerId });
     assert.strictEqual(sidePay.ok, false, 'No Side Payments strictly enforced!');

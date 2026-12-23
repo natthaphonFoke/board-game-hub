@@ -51,7 +51,7 @@ cp "${ROOT_DIR}/package.json" "${ROOT_DIR}/package-lock.json" "${ROOT_DIR}/serve
    "${ROOT_DIR}/.env.example" "${ROOT_DIR}/README.md" "${STAGE_DIR}/"
 cp -r "${ROOT_DIR}/public" "${STAGE_DIR}/public"
 cp -r "${ROOT_DIR}/games" "${STAGE_DIR}/games"
-rm -rf "${STAGE_DIR}/games/skull/tests"
+rm -rf "${STAGE_DIR}/games/skull/tests" "${STAGE_DIR}/games/ticket-to-ride/tests" "${STAGE_DIR}/games/ticket-to-ride/client"
 
 # Console debug fallback launcher
 cat > "${STAGE_DIR}/start-console.bat" <<'EOF'
