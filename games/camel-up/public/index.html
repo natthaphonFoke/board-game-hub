@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Camel Up (2nd Edition) — Board Game Hub</title>
+  <link rel="icon" href="./assets/cover.webp" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+Thai:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="toast-root" class="toast-root" aria-live="polite"></div>
+
+  <!-- ========================================================= -->
+  <!-- SCREEN 1: LOBBY                                           -->
+  <!-- ========================================================= -->
+  <div id="screen-lobby" class="screen active">
+    <div class="lobby-shell">
+      <nav class="top-nav">
+        <a href="/" class="chip-btn">← Hub</a>
+        <div class="nav-right">
+          <button type="button" class="icon-btn" id="lobby-rules-btn" title="กติกาย่อ">?</button>
+          <button type="button" class="icon-btn" id="lobby-mute-btn" title="เปิด/ปิดเสียง">🔊</button>
+        </div>
+      </nav>
+
+      <header class="lobby-hero">
+        <img src="./assets/cover.webp" alt="Camel Up 2nd Edition" class="hero-cover" onerror="this.style.display='none';" />
+        <div>
+          <h1 class="hero-title">CAMEL UP</h1>
+          <div class="hero-meta">2nd Edition • 3–8 คน</div>
+        </div>
+      </header>
+
+      <!-- Entry Panel (before joining room) -->
+      <section id="lobby-entry-panel" class="card-panel">
+        <div class="entry-form-row">
+          <input id="input-player-name" class="text-input" type="text" maxlength="20" placeholder="ชื่อเล่นของคุณ" autocomplete="off" />
+        </div>
+
+        <div class="section-label">ตัวละคร</div>
+        <div id="entry-char-grid" class="char-grid"></div>
+
+        <div class="entry-actions">
+          <button type="button" id="btn-create-room" class="btn btn-primary btn-lg">สร้างห้องใหม่</button>
+          <div class="join-group">
+            <input id="input-room-code" class="text-input code-input" type="text" maxlength="12" placeholder="รหัสห้อง" autocomplete="off" />
+            <button type="button" id="btn-join-room" class="btn btn-dark btn-lg">เข้าร่วม</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Waiting Room Panel (inside room) -->
+      <section id="lobby-room-panel" class="card-panel hidden">
+        <div class="room-header">
+          <div class="room-code-wrap">
+            <span class="room-code-label">ห้อง</span>
+            <button type="button" id="btn-copy-code" class="room-code-pill" title="คัดลอกลิงก์ชวนเพื่อน">----</button>
+            <span id="badge-partnership-mode" class="pill pill-purple hidden">🤝 หุ้นส่วน (6–8 คน)</span>
+          </div>
+          <button type="button" id="btn-leave-room" class="chip-btn danger">ออก</button>
+        </div>
+
+        <div id="lobby-players-grid" class="lobby-players-grid"></div>
+
+        <div class="section-label" style="margin-top: 14px;">เปลี่ยนตัวละคร</div>
+        <div id="room-char-grid" class="char-grid compact"></div>
+
+        <!-- Host Settings (clean inline row) -->
+        <div id="host-controls" class="host-controls hidden">
+          <div class="host-options">
+            <label class="toggle-chip">
+              <input type="checkbox" id="opt-public-coins" checked />
+              <span>โชว์ยอดเงิน</span>
+            </label>
+            <label class="toggle-chip">
+              <input type="checkbox" id="opt-crazy-end" checked />
+              <span>อูฐบ้าย้อนช่อง 1 จบเกม</span>
+            </label>
+            <select id="opt-starter-mode" class="select-chip" title="ผู้เล่นคนแรก">
+              <option value="random">คนเริ่ม: สุ่ม</option>
+              <option value="host_pick">คนเริ่ม: เลือกเอง</option>
+            </select>
+            <select id="opt-starter-player" class="select-chip hidden" title="เลือกคนเริ่ม"></select>
+          </div>
+
+          <div class="host-buttons">
+            <button type="button" id="btn-add-bot" class="btn btn-ghost">+ บอท AI</button>
+            <button type="button" id="btn-start-game" class="btn btn-primary btn-lg" disabled>เริ่มแข่ง (3+ คน)</button>
+          </div>
+        </div>
+
+        <div id="guest-wait-bar" class="guest-wait-bar hidden">รอโฮสต์เริ่มเกม...</div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- SCREEN 2: GAME ARENA                                      -->
+  <!-- ========================================================= -->
+  <div id="screen-game" class="screen">
+    <!-- Slim Clean Top Bar -->
+    <header class="game-topbar">
+      <div class="topbar-left">
+        <a href="/" class="chip-btn">← Hub</a>
+        <button type="button" id="game-code-pill" class="chip-btn code-chip" title="คัดลอกลิงก์">----</button>
+        <span class="pill pill-sand" id="game-leg-pill">เลก 1</span>
+        <span class="pill pill-gold" id="game-bank-pill" title="เหรียญในธนาคาร">🏦 200</span>
+      </div>
+
+      <div class="topbar-center">
+        <div class="turn-pill" id="game-turn-pill">
+          <img id="turn-avatar" class="turn-avatar" src="" alt="" />
+          <span id="turn-text">รอเริ่ม...</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" class="icon-btn" id="btn-toggle-log" title="ประวัติเกม">📜</button>
+        <button type="button" class="icon-btn" id="game-rules-btn" title="กติกาย่อ">?</button>
+        <button type="button" class="icon-btn" id="game-mute-btn" title="เปิด/ปิดเสียง">🔊</button>
+      </div>
+    </header>
+
+    <!-- Main Arena: Board + Compact Action Dock -->
+    <main class="game-main">
+      <section class="board-pane">
+        <div id="board-root" class="board-root"></div>
+        <!-- Live Ranking Mini Strip below board -->
+        <div class="ranking-strip" id="ranking-strip"></div>
+      </section>
+
+      <aside class="action-dock" id="action-dock">
+        <!-- 1. Illustrated Spectator Cards (Draggable onto Board OR Click-to-Place) -->
+        <div class="dock-card">
+          <div class="dock-head">
+            <span>การ์ดเสียงเชียร์ / โห่</span>
+            <span class="dock-sub" id="dock-spec-status">ลากวางบนสนาม</span>
+          </div>
+          <div class="spec-cards-row">
+            <button type="button" id="btn-spec-cheer" class="spec-card-btn cheer" data-side="CHEERING" title="ลากวางหรือคลิก — กองเชียร์ (+1)">
+              <img src="./assets/ui/spectator_cheering.webp" alt="กองเชียร์ +1" draggable="false"
+                   onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+              <div class="spec-card-fallback cheer" style="display:none;"><span>👍</span><strong>+1</strong></div>
+              <span class="spec-card-pill cheer">+1 เชียร์</span>
+            </button>
+            <button type="button" id="btn-spec-boo" class="spec-card-btn boo" data-side="BOOING" title="ลากวางหรือคลิก — กองโห่ (-1)">
+              <img src="./assets/ui/spectator_booing.webp" alt="กองโห่ -1" draggable="false"
+                   onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+              <div class="spec-card-fallback boo" style="display:none;"><span>👎</span><strong>-1</strong></div>
+              <span class="spec-card-pill boo">-1 โห่</span>
+            </button>
+          </div>
+          <div id="spec-hint-pill" class="spec-hint hidden">ลากหรือคลิกช่องเรืองแสง • <button type="button" id="btn-spec-cancel" class="link-btn">ยกเลิก</button></div>
+
+          <div id="dock-partner-block" class="partner-block hidden">
+            <div class="dock-head" style="margin-top: 10px;">
+              <span>หุ้นส่วน</span>
+              <span class="dock-sub" id="dock-partner-status">ว่าง</span>
+            </div>
+            <button type="button" id="btn-open-partner" class="btn btn-partner btn-block">🤝 จับคู่หุ้นส่วน</button>
+          </div>
+        </div>
+
+        <!-- 2. Secret Finish Cards in Hand (Draggable onto 🏆 / 💀 slots OR Click) -->
+        <div class="dock-card">
+          <div class="dock-head">
+            <span>การ์ดลับในมือ</span>
+            <span class="dock-sub" id="dock-finish-counts">🏆0 • 💀0</span>
+          </div>
+          <div id="finish-confirm-bar" class="finish-confirm hidden">
+            <button type="button" id="btn-bet-winner" class="btn btn-win">🏆 ชนะรวม</button>
+            <button type="button" id="btn-bet-loser" class="btn btn-lose">💀 แพ้รวม</button>
+            <button type="button" id="btn-bet-cancel" class="icon-btn sm">✕</button>
+          </div>
+          <div class="finish-hand-row" id="dock-finish-hand"></div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Bottom Compact Players Strip -->
+    <footer class="players-strip" id="players-strip"></footer>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- SLIDE-OVER EVENT LOG DRAWER                               -->
+  <!-- ========================================================= -->
+  <div id="log-drawer" class="drawer hidden">
+    <div class="drawer-head">
+      <strong>ประวัติการแข่ง</strong>
+      <button type="button" class="icon-btn sm" id="btn-close-log">✕</button>
+    </div>
+    <div id="log-list" class="log-list"></div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODALS                                                    -->
+  <!-- ========================================================= -->
+
+  <!-- Partnership Target Picker (during turn, 6-8p) -->
+  <div id="modal-partner-select" class="modal-backdrop hidden">
+    <div class="modal-box sm">
+      <div class="modal-head">
+        <strong>🤝 เลือกคู่หูหุ้นส่วน</strong>
+        <button type="button" class="icon-btn sm" data-close-modal="modal-partner-select">✕</button>
+      </div>
+      <div id="partner-target-list" class="partner-list"></div>
+    </div>
+  </div>
+
+  <!-- Partnership Pick Sub-phase (end of leg, 6-8p) -->
+  <div id="modal-partner-pick" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <strong>🤝 เลือกก๊อปปี้ตั๋วคู่หู (ฟรี)</strong>
+      </div>
+      <div id="partner-pick-body"></div>
+    </div>
+  </div>
+
+  <!-- Leg Summary Modal -->
+  <div id="modal-leg-summary" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <strong id="leg-summary-title">จบเลก</strong>
+        <button type="button" class="icon-btn sm" data-close-modal="modal-leg-summary">✕</button>
+      </div>
+      <div id="leg-summary-body"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-primary" data-close-modal="modal-leg-summary">ไปต่อ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Grand Finale Modal (GAME_OVER) -->
+  <div id="modal-finale" class="modal-backdrop hidden">
+    <div class="modal-box lg">
+      <div class="modal-head">
+        <strong>🏁 สรุปผลการแข่งขัน</strong>
+        <button type="button" id="btn-skip-reveal" class="chip-btn">ข้ามแอนิเมชัน</button>
+      </div>
+      <div id="finale-body"></div>
+      <div class="modal-foot" id="finale-foot"></div>
+    </div>
+  </div>
+
+  <!-- Compact Visual Quick Rules Modal -->
+  <div id="modal-rules" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <strong>กติกาย่อ Camel Up (2nd Ed)</strong>
+        <button type="button" class="icon-btn sm" data-close-modal="modal-rules">✕</button>
+      </div>
+      <div class="rules-grid">
+        <div class="rule-item">
+          <div class="rule-ico">🎲</div>
+          <div><strong>กดพีระมิด</strong><br/>รับ +1 EP จบเลก + สุ่มเดินอูฐ (ครบ 5 ลูกจบเลก)</div>
+        </div>
+        <div class="rule-item">
+          <div class="rule-ico">🎟️</div>
+          <div><strong>หยิบตั๋วเลก</strong><br/>ที่ 1 ได้ 5/3/2 EP • ที่ 2 ได้ +1 • ที่ 3–5 เสีย -1</div>
+        </div>
+        <div class="rule-item">
+          <div class="rule-ico">👍</div>
+          <div><strong>แผ่นผู้ชม</strong><br/>วางช่อง 2–16 ห้ามติดคนอื่น • อูฐเหยียบรับ +1 EP ทันที (+1 ขึ้นบน / -1 มุดล่าง)</div>
+        </div>
+        <div class="rule-item">
+          <div class="rule-ico">🏆</div>
+          <div><strong>การ์ดรวม</strong><br/>ทายชนะ/แพ้รวม (FIFO) ถูกใบที่ 1–5+: +8, +5, +3, +2, +1 • ผิด -1</div>
+        </div>
+        <div class="rule-item">
+          <div class="rule-ico">🐪</div>
+          <div><strong>อูฐบ้า (ขาว/ดำ ↺)</strong><br/>เดินทวนเข็ม ไม่นับอันดับ • ซ้อนติดกันเดินตัวบน • แบกอูฐแข่งตัวเดียวเดินตัวนั้น</div>
+        </div>
+        <div class="rule-item">
+          <div class="rule-ico">🤝</div>
+          <div><strong>หุ้นส่วน (6–8 คน)</strong><br/>จับคู่ 1 ครั้ง/เลก จบเลกก๊อปปี้ตั๋วคู่หูได้ฟรี 1 ใบ</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="./js/audio.js"></script>
+  <script src="./js/boardView.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

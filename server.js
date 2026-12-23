@@ -64,6 +64,7 @@ let skullModule = null;
 let csFilesModule = null;
 let ticketToRideModule = null;
 let sheriffModule = null;
+let camelUpModule = null;
 
 app.use(express.json());
 app.use('/assets', express.static(path.join(__dirname, 'public', 'assets'), { maxAge: '7d' }));
@@ -99,6 +100,10 @@ app.use((req, res, next) => {
     const qs = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
     return res.redirect(302, `/games/sheriff-of-nottingham/${qs}`);
   }
+  if (req.path === '/games/camel-up' && !req.originalUrl.startsWith('/games/camel-up/')) {
+    const qs = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+    return res.redirect(302, `/games/camel-up/${qs}`);
+  }
   next();
 });
 
@@ -111,17 +116,19 @@ app.get('/api/health', (_req, res) => {
   const csFilesRooms = csFilesModule ? csFilesModule.getActiveRoomCount() : 0;
   const ttrRooms = ticketToRideModule ? ticketToRideModule.getActiveRoomCount() : 0;
   const sheriffRooms = sheriffModule ? sheriffModule.getActiveRoomCount() : 0;
+  const camelUpRooms = camelUpModule ? camelUpModule.getActiveRoomCount() : 0;
   res.json({
     ok: true,
     uptimeSec: Math.round(process.uptime()),
-    games: ['im-the-boss', 'skull', 'cs-files', 'ticket-to-ride', 'sheriff-of-nottingham'],
-    activeRooms: rooms.size + skullRooms + csFilesRooms + ttrRooms + sheriffRooms,
+    games: ['im-the-boss', 'skull', 'cs-files', 'ticket-to-ride', 'sheriff-of-nottingham', 'camel-up'],
+    activeRooms: rooms.size + skullRooms + csFilesRooms + ttrRooms + sheriffRooms + camelUpRooms,
     activeRoomsByGame: {
       imTheBoss: rooms.size,
       skull: skullRooms,
       csFiles: csFilesRooms,
       ticketToRide: ttrRooms,
       sheriffOfNottingham: sheriffRooms,
+      camelUp: camelUpRooms,
     },
   });
 });
@@ -167,6 +174,9 @@ app.get('/api/rooms', (_req, res) => {
   }
   if (sheriffModule) {
     list.push(...sheriffModule.listHubRooms());
+  }
+  if (camelUpModule) {
+    list.push(...camelUpModule.listHubRooms());
   }
   res.json(list);
 });
@@ -2191,6 +2201,7 @@ app.get('/api/host/status', requireLocalHost, (_req, res) => {
   const csFilesRooms = csFilesModule ? csFilesModule.getActiveRoomCount() : 0;
   const ttrRooms = ticketToRideModule ? ticketToRideModule.getActiveRoomCount() : 0;
   const sheriffRooms = sheriffModule ? sheriffModule.getActiveRoomCount() : 0;
+  const camelUpRooms = camelUpModule ? camelUpModule.getActiveRoomCount() : 0;
   res.json({
     ok: true,
     port: PORT,
@@ -2198,7 +2209,7 @@ app.get('/api/host/status', requireLocalHost, (_req, res) => {
     lanUrls: getLanUrls(PORT),
     dbPath: db.DB_PATH,
     uptimeSec: Math.round(process.uptime()),
-    activeRooms: rooms.size + skullRooms + csFilesRooms + ttrRooms + sheriffRooms,
+    activeRooms: rooms.size + skullRooms + csFilesRooms + ttrRooms + sheriffRooms + camelUpRooms,
     tunnel: {
       status: tunnelState.status,
       url: tunnelState.url,
@@ -2249,6 +2260,10 @@ async function startServer() {
   sheriffModule = createSheriffModule({ basePath: '/games/sheriff-of-nottingham', io });
   app.use('/games/sheriff-of-nottingham', sheriffModule.router);
 
+  const { createCamelUpModule } = require('./games/camel-up/router.js');
+  camelUpModule = createCamelUpModule({ basePath: '/games/camel-up', io });
+  app.use('/games/camel-up', camelUpModule.router);
+
   // Real-time WebSocket push channel for Skull (prevents SSE buffering on Cloudflare Tunnel / proxies)
   const skullIo = io.of('/skull');
   skullIo.on('connection', (socket) => {
@@ -2288,6 +2303,7 @@ async function startServer() {
     console.log(`  CS-Files:        http://localhost:${PORT}/games/cs-files/`);
     console.log(`  Ticket to Ride:  http://localhost:${PORT}/games/ticket-to-ride/`);
     console.log(`  Sheriff:         http://localhost:${PORT}/games/sheriff-of-nottingham/`);
+    console.log(`  Camel Up:        http://localhost:${PORT}/games/camel-up/`);
     if (lanUrls.length > 0) {
       for (const lanUrl of lanUrls) {
         console.log(`  LAN (Wi-Fi):     ${lanUrl}`);

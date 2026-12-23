@@ -219,6 +219,17 @@ async function runLiveTests() {
       '/games/sheriff-of-nottingham/assets/ui/sheriff_badge.webp',
       '/games/sheriff-of-nottingham/api/health',
       '/games/sheriff-of-nottingham/api/data',
+      '/games/camel-up/',
+      '/games/camel-up/styles.css',
+      '/games/camel-up/js/app.js',
+      '/games/camel-up/js/boardView.js',
+      '/games/camel-up/js/audio.js',
+      '/games/camel-up/assets/cover.webp',
+      '/games/camel-up/assets/board_bg.webp',
+      '/games/camel-up/assets/camels/camel_blue.webp',
+      '/games/camel-up/assets/ui/pyramid.webp',
+      '/games/camel-up/api/health',
+      '/games/camel-up/api/data',
       '/api/health',
       '/api/games',
       '/api/manifest',
@@ -249,11 +260,16 @@ async function runLiveTests() {
     assert.strictEqual(sheriffRedirect.status, 302, '/games/sheriff-of-nottingham should redirect to trailing slash');
     assert.strictEqual(sheriffRedirect.headers.location, '/games/sheriff-of-nottingham/?room=SHRF');
 
-    // Verify Hub registry lists I'm the Boss!, SKULL, and Sheriff of Nottingham as playable
+    const camelRedirect = await httpGet('/games/camel-up?room=CML1');
+    assert.strictEqual(camelRedirect.status, 302, '/games/camel-up should redirect to trailing slash');
+    assert.strictEqual(camelRedirect.headers.location, '/games/camel-up/?room=CML1');
+
+    // Verify Hub registry lists I'm the Boss!, SKULL, Sheriff of Nottingham, and Camel Up as playable
     const gamesRes = JSON.parse((await httpGet('/api/games')).body);
     assert.strictEqual(gamesRes.some((g) => g.id === 'im-the-boss' && g.status === 'playable'), true);
     assert.strictEqual(gamesRes.some((g) => g.id === 'skull' && g.status === 'playable'), true);
     assert.strictEqual(gamesRes.some((g) => g.id === 'sheriff-of-nottingham' && g.status === 'playable'), true);
+    assert.strictEqual(gamesRes.some((g) => g.id === 'camel-up' && g.status === 'playable'), true);
 
     const alice = await connectClient();
     const bob = await connectClient();
@@ -419,6 +435,20 @@ async function runLiveTests() {
     assert.strictEqual((await emitAck(sheriffSocket, 'room:add_bot', {})).ok, true, 'Sheriff add bot #2');
     assert.strictEqual((await emitAck(sheriffSocket, 'room:start', {})).ok, true, 'Sheriff room:start with 3 players');
 
+    // Verify Camel Up (2nd Ed) live Socket.IO namespace + Hub room listing
+    const camelSocket = io(`${BASE_URL}/camel-up`, { transports: ['websocket'] });
+    await new Promise((resolve, reject) => {
+      camelSocket.on('connect', resolve);
+      camelSocket.on('connect_error', reject);
+    });
+    clients.push({ sock: camelSocket });
+    const cuCreate = await emitAck(camelSocket, 'room:create', { name: 'Foke', characterId: 'explorer', roomCode: 'CML1' });
+    assert.strictEqual(cuCreate.ok, true, 'Camel Up room:create should succeed');
+    assert.strictEqual(cuCreate.roomCode, 'CML1');
+    assert.strictEqual((await emitAck(camelSocket, 'room:add_bot', {})).ok, true, 'Camel Up add bot #1');
+    assert.strictEqual((await emitAck(camelSocket, 'room:add_bot', {})).ok, true, 'Camel Up add bot #2');
+    assert.strictEqual((await emitAck(camelSocket, 'room:start', {})).ok, true, 'Camel Up room:start with 3 players');
+
     const hubRooms = JSON.parse((await httpGet('/api/rooms')).body);
     assert.strictEqual(hubRooms.some((r) => r.gameId === 'im-the-boss' && r.roomId === roomId), true, 'Hub lists active I\'m the Boss! room');
     const skullHubEntry = hubRooms.find((r) => r.gameId === 'skull' && r.roomId === 'SKHUB1');
@@ -427,8 +457,11 @@ async function runLiveTests() {
     const sheriffHubEntry = hubRooms.find((r) => r.gameId === 'sheriff-of-nottingham' && r.roomId === 'SHRF');
     assert.ok(sheriffHubEntry, 'Hub lists active Sheriff room');
     assert.strictEqual(sheriffHubEntry.route, '/games/sheriff-of-nottingham/?room=SHRF');
+    const camelHubEntry = hubRooms.find((r) => r.gameId === 'camel-up' && r.roomId === 'CML1');
+    assert.ok(camelHubEntry, 'Hub lists active Camel Up room');
+    assert.strictEqual(camelHubEntry.route, '/games/camel-up/?room=CML1');
 
-    console.log('  ✓ All Live Hub + I\'m the Boss! + Skull + Sheriff integration tests passed!');
+    console.log('  ✓ All Live Hub + I\'m the Boss! + Skull + Sheriff + Camel Up integration tests passed!');
     console.log('\n✅ ALL UNIFIED BOARD GAME HUB TESTS PASSED!');
   } finally {
     for (const c of clients) c.sock.disconnect();

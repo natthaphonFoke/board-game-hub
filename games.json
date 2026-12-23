@@ -65,6 +65,19 @@
     "description": "สวมบทพ่อค้าขนสินค้าเข้าเมืองหรือนายอำเภอด่านตรวจ! ครบทุกกติกา 2nd Edition: การ์ด 204 ใบ + Royal Goods 12 ใบ + ตลาดมืด Black Market + โหมด 6 คนรองนายอำเภอ 2 คน (Deputies & Booty), ถาดสินบนเรียลไทม์ และเสียงประกอบ Medieval Tavern"
   },
   {
+    "id": "camel-up",
+    "title": "Camel Up",
+    "subtitle": "แข่งอูฐเดิมพันกลางทะเลทราย (2nd Edition - 2018)",
+    "players": "3–8 คน",
+    "duration": "30–45 นาที",
+    "tags": ["เดิมพัน", "ปาร์ตี้", "ครอบครัว", "Discord", "มีบอท AI"],
+    "route": "/games/camel-up/",
+    "openRoute": "/games/camel-up/",
+    "thumbnail": "/games/camel-up/assets/cover.webp",
+    "status": "playable",
+    "description": "ครบทุกกติกาทางการ 2nd Edition: อูฐแข่ง 5 สี + อูฐบ้าทวนเข็ม 2 ตัว, พีระมิดสุ่มเต๋า 6 ลูก, แผ่นผู้ชม +1/-1, เดิมพันผู้ชนะ/แพ้รวม (FIFO) และระบบหุ้นส่วนสำหรับ 6–8 คน"
+  },
+  {
     "id": "custom-slot-1",
     "title": "เกมถัดไปของคุณ",
     "subtitle": "พื้นที่พร้อมเพิ่มบอร์ดเกมใหม่เข้า Hub",

@@ -8,10 +8,11 @@
   },
   "scripts": {
     "start": "node server.js",
-    "test": "npm run test:skull && npm run test:ttr && npm run test:sheriff && npm run test:e2e",
+    "test": "npm run test:skull && npm run test:ttr && npm run test:sheriff && npm run test:camel-up && npm run test:e2e",
     "test:skull": "node --test games/skull/tests/rules.test.js",
     "test:ttr": "node --test games/ticket-to-ride/tests/rules.test.js games/ticket-to-ride/tests/multiplayer.test.js",
     "test:sheriff": "node --test games/sheriff-of-nottingham/tests/gameEngine.test.js",
+    "test:camel-up": "node --test games/camel-up/tests/gameEngine.test.js",
     "test:e2e": "node scripts/test-e2e.js",
     "build:ttr": "npm --prefix games/ticket-to-ride/client run build",
     "slice": "node scripts/slice-assets.js"
