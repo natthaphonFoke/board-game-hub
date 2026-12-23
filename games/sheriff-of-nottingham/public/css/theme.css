@@ -1363,11 +1363,14 @@ html, body {
   display: grid;
   grid-template-columns: 290px 1fr;
   gap: 12px;
-  padding: 8px 14px;
+  padding: 8px 14px 10px;
   background: linear-gradient(180deg, rgba(22, 15, 10, 0.96), rgba(14, 10, 7, 0.99));
   border-top: 1.5px solid var(--border-gold);
   flex-shrink: 0;
-  min-height: 196px;
+  min-height: 204px;
+  position: relative;
+  z-index: 25;
+  overflow: visible;
 }
 .dock-stand-box {
   display: flex;
@@ -1434,8 +1437,9 @@ html, body {
 .dock-hand-zone {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   min-width: 0;
+  overflow: visible;
 }
 .hand-toolbar {
   display: flex;
@@ -1443,6 +1447,8 @@ html, body {
   justify-content: space-between;
   gap: 10px;
   flex-wrap: wrap;
+  position: relative;
+  z-index: 20;
 }
 .hand-instruction {
   font-size: 0.84rem;
@@ -1460,9 +1466,9 @@ html, body {
   align-items: flex-end;
   justify-content: center;
   gap: 8px;
-  padding: 6px 4px 2px;
-  overflow-x: auto;
-  min-height: 152px;
+  padding: 24px 14px 12px;
+  overflow: visible;
+  min-height: 180px;
 }
 
 /* ==========================================================================
@@ -1844,16 +1850,24 @@ html, body {
 
 /* Tactile Curved Hand Fan & Card Deal Motion */
 .hand-fan .game-card {
+  transform-origin: center bottom;
   transform: rotate(var(--fan-angle, 0deg)) translateY(var(--fan-drop, 0px));
   transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.16s ease;
 }
 .hand-fan .game-card.selectable:hover {
-  transform: rotate(0deg) translateY(-16px) scale(1.07);
+  transform: rotate(0deg) translateY(-16px) scale(1.08);
   z-index: 10;
 }
 .hand-fan .game-card.selected {
-  transform: rotate(0deg) translateY(-18px) scale(1.06);
+  transform: rotate(0deg) translateY(-18px) scale(1.07);
   z-index: 12;
+}
+@media (max-width: 760px) {
+  .hand-fan {
+    overflow-x: auto;
+    justify-content: flex-start;
+    padding: 32px 14px 16px;
+  }
 }
 .hand-fan .game-card.deal-in {
   animation: cardDealIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
