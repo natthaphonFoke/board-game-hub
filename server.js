@@ -62,6 +62,7 @@ const io = new Server(server, {
 
 let skullModule = null;
 let csFilesModule = null;
+let ticketToRideModule = null;
 
 app.use(express.json());
 app.use('/assets', express.static(path.join(__dirname, 'public', 'assets'), { maxAge: '7d' }));
@@ -79,7 +80,7 @@ app.get(['/games/im-the-boss', '/games/im-the-boss/'], (_req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-// Ensure /games/skull and /games/cs-files always resolve with a trailing slash so relative assets/modules work cleanly
+// Ensure sub-games always resolve with a trailing slash so relative assets/modules work cleanly
 app.use((req, res, next) => {
   if (req.path === '/games/skull' && !req.originalUrl.startsWith('/games/skull/')) {
     const qs = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
@@ -88,6 +89,10 @@ app.use((req, res, next) => {
   if (req.path === '/games/cs-files' && !req.originalUrl.startsWith('/games/cs-files/')) {
     const qs = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
     return res.redirect(302, `/games/cs-files/${qs}`);
+  }
+  if (req.path === '/games/ticket-to-ride' && !req.originalUrl.startsWith('/games/ticket-to-ride/')) {
+    const qs = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+    return res.redirect(302, `/games/ticket-to-ride/${qs}`);
   }
   next();
 });
@@ -99,15 +104,17 @@ app.get('/assets-preview', (_req, res) => {
 app.get('/api/health', (_req, res) => {
   const skullRooms = skullModule ? skullModule.roomManager.rooms.size : 0;
   const csFilesRooms = csFilesModule ? csFilesModule.getActiveRoomCount() : 0;
+  const ttrRooms = ticketToRideModule ? ticketToRideModule.getActiveRoomCount() : 0;
   res.json({
     ok: true,
     uptimeSec: Math.round(process.uptime()),
-    games: ['im-the-boss', 'skull', 'cs-files'],
-    activeRooms: rooms.size + skullRooms + csFilesRooms,
+    games: ['im-the-boss', 'skull', 'cs-files', 'ticket-to-ride'],
+    activeRooms: rooms.size + skullRooms + csFilesRooms + ttrRooms,
     activeRoomsByGame: {
       imTheBoss: rooms.size,
       skull: skullRooms,
       csFiles: csFilesRooms,
+      ticketToRide: ttrRooms,
     },
   });
 });
@@ -147,6 +154,9 @@ app.get('/api/rooms', (_req, res) => {
   }
   if (csFilesModule) {
     list.push(...csFilesModule.listHubRooms());
+  }
+  if (ticketToRideModule) {
+    list.push(...ticketToRideModule.listHubRooms());
   }
   res.json(list);
 });
@@ -1818,6 +1828,10 @@ async function startServer() {
   csFilesModule = createCsFilesModule({ basePath: '/games/cs-files', io });
   app.use('/games/cs-files', csFilesModule.router);
 
+  const { createTicketToRideModule } = require('./games/ticket-to-ride/router.js');
+  ticketToRideModule = createTicketToRideModule({ basePath: '/games/ticket-to-ride', io });
+  app.use('/games/ticket-to-ride', ticketToRideModule.router);
+
   // Real-time WebSocket push channel for Skull (prevents SSE buffering on Cloudflare Tunnel / proxies)
   const skullIo = io.of('/skull');
   skullIo.on('connection', (socket) => {
@@ -1855,6 +1869,7 @@ async function startServer() {
     console.log(`  I'm the Boss!:   http://localhost:${PORT}/games/im-the-boss`);
     console.log(`  SKULL:           http://localhost:${PORT}/games/skull/`);
     console.log(`  CS-Files:        http://localhost:${PORT}/games/cs-files/`);
+    console.log(`  Ticket to Ride:  http://localhost:${PORT}/games/ticket-to-ride/`);
     if (lanUrls.length > 0) {
       for (const lanUrl of lanUrls) {
         console.log(`  LAN (Wi-Fi):     ${lanUrl}`);
