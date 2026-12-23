@@ -46,24 +46,24 @@ function boardUVToStage(u, v) {
 // Start position just outside Space 1 (bottom-left corner) so 1st roll counts Space 1 as step 1!
 const START_POS = { ...boardUVToStage(0.03, 0.96), label: 'จุดเริ่มต้น (หน้าช่องที่ 1)' };
 
-// 16 clockwise spaces around the 580x580 Main Board (left-center column)
+// 16 clockwise spaces around the Main Board (exact normalized geometry from board.webp for per-space auto-zoom!)
 const BOARD_SPACES = [
-  { idx: 0,  spaceNumber: 1,  label: 'ช่อง 1 (มุมซ้ายล่าง)',  ...boardUVToStage(0.13, 0.87), shares: 6, totalClans: 5, reqSummary: 'บังคับ A เหลือง + B ฟ้า + C แดง + เลือก 2 จาก [D ชมพู / E เขียว / F ส้ม]', req: { mandatory: ['A', 'B', 'C'], choices: [{ count: 2, pool: ['D', 'E', 'F'] }] } },
-  { idx: 1,  spaceNumber: 2,  label: 'ช่อง 2 (ซ้ายล่าง)',     ...boardUVToStage(0.13, 0.685), shares: 4, totalClans: 3, reqSummary: 'บังคับ A เหลือง + เลือก 1 [D/E] + เลือก 1 [B/C]', req: { mandatory: ['A'], choices: [{ count: 1, pool: ['D', 'E'] }, { count: 1, pool: ['B', 'C'] }] } },
-  { idx: 2,  spaceNumber: 3,  label: 'ช่อง 3 (ซ้ายกลาง)',     ...boardUVToStage(0.13, 0.50), shares: 3, totalClans: 2, reqSummary: 'บังคับ D ชมพู + F ส้ม', req: { mandatory: ['D', 'F'], choices: [] } },
-  { idx: 3,  spaceNumber: 4,  label: 'ช่อง 4 (ซ้ายบน)',       ...boardUVToStage(0.13, 0.315), shares: 4, totalClans: 3, reqSummary: 'เลือก 3 จาก [A เหลือง / C แดง / D ชมพู / F ส้ม]', req: { mandatory: [], choices: [{ count: 3, pool: ['A', 'C', 'D', 'F'] }] } },
-  { idx: 4,  spaceNumber: 5,  label: 'ช่อง 5 (มุมซ้ายบน)',    ...boardUVToStage(0.13, 0.13), shares: 6, totalClans: 5, reqSummary: 'บังคับ B ฟ้า + C แดง + เลือก 3 จาก [A เหลือง / D ชมพู / E เขียว / F ส้ม]', req: { mandatory: ['B', 'C'], choices: [{ count: 3, pool: ['A', 'D', 'E', 'F'] }] } },
-  { idx: 5,  spaceNumber: 6,  label: 'ช่อง 6 (บนซ้าย)',       ...boardUVToStage(0.315, 0.13), shares: 5, totalClans: 4, reqSummary: 'เลือก 4 จากทุกตระกูล (A/B/C/D/E/F)', req: { mandatory: [], choices: [{ count: 4, pool: ['A', 'B', 'C', 'D', 'E', 'F'] }] } },
-  { idx: 6,  spaceNumber: 7,  label: 'ช่อง 7 (บนกลาง)',       ...boardUVToStage(0.50, 0.13), shares: 4, totalClans: 3, reqSummary: 'บังคับ B ฟ้า + C แดง + F ส้ม', req: { mandatory: ['B', 'C', 'F'], choices: [] } },
-  { idx: 7,  spaceNumber: 8,  label: 'ช่อง 8 (บนขวา)',        ...boardUVToStage(0.685, 0.13), shares: 5, totalClans: 4, reqSummary: 'เลือก 2 [B/C/E] + เลือก 2 [A/D/F]', req: { mandatory: [], choices: [{ count: 2, pool: ['B', 'C', 'E'] }, { count: 2, pool: ['A', 'D', 'F'] }] } },
-  { idx: 8,  spaceNumber: 9,  label: 'ช่อง 9 (มุมขวาบน)',     ...boardUVToStage(0.87, 0.13), shares: 6, totalClans: 5, reqSummary: 'บังคับ D ชมพู + E เขียว + เลือก 3 จาก [A เหลือง / B ฟ้า / C แดง / F ส้ม]', req: { mandatory: ['D', 'E'], choices: [{ count: 3, pool: ['A', 'B', 'C', 'F'] }] } },
-  { idx: 9,  spaceNumber: 10, label: 'ช่อง 10 (ขวาบน)',       ...boardUVToStage(0.87, 0.315), shares: 4, totalClans: 3, reqSummary: 'บังคับ D ชมพู + E เขียว + เลือก 1 [A/B]', req: { mandatory: ['D', 'E'], choices: [{ count: 1, pool: ['A', 'B'] }] } },
-  { idx: 10, spaceNumber: 11, label: 'ช่อง 11 (ขวากลาง)',     ...boardUVToStage(0.87, 0.50), shares: 4, totalClans: 3, reqSummary: 'เลือก 1 [E/F] + เลือก 1 [C/D] + เลือก 1 [A/B]', req: { mandatory: [], choices: [{ count: 1, pool: ['E', 'F'] }, { count: 1, pool: ['C', 'D'] }, { count: 1, pool: ['A', 'B'] }] } },
-  { idx: 11, spaceNumber: 12, label: 'ช่อง 12 (ขวาล่าง)',     ...boardUVToStage(0.87, 0.685), shares: 3, totalClans: 2, reqSummary: 'บังคับ A เหลือง + E เขียว', req: { mandatory: ['A', 'E'], choices: [] } },
-  { idx: 12, spaceNumber: 13, label: 'ช่อง 13 (มุมขวาล่าง)',  ...boardUVToStage(0.87, 0.87), shares: 6, totalClans: 5, reqSummary: 'บังคับ B ฟ้า + เลือก 4 จาก [A เหลือง / C แดง / D ชมพู / E เขียว / F ส้ม]', req: { mandatory: ['B'], choices: [{ count: 4, pool: ['A', 'C', 'D', 'E', 'F'] }] } },
-  { idx: 13, spaceNumber: 14, label: 'ช่อง 14 (ล่างขวา)',     ...boardUVToStage(0.685, 0.87), shares: 3, totalClans: 2, reqSummary: 'บังคับ C แดง + F ส้ม', req: { mandatory: ['C', 'F'], choices: [] } },
-  { idx: 14, spaceNumber: 15, label: 'ช่อง 15 (ล่างกลาง)',    ...boardUVToStage(0.50, 0.87), shares: 5, totalClans: 4, reqSummary: 'เลือก 4 จาก [A เหลือง / C แดง / D ชมพู / E เขียว / F ส้ม]', req: { mandatory: [], choices: [{ count: 4, pool: ['A', 'C', 'D', 'E', 'F'] }] } },
-  { idx: 15, spaceNumber: 16, label: 'ช่อง 16 (ล่างซ้าย)',    ...boardUVToStage(0.315, 0.87), shares: 4, totalClans: 3, reqSummary: 'เลือก 2 [A/B/F] + เลือก 1 [D/E]', req: { mandatory: [], choices: [{ count: 2, pool: ['A', 'B', 'F'] }, { count: 1, pool: ['D', 'E'] }] } },
+  { idx: 0,  spaceNumber: 1,  label: 'ช่อง 1 (มุมซ้ายล่าง)',  ...boardUVToStage(0.160, 0.841), cx: 0.160, cy: 0.841, w: 0.231, h: 0.231, rot: 0,   corner: true,  shares: 6, totalClans: 5, reqSummary: 'บังคับ C แดง + S ฟ้า + W เหลือง + เลือก 2 จาก [D ชมพู / L เขียว / G ส้ม]', req: { mandatory: ['C', 'S', 'W'], choices: [{ count: 2, pool: ['D', 'L', 'G'] }] } },
+  { idx: 1,  spaceNumber: 2,  label: 'ช่อง 2 (ซ้ายล่าง)',     ...boardUVToStage(0.160, 0.649), cx: 0.160, cy: 0.649, w: 0.231, h: 0.140, rot: -90, corner: false, shares: 4, totalClans: 3, reqSummary: 'บังคับ G ส้ม + เลือก 1 [D/C] + เลือก 1 [S/W]', req: { mandatory: ['G'], choices: [{ count: 1, pool: ['D', 'C'] }, { count: 1, pool: ['S', 'W'] }] } },
+  { idx: 2,  spaceNumber: 3,  label: 'ช่อง 3 (ซ้ายกลาง)',     ...boardUVToStage(0.160, 0.501), cx: 0.160, cy: 0.501, w: 0.231, h: 0.140, rot: -90, corner: false, shares: 3, totalClans: 2, reqSummary: 'บังคับ D ชมพู + G ส้ม', req: { mandatory: ['D', 'G'], choices: [] } },
+  { idx: 3,  spaceNumber: 4,  label: 'ช่อง 4 (ซ้ายบน)',       ...boardUVToStage(0.160, 0.353), cx: 0.160, cy: 0.353, w: 0.231, h: 0.140, rot: -90, corner: false, shares: 4, totalClans: 3, reqSummary: 'เลือก 3 จาก [W เหลือง / C แดง / S ฟ้า / G ส้ม]', req: { mandatory: [], choices: [{ count: 3, pool: ['W', 'C', 'S', 'G'] }] } },
+  { idx: 4,  spaceNumber: 5,  label: 'ช่อง 5 (มุมซ้ายบน)',    ...boardUVToStage(0.160, 0.160), cx: 0.160, cy: 0.160, w: 0.231, h: 0.231, rot: -90, corner: true,  shares: 6, totalClans: 5, reqSummary: 'บังคับ C แดง + S ฟ้า + เลือก 3 จาก [D ชมพู / W เหลือง / L เขียว / G ส้ม]', req: { mandatory: ['C', 'S'], choices: [{ count: 3, pool: ['D', 'W', 'L', 'G'] }] } },
+  { idx: 5,  spaceNumber: 6,  label: 'ช่อง 6 (บนซ้าย)',       ...boardUVToStage(0.353, 0.160), cx: 0.353, cy: 0.160, w: 0.140, h: 0.231, rot: 180, corner: false, shares: 5, totalClans: 4, reqSummary: 'เลือก 4 จากทุกตระกูล (C/G/W/L/S/D)', req: { mandatory: [], choices: [{ count: 4, pool: ['W', 'C', 'L', 'S', 'D', 'G'] }] } },
+  { idx: 6,  spaceNumber: 7,  label: 'ช่อง 7 (บนกลาง)',       ...boardUVToStage(0.501, 0.160), cx: 0.501, cy: 0.160, w: 0.140, h: 0.231, rot: 180, corner: false, shares: 4, totalClans: 3, reqSummary: 'บังคับ S ฟ้า + G ส้ม + C แดง', req: { mandatory: ['S', 'G', 'C'], choices: [] } },
+  { idx: 7,  spaceNumber: 8,  label: 'ช่อง 8 (บนขวา)',        ...boardUVToStage(0.649, 0.160), cx: 0.649, cy: 0.160, w: 0.140, h: 0.231, rot: 180, corner: false, shares: 5, totalClans: 4, reqSummary: 'เลือก 2 [S/G/D] + เลือก 2 [W/G/S]', req: { mandatory: [], choices: [{ count: 2, pool: ['S', 'G', 'D'] }, { count: 2, pool: ['W', 'L', 'C'] }] } },
+  { idx: 8,  spaceNumber: 9,  label: 'ช่อง 9 (มุมขวาบน)',     ...boardUVToStage(0.841, 0.160), cx: 0.841, cy: 0.160, w: 0.231, h: 0.231, rot: 180, corner: true,  shares: 6, totalClans: 5, reqSummary: 'บังคับ L เขียว + D ชมพู + เลือก 3 จาก [W เหลือง / S ฟ้า / G ส้ม / C แดง]', req: { mandatory: ['L', 'D'], choices: [{ count: 3, pool: ['W', 'S', 'G', 'C'] }] } },
+  { idx: 9,  spaceNumber: 10, label: 'ช่อง 10 (ขวาบน)',       ...boardUVToStage(0.841, 0.353), cx: 0.841, cy: 0.353, w: 0.231, h: 0.140, rot: 90,  corner: false, shares: 4, totalClans: 3, reqSummary: 'บังคับ L เขียว + D ชมพู + เลือก 1 [W/S]', req: { mandatory: ['L', 'D'], choices: [{ count: 1, pool: ['W', 'S'] }] } },
+  { idx: 10, spaceNumber: 11, label: 'ช่อง 11 (ขวากลาง)',     ...boardUVToStage(0.841, 0.501), cx: 0.841, cy: 0.501, w: 0.231, h: 0.140, rot: 90,  corner: false, shares: 4, totalClans: 3, reqSummary: 'เลือก 1 [L/G] + เลือก 1 [C/D] + เลือก 1 [W/S]', req: { mandatory: [], choices: [{ count: 1, pool: ['L', 'G'] }, { count: 1, pool: ['C', 'D'] }, { count: 1, pool: ['W', 'S'] }] } },
+  { idx: 11, spaceNumber: 12, label: 'ช่อง 12 (ขวาล่าง)',     ...boardUVToStage(0.841, 0.649), cx: 0.841, cy: 0.649, w: 0.231, h: 0.140, rot: 90,  corner: false, shares: 3, totalClans: 2, reqSummary: 'บังคับ W เหลือง + L เขียว', req: { mandatory: ['W', 'L'], choices: [] } },
+  { idx: 12, spaceNumber: 13, label: 'ช่อง 13 (มุมขวาล่าง)',  ...boardUVToStage(0.841, 0.841), cx: 0.841, cy: 0.841, w: 0.231, h: 0.231, rot: 90,  corner: true,  shares: 6, totalClans: 5, reqSummary: 'บังคับ W เหลือง + เลือก 4 จาก [D ชมพู / G ส้ม / S ฟ้า / L เขียว / C แดง]', req: { mandatory: ['W'], choices: [{ count: 4, pool: ['D', 'G', 'S', 'L', 'C'] }] } },
+  { idx: 13, spaceNumber: 14, label: 'ช่อง 14 (ล่างขวา)',     ...boardUVToStage(0.649, 0.841), cx: 0.649, cy: 0.841, w: 0.140, h: 0.231, rot: 0,   corner: false, shares: 3, totalClans: 2, reqSummary: 'บังคับ C แดง + G ส้ม', req: { mandatory: ['C', 'G'], choices: [] } },
+  { idx: 14, spaceNumber: 15, label: 'ช่อง 15 (ล่างกลาง)',    ...boardUVToStage(0.501, 0.841), cx: 0.501, cy: 0.841, w: 0.140, h: 0.231, rot: 0,   corner: false, shares: 5, totalClans: 4, reqSummary: 'เลือก 4 จาก [W เหลือง / G ส้ม / D ชมพู / L เขียว / C แดง]', req: { mandatory: [], choices: [{ count: 4, pool: ['W', 'G', 'D', 'L', 'C'] }] } },
+  { idx: 15, spaceNumber: 16, label: 'ช่อง 16 (ล่างซ้าย)',    ...boardUVToStage(0.353, 0.841), cx: 0.353, cy: 0.841, w: 0.140, h: 0.231, rot: 0,   corner: false, shares: 4, totalClans: 3, reqSummary: 'เลือก 2 [W/S/G] + เลือก 1 [D/L]', req: { mandatory: [], choices: [{ count: 2, pool: ['W', 'S', 'G'] }, { count: 1, pool: ['D', 'L'] }] } },
 ];
 
 // Utility rail zones (% coordinates) on far left + spacious Play Arena in center-right
@@ -933,7 +933,7 @@ function filterStateForPlayer(state, viewerId) {
       const canSeeCash = isSelf || state.cashRevealed;
       const ownedInvs = investors
         .filter((inv) => inv.ownerId === p.id)
-        .map((inv) => ({ code: inv.code, isTraveling: inv.isTraveling, hex: inv.hex }));
+        .map((inv) => ({ id: inv.id, code: inv.code, name: inv.name, path: inv.path, isTraveling: inv.isTraveling, hex: inv.hex }));
       const base = {
         id: p.id,
         name: p.name,
@@ -978,6 +978,19 @@ function filterStateForPlayer(state, viewerId) {
     isActive: a.isActive !== false,
   }));
 
+  const boardSpaces = BOARD_SPACES.map((s) => ({
+    idx: s.idx,
+    spaceNumber: s.spaceNumber,
+    label: s.label,
+    cx: s.cx,
+    cy: s.cy,
+    w: s.w,
+    h: s.h,
+    rot: s.rot,
+    corner: s.corner,
+    shares: s.shares,
+  }));
+
   return {
     schemaVersion: 5,
     stageSize: { w: STAGE_W, h: STAGE_H },
@@ -988,6 +1001,7 @@ function filterStateForPlayer(state, viewerId) {
     drawPerTurn: DRAW_PER_OPTION_A,
     bossSpaceIndex: Number.isInteger(state.bossSpaceIndex) ? state.bossSpaceIndex : -1,
     currentSpace,
+    boardSpaces,
     closedSpaces: state.closedSpaces || {},
     nextDeal: nextDeal ? { dealNumber: nextDeal.dealNumber, shareValue: nextDeal.shareValue, title: nextDeal.title } : null,
     gameEnded: Boolean(state.gameEnded),

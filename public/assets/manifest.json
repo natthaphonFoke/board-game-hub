@@ -3,9 +3,9 @@
   "board": {
     "id": "board",
     "label": "Main Game Board (16 Deals)",
-    "path": "/assets/board.webp?v=af4",
+    "path": "/assets/board.webp?v=af6",
     "width": 1600,
-    "height": 1599
+    "height": 1600
   },
   "bossPawn": {
     "id": "boss_pawn",
@@ -24,25 +24,25 @@
   "investors": [
     {
       "id": "investor_W",
-      "code": "A",
-      "boardLetter": "A",
-      "label": "A — Will Wadsworth",
+      "code": "W",
+      "boardLetter": "W",
+      "label": "W — Will Wadsworth",
       "name": "Will Wadsworth",
       "colorName": "Yellow",
-      "hex": "#ca8a04",
-      "path": "/assets/cards/investor_W.webp?v=af4",
+      "hex": "#eab308",
+      "path": "/assets/cards/investor_W.webp?v=af6",
       "width": 380,
       "height": 560
     },
     {
       "id": "investor_S",
-      "code": "B",
-      "boardLetter": "B",
-      "label": "B — Stephanie Sacks",
+      "code": "S",
+      "boardLetter": "S",
+      "label": "S — Stephanie Sacks",
       "name": "Stephanie Sacks",
       "colorName": "Blue",
       "hex": "#0284c7",
-      "path": "/assets/cards/investor_S.webp?v=af4",
+      "path": "/assets/cards/investor_S.webp?v=af6",
       "width": 380,
       "height": 560
     },
@@ -54,7 +54,7 @@
       "name": "Carolyn Cashman",
       "colorName": "Red",
       "hex": "#dc2626",
-      "path": "/assets/cards/investor_C.webp?v=af4",
+      "path": "/assets/cards/investor_C.webp?v=af6",
       "width": 380,
       "height": 560
     },
@@ -66,31 +66,31 @@
       "name": "Debra Dougherty",
       "colorName": "Pink",
       "hex": "#db2777",
-      "path": "/assets/cards/investor_D.webp?v=af4",
+      "path": "/assets/cards/investor_D.webp?v=af6",
       "width": 380,
       "height": 560
     },
     {
       "id": "investor_L",
-      "code": "E",
-      "boardLetter": "E",
-      "label": "E — Lance Liebgeld",
+      "code": "L",
+      "boardLetter": "L",
+      "label": "L — Lance Liebgeld",
       "name": "Lance Liebgeld",
       "colorName": "Green",
       "hex": "#16a34a",
-      "path": "/assets/cards/investor_L.webp?v=af4",
+      "path": "/assets/cards/investor_L.webp?v=af6",
       "width": 380,
       "height": 560
     },
     {
       "id": "investor_G",
-      "code": "F",
-      "boardLetter": "F",
-      "label": "F — George Goldman",
+      "code": "G",
+      "boardLetter": "G",
+      "label": "G — George Goldman",
       "name": "George Goldman",
       "colorName": "Orange",
       "hex": "#ea580c",
-      "path": "/assets/cards/investor_G.webp?v=af5",
+      "path": "/assets/cards/investor_G.webp?v=af6",
       "width": 380,
       "height": 560
     }
@@ -98,24 +98,24 @@
   "clans": [
     {
       "id": "clan_W",
-      "code": "A",
-      "label": "Clan A (Yellow)",
+      "code": "W",
+      "label": "Clan W (Yellow)",
       "name": "Will Wadsworth",
       "colorName": "Yellow",
-      "hex": "#ca8a04",
-      "path": "/assets/cards/clan_W.webp?v=af4",
+      "hex": "#eab308",
+      "path": "/assets/cards/clan_W.webp?v=af6",
       "width": 380,
       "height": 560,
       "investorId": "investor_W"
     },
     {
       "id": "clan_S",
-      "code": "B",
-      "label": "Clan B (Blue)",
+      "code": "S",
+      "label": "Clan S (Blue)",
       "name": "Stephanie Sacks",
       "colorName": "Blue",
       "hex": "#0284c7",
-      "path": "/assets/cards/clan_S.webp?v=af4",
+      "path": "/assets/cards/clan_S.webp?v=af6",
       "width": 380,
       "height": 560,
       "investorId": "investor_S"
@@ -127,7 +127,7 @@
       "name": "Carolyn Cashman",
       "colorName": "Red",
       "hex": "#dc2626",
-      "path": "/assets/cards/clan_C.webp?v=af4",
+      "path": "/assets/cards/clan_C.webp?v=af6",
       "width": 380,
       "height": 560,
       "investorId": "investor_C"
@@ -139,31 +139,31 @@
       "name": "Debra Dougherty",
       "colorName": "Pink",
       "hex": "#db2777",
-      "path": "/assets/cards/clan_D.webp?v=af4",
+      "path": "/assets/cards/clan_D.webp?v=af6",
       "width": 380,
       "height": 560,
       "investorId": "investor_D"
     },
     {
       "id": "clan_L",
-      "code": "E",
-      "label": "Clan E (Green)",
+      "code": "L",
+      "label": "Clan L (Green)",
       "name": "Lance Liebgeld",
       "colorName": "Green",
       "hex": "#16a34a",
-      "path": "/assets/cards/clan_L.webp?v=af4",
+      "path": "/assets/cards/clan_L.webp?v=af6",
       "width": 380,
       "height": 560,
       "investorId": "investor_L"
     },
     {
       "id": "clan_G",
-      "code": "F",
-      "label": "Clan F (Orange)",
+      "code": "G",
+      "label": "Clan G (Orange)",
       "name": "George Goldman",
       "colorName": "Orange",
       "hex": "#ea580c",
-      "path": "/assets/cards/clan_G.webp?v=af5",
+      "path": "/assets/cards/clan_G.webp?v=af6",
       "width": 380,
       "height": 560,
       "investorId": "investor_G"
@@ -172,22 +172,22 @@
   "travelSpecific": [
     {
       "id": "travel_W",
-      "code": "A",
-      "label": "Travel: A (Will Wadsworth)",
+      "code": "W",
+      "label": "Travel: W (Will Wadsworth)",
       "colorName": "Yellow",
-      "hex": "#ca8a04",
-      "path": "/assets/cards/travel_W.webp?v=af4",
+      "hex": "#eab308",
+      "path": "/assets/cards/travel_W.webp?v=af6",
       "width": 380,
       "height": 560,
       "investorId": "investor_W"
     },
     {
       "id": "travel_S",
-      "code": "B",
-      "label": "Travel: B (Stephanie Sacks)",
+      "code": "S",
+      "label": "Travel: S (Stephanie Sacks)",
       "colorName": "Blue",
       "hex": "#0284c7",
-      "path": "/assets/cards/travel_S.webp?v=af4",
+      "path": "/assets/cards/travel_S.webp?v=af6",
       "width": 380,
       "height": 560,
       "investorId": "investor_S"
@@ -198,7 +198,7 @@
       "label": "Travel: C (Carolyn Cashman)",
       "colorName": "Red",
       "hex": "#dc2626",
-      "path": "/assets/cards/travel_C.webp?v=af4",
+      "path": "/assets/cards/travel_C.webp?v=af6",
       "width": 380,
       "height": 560,
       "investorId": "investor_C"
@@ -209,29 +209,29 @@
       "label": "Travel: D (Debra Dougherty)",
       "colorName": "Pink",
       "hex": "#db2777",
-      "path": "/assets/cards/travel_D.webp?v=af4",
+      "path": "/assets/cards/travel_D.webp?v=af6",
       "width": 380,
       "height": 560,
       "investorId": "investor_D"
     },
     {
       "id": "travel_L",
-      "code": "E",
-      "label": "Travel: E (Lance Liebgeld)",
+      "code": "L",
+      "label": "Travel: L (Lance Liebgeld)",
       "colorName": "Green",
       "hex": "#16a34a",
-      "path": "/assets/cards/travel_L.webp?v=af4",
+      "path": "/assets/cards/travel_L.webp?v=af6",
       "width": 380,
       "height": 560,
       "investorId": "investor_L"
     },
     {
       "id": "travel_G",
-      "code": "F",
-      "label": "Travel: F (George Goldman)",
+      "code": "G",
+      "label": "Travel: G (George Goldman)",
       "colorName": "Orange",
       "hex": "#ea580c",
-      "path": "/assets/cards/travel_G.webp?v=af4",
+      "path": "/assets/cards/travel_G.webp?v=af6",
       "width": 380,
       "height": 560,
       "investorId": "investor_G"
@@ -242,7 +242,7 @@
       "id": "effect_STOP",
       "code": "STOP",
       "label": "STOP!",
-      "path": "/assets/cards/effect_STOP.webp?v=af4",
+      "path": "/assets/cards/effect_STOP.webp?v=af6",
       "width": 380,
       "height": 560
     },
@@ -250,7 +250,7 @@
       "id": "effect_TRAVEL_WILD",
       "code": "TRAVEL_WILD",
       "label": "Travel Wild (?)",
-      "path": "/assets/cards/effect_TRAVEL_WILD.webp?v=af4",
+      "path": "/assets/cards/effect_TRAVEL_WILD.webp?v=af6",
       "width": 380,
       "height": 560
     },
@@ -258,7 +258,7 @@
       "id": "effect_IM_THE_BOSS",
       "code": "IM_THE_BOSS",
       "label": "I'm the BOSS!",
-      "path": "/assets/cards/effect_IM_THE_BOSS.webp?v=af4",
+      "path": "/assets/cards/effect_IM_THE_BOSS.webp?v=af6",
       "width": 380,
       "height": 560
     },
@@ -266,7 +266,7 @@
       "id": "effect_RECRUITMENT",
       "code": "RECRUITMENT",
       "label": "Recruitment",
-      "path": "/assets/cards/effect_RECRUITMENT.webp?v=af4",
+      "path": "/assets/cards/effect_RECRUITMENT.webp?v=af6",
       "width": 380,
       "height": 560
     }

@@ -1055,7 +1055,7 @@ io.on('connection', (socket) => {
     if (card.cardType === 'TRAVEL_WILD') {
       const targetInv = manifest.investors.find((i) => i.id === options.targetInvestorId);
       if (!targetInv) {
-        return { ok: false, needTarget: 'travel_wild', error: 'กรุณาเลือกตระกูลเป้าหมาย (A–F) ที่จะส่งไปเที่ยว' };
+        return { ok: false, needTarget: 'travel_wild', error: 'กรุณาเลือกตัวละครเป้าหมาย (C/G/W/L/S/D) ที่จะส่งไปเที่ยว' };
       }
       pushUndo(roomEntry);
       card.zone = 'table';
@@ -1128,7 +1128,7 @@ io.on('connection', (socket) => {
     if (card.cardType === 'RECRUITMENT') {
       const targetInv = manifest.investors.find((i) => i.id === options.targetInvestorId);
       if (!targetInv) {
-        return { ok: false, needTarget: 'recruit', error: 'กรุณาเลือกป้ายตระกูล (A–F) ที่ต้องการดึงด้วย Recruitment ×3' };
+        return { ok: false, needTarget: 'recruit', error: 'กรุณาเลือกตัวละคร (C/G/W/L/S/D) ที่ต้องการดึงด้วย Recruitment ×3' };
       }
       if (state.investorOwners[targetInv.id] === playerId) {
         return { ok: false, error: 'คุณถือครองป้ายตระกูลนี้อยู่แล้ว' };
